@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hafenkrone · Wohnungen</title>
+<link href="vendor/fonts/fonts.css" rel="stylesheet">   <!-- Schriften selbst gehostet (02.12.), nichts mehr von Google -->
+<style>
+:root{
+  --tinte:#f2efe9; --leise:rgba(242,239,233,.62); --linie:rgba(255,255,255,.14);
+  --nacht:#0d131d; --karte:rgba(12,17,26,.88); --gold:#e7d9b4; --gold-d:#1a1409;
+  --frei:#8fd3a8; --res:#e9c46a; --verk:#9aa1ab;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b111c;color:var(--tinte);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse 70% 70% at 40% 46%,#1d2a41 0%,#111a2a 55%,#090d15 100%)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.klein{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+
+/* Kopf */
+#kopf{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:18px 28px;z-index:20;pointer-events:none;
+  background:linear-gradient(rgba(6,10,18,.42),rgba(6,10,18,0));transition:opacity 1.5s ease,transform 1.7s cubic-bezier(.2,.7,.2,1)}
+body.start #kopf{opacity:0;transform:translateY(-12px)}
+#kopf>*{pointer-events:auto}
+.marke{display:flex;align-items:center;gap:12px}
+.mono{width:30px;height:30px;border:1px solid rgba(255,255,255,.8);display:grid;place-items:center;font:500 19px/1 var(--serif);padding-bottom:2px}
+.name{font:600 15px/1 var(--serif);letter-spacing:.26em}
+.ort{color:var(--leise);font-size:9px;letter-spacing:.18em;margin-left:4px}
+nav{display:flex;align-items:center;gap:26px}
+nav button.n{color:var(--leise);font-size:10px;letter-spacing:.18em;text-transform:uppercase;transition:color .3s}
+nav button.n:hover{color:var(--tinte)}
+.gold{background:var(--gold);color:var(--gold-d);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:9px 14px;border-radius:2px}
+.gold{transition:filter .3s ease,transform .3s cubic-bezier(.2,.7,.2,1)}
+.gold:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.gold:active{transform:scale(.985)}
+.sek{border:1px solid var(--linie);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:9px 14px;border-radius:2px;color:var(--tinte)}
+.sek{transition:border-color .3s ease,background .3s ease}
+.sek:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.05)}
+
+/* Hinweis und Fußnote */
+#navCta .kurz{display:none}
+#hinweis{position:fixed;left:28px;bottom:24px;display:flex;align-items:center;gap:10px;color:var(--leise);z-index:10;transition:opacity .9s}
+#hinweis i{position:relative;width:8px;height:8px;border-radius:50%;background:#5b86f0;box-shadow:0 0 10px rgba(91,134,240,.9)}
+#hinweis i:after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(120,160,255,.9);animation:ring 2.8s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.9}75%,100%{transform:scale(3.4);opacity:0}}
+body.start2 #hinweis,body.start2 #fuss{opacity:0}
+#fuss{position:fixed;right:28px;bottom:24px;color:rgba(242,239,233,.42);font-size:9px;letter-spacing:.06em;z-index:10;max-width:42vw;text-align:right;transition:opacity .9s}
+
+/* Etagen-Karte am Turm */
+#punkt{position:fixed;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(231,217,180,.25);z-index:12;pointer-events:none;opacity:0;transition:opacity .28s}
+#punkt:after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold);animation:ring 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+#linie{position:fixed;height:1px;background:rgba(231,217,180,.75);transform-origin:0 50%;z-index:12;pointer-events:none;opacity:0;transition:opacity .28s}
+#tip{position:fixed;z-index:13;display:flex;gap:14px;align-items:center;background:var(--karte);border:1px solid var(--linie);padding:12px 16px 12px 14px;border-radius:3px;pointer-events:none;opacity:0;transform:translateX(-10px);transition:opacity .3s ease,transform .5s cubic-bezier(.2,.7,.2,1),top .32s cubic-bezier(.2,.7,.2,1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.etg{display:flex;flex-direction:column;align-items:center;padding-right:14px;border-right:1px solid var(--linie)}
+.etg small{font-size:8px;letter-spacing:.2em;color:var(--leise)}
+.etg b{font:500 30px/1 var(--serif)}
+.tn{font:600 18px/1.1 var(--serif);letter-spacing:.01em}
+.tw{font-size:11px;color:var(--leise);margin:3px 0 7px}
+.chip{display:inline-block;font-size:8.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:4px 7px;border:1px solid currentColor;border-radius:2px}
+.chip.frei{color:var(--frei)} .chip.reserviert{color:var(--res)} .chip.verkauft{color:var(--verk)}
+
+/* Handy: Karte unten, Etagenleiste rechts */
+#karte{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:14;background:var(--karte);border:1px solid var(--linie);border-radius:6px;padding:14px;display:none;gap:14px;align-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#karte .gold{margin-left:auto;white-space:nowrap}
+#leiste{position:fixed;right:6px;top:84px;bottom:170px;width:34px;z-index:12;display:none;touch-action:none}
+#leiste:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.25)}
+#leiste span{position:absolute;right:20px;transform:translateY(-50%);font-size:10px;color:var(--gold);font-weight:600;opacity:0;transition:opacity .2s}
+#leiste em{position:absolute;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--gold);opacity:0}
+
+/* Seitenleiste im Grundriss */
+#panel{position:fixed;top:50%;right:28px;max-height:calc(100% - 140px);width:330px;z-index:15;background:var(--karte);border:1px solid var(--linie);border-radius:3px;padding:24px 24px 20px;display:flex;flex-direction:column;
+  transform:translate(30px,-50%);opacity:0;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#panel .inhalt{overflow:auto;flex:1;min-height:0;scrollbar-width:none}
+#panel .eyebrow{color:var(--leise)}
+#panel h2{font:500 36px/1.05 var(--serif);margin:8px 0 16px}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie);padding:14px 0;margin-bottom:16px}
+.werte div{display:flex;flex-direction:column;gap:2px}
+.werte div+div{border-left:1px solid var(--linie);padding-left:12px}
+.werte b{font:500 24px/1 var(--serif)}
+.werte span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--leise)}
+.preis{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.preis small{font-size:9px;letter-spacing:.18em;color:var(--leise);text-transform:uppercase}
+.preis b{font:500 26px/1 var(--serif)}
+#panel p.text{color:var(--leise);font-size:12.5px;line-height:1.6;margin-bottom:16px}
+.raeume button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-top:1px solid var(--linie);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;text-align:left}
+.raeume button:last-child{border-bottom:1px solid var(--linie)}
+.raeume button:before{content:'';width:6px;height:6px;border-radius:50%;background:#5b86f0;margin-right:12px;flex:none}
+.raeume button{justify-content:flex-start}
+.raeume button span{margin-left:auto;color:var(--leise);font-size:13px;letter-spacing:0}
+.raeume button{transition:color .3s ease,padding-left .4s cubic-bezier(.2,.7,.2,1)}
+.raeume button span{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.raeume button:hover{color:var(--gold);padding-left:8px}
+.raeume button:hover span{transform:translateX(4px);color:var(--gold)}
+@keyframes hoch{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+body[data-modus="plan"] #panel .inhalt>*,body[data-modus="plan"] #panel .knoepfe{animation:hoch 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+body[data-modus="plan"] #panel .inhalt>:nth-child(1){animation-delay:.8s}
+body[data-modus="plan"] #panel .inhalt>:nth-child(2){animation-delay:.9s}
+body[data-modus="plan"] #panel .inhalt>:nth-child(3){animation-delay:1s}
+body[data-modus="plan"] #panel .inhalt>:nth-child(4){animation-delay:1.1s}
+body[data-modus="plan"] #panel .inhalt>:nth-child(5){animation-delay:1.2s}
+body[data-modus="plan"] #panel .inhalt>:nth-child(6){animation-delay:1.3s}
+body[data-modus="plan"] #panel .knoepfe{animation-delay:1.45s}
+.knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:16px}
+.knoepfe button{padding:12px 8px}
+
+/* Raumschilder im Grundriss */
+#pins{position:fixed;inset:0;pointer-events:none;z-index:11;touch-action:none}
+.pin{touch-action:none}
+.pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:0;transition:opacity .4s}
+.pin{left:0;top:0;transform:translate(-50%,-50%);will-change:transform}
+.pin b,.pk b{position:absolute;bottom:100%;margin-bottom:8px;left:50%;transform:translate(-50%,4px);background:rgba(12,17,26,.9);border:1px solid var(--linie);padding:5px 9px;border-radius:2px;font-size:8.5px;letter-spacing:.18em;font-weight:600;white-space:nowrap;opacity:0;transition:.2s;pointer-events:none;color:var(--tinte)}
+.pin i,.pk i{width:11px;height:11px;border-radius:50%;background:#4f7df0;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 16px rgba(79,125,240,.9)}
+.pin:hover b,.pk:hover b,.pin.heiss b{opacity:1;transform:translate(-50%,0)}
+.pin i{position:relative;transition:transform .4s cubic-bezier(.2,.8,.2,1.3)}
+.pin:hover i,.pin.heiss i{transform:scale(1.35)}
+.pin i:after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1px solid rgba(255,255,255,.8);animation:ring 3.2s cubic-bezier(.2,.6,.3,1) infinite;animation-delay:calc(var(--i,0)*.41s)}
+@keyframes pinEin{from{opacity:0}to{opacity:1}}
+@keyframes pinPop{from{transform:scale(.2)}to{transform:scale(1)}}
+body[data-modus="plan"] .pin{animation:pinEin .7s ease backwards;animation-delay:calc(2.1s + var(--i,0)*.08s)}
+body[data-modus="plan"] .pin i{animation:pinPop .9s cubic-bezier(.2,.8,.2,1.25) backwards;animation-delay:calc(2.1s + var(--i,0)*.08s)}
+.pin{width:28px;height:28px;display:grid;place-items:center}
+
+/* Raumansicht */
+#raumui{position:fixed;left:24px;right:24px;bottom:22px;z-index:15;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;opacity:0;pointer-events:none;transition:opacity .7s ease}
+.rlinks{display:flex;align-items:flex-end;gap:16px}
+.zurueck{background:rgba(8,10,14,.82);font-size:9px;letter-spacing:.16em;font-weight:600;text-transform:uppercase;padding:9px 12px;border-radius:2px;transition:background .3s ease}
+.zurueck:hover,.ansicht:hover{background:rgba(40,44,54,.9)}
+.rname small{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--gold);font-weight:600}
+.rname b{font:500 26px/1.05 var(--serif);text-shadow:0 1px 18px rgba(0,0,0,.45)}
+.rname{transition:opacity .33s ease,transform .33s ease}
+.rname.wechsel{opacity:0;transform:translateY(8px)}
+body[data-modus="raum"] #raumui .rlinks{animation:hoch 1.1s cubic-bezier(.2,.7,.2,1) .9s backwards}
+body[data-modus="raum"] #raumui .tabs{animation:hoch 1.1s cubic-bezier(.2,.7,.2,1) 1.05s backwards}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tabs button{position:relative;overflow:hidden;flex:none;background:rgba(8,10,14,.78);font-size:9px;letter-spacing:.16em;font-weight:600;text-transform:uppercase;padding:9px 12px;border-radius:2px;transition:background .5s ease,color .5s ease}
+.tabs button:not(.an):hover{background:rgba(40,44,54,.9)}
+.tabs button:after{content:'';position:absolute;left:0;bottom:0;height:2px;width:0;background:rgba(26,20,9,.55)}
+.tabs button.an.lauf:after{width:100%;transition:width 6.5s linear}
+.tabs button.an{background:var(--gold);color:var(--gold-d)}
+
+/* Video-Führung */
+.knoepfe .fstart{grid-column:1/-1;padding:13px 8px;font-size:11px}
+#fuehrung{position:fixed;inset:0;z-index:40;background:#07090c;opacity:0;pointer-events:none;transition:opacity .5s;overflow:hidden}
+#fuehrung.auf{opacity:1;pointer-events:auto}
+#fHinter{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(30px) brightness(.5)}
+#fuehrung video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+#fuehrung video.an{opacity:1}
+@media (min-aspect-ratio:3/2){#fuehrung video{object-fit:cover}}
+.fkopf{position:absolute;top:calc(18px + env(safe-area-inset-top));left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.2em;font-weight:600;text-transform:uppercase;color:var(--gold)}
+.fkopf button{font-size:26px;line-height:1;color:var(--tinte);padding:4px 8px}
+.ffuss{position:absolute;left:24px;right:24px;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.fraum small{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--gold);font-weight:600}
+.fraum b{font:500 28px/1.05 var(--serif);text-shadow:0 1px 18px rgba(0,0,0,.5);transition:opacity .4s}
+.fkapitel{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.fkapitel button{background:rgba(8,10,14,.72);font-size:9px;letter-spacing:.16em;font-weight:600;text-transform:uppercase;padding:9px 12px;border-radius:2px}
+.fkapitel button.an{background:var(--gold);color:var(--gold-d)}
+.fbalken{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.12)}
+.fbalken i{display:block;height:100%;width:0;background:var(--gold)}
+.fende{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(7,9,12,.45);opacity:0;pointer-events:none;transition:opacity .5s}
+.fende.an{opacity:1;pointer-events:auto}
+.fende b{font:500 30px var(--serif)}
+.fende div{display:flex;gap:8px}
+@media (max-width:760px){.ffuss{left:14px;right:14px;flex-direction:column;align-items:stretch}.fkapitel{justify-content:flex-start}.fkopf{left:14px;right:14px}.fraum b{font-size:22px}}
+
+/* Startseite (Story) */
+#story{position:fixed;inset:0;z-index:19;overflow-y:auto;overflow-x:hidden;background:#0b111c;transition:opacity .8s,visibility .8s;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.app #story{opacity:0;visibility:hidden;pointer-events:none}
+body:not(.app) #hinweis,body:not(.app) #fuss{opacity:0}
+.film{position:relative;height:100vh;height:100svh;overflow:hidden;background:#0b111c}
+.film video,.film .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film .schleier{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,18,.45) 0%,rgba(6,10,18,.05) 35%,rgba(6,10,18,.15) 60%,rgba(6,10,18,.82) 100%)}
+.stext{position:absolute;left:7vw;bottom:16vh;max-width:560px}
+.film.rechts .stext{left:auto;right:7vw;text-align:right}
+.kick{font-size:10px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:14px}
+#story h1{font:500 clamp(44px,6.4vw,92px)/.98 var(--serif);letter-spacing:-.01em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+#story h2{font:500 clamp(34px,4.2vw,58px)/1.02 var(--serif);margin-bottom:22px}
+.stext p,.film .ktext{font-size:15px;line-height:1.65;color:rgba(242,239,233,.86);margin-top:18px;max-width:470px}
+.film.rechts .stext p{margin-left:auto}
+.sknoepfe{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.sknoepfe.mitte{justify-content:center}
+.sknoepfe .gold,.sknoepfe .sek{padding:13px 20px;font-size:10.5px}
+.fakten{position:absolute;right:7vw;bottom:16vh;display:flex;gap:34px}
+.fakten div{text-align:right}.fakten b{display:block;font:500 40px/1 var(--serif)}.fakten span{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--leise)}
+.runter{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--leise)}
+.runter:after{content:'';display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(var(--gold),transparent);animation:rl 2.2s ease-in-out infinite}
+@keyframes rl{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.block{max-width:1180px;margin:0 auto;padding:120px 7vw}
+.block.zwei{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;border-top:1px solid var(--linie)}
+.block ul{list-style:none}.block li{padding:16px 0;border-bottom:1px solid var(--linie);display:flex;justify-content:space-between;gap:20px;font-size:14px}
+.block li span{color:var(--leise)}
+.leise{color:var(--leise);line-height:1.7;max-width:420px}
+.block.ende{text-align:center;border-top:1px solid var(--linie);padding-bottom:70px}
+.fussnote{margin-top:70px;color:rgba(242,239,233,.42);font-size:10px}
+.filter{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0 22px}
+.gruppe{display:flex;border:1px solid var(--linie);border-radius:2px;overflow:hidden}
+.gruppe button{padding:10px 14px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--leise)}
+.gruppe button.an{background:var(--gold);color:var(--gold-d)}
+.nurfrei{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--leise);cursor:pointer}
+.nurfrei input{accent-color:#e7d9b4;width:15px;height:15px}
+.liste{border-top:1px solid var(--linie)}
+.fz{display:grid;grid-template-columns:80px 1.3fr 1fr 1fr 1.2fr 110px 24px;gap:12px;align-items:center;width:100%;text-align:left;padding:16px 6px;border-bottom:1px solid var(--linie);transition:background .2s}
+.fz:hover{background:rgba(255,255,255,.04)}
+.fz .e{font:500 26px/1 var(--serif)}.fz .t{font:600 17px/1.1 var(--serif)}.fz small{display:block;color:var(--leise);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.fz .pfeil{color:var(--gold)}
+.fz.verkauft{opacity:.5}
+.leer{padding:30px 6px;color:var(--leise)}
+#phKnopf{position:fixed;left:16px;bottom:16px;z-index:21;font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:7px 10px;border:1px dashed #ff9f43;color:#ffb46b;border-radius:2px;background:rgba(10,14,22,.75)}
+body.app #phKnopf{display:none}
+body.ph-an .ph{outline:1px dashed #ff9f43;outline-offset:6px}
+body:not(.ph-an) #phKnopf{border-color:var(--linie);color:var(--leise)}
+@media (max-width:760px){
+  .film .schleier{background:linear-gradient(180deg,rgba(6,10,18,.45) 0%,rgba(6,10,18,.2) 28%,rgba(6,10,18,.72) 52%,rgba(6,10,18,.92) 100%)}
+  .stext p{text-shadow:0 1px 12px rgba(0,0,0,.6)}
+  .stext,.film.rechts .stext{left:20px;right:20px;bottom:calc(120px + env(safe-area-inset-bottom));text-align:left}
+  .film.rechts .stext p{margin-left:0}
+  .fakten{left:20px;right:20px;bottom:calc(46px + env(safe-area-inset-bottom));justify-content:space-between;gap:10px}
+  .fakten div{text-align:left}.fakten b{font-size:28px}
+  .runter{display:none}
+  .block{padding:80px 20px}
+  .block.zwei{grid-template-columns:1fr;gap:20px}
+  .fz{grid-template-columns:54px 1fr 92px;row-gap:4px}
+  .fz .z,.fz .f,.fz .pfeil{display:none}
+  .fz .p{grid-column:2}.fz .s{grid-column:3;grid-row:1/3;justify-self:end}
+  #story h1{font-size:44px}
+  .held .stext{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+
+/* Sichtbarkeit je Ansicht */
+body[data-modus="turm"] #panel,body[data-modus="raum"] #panel{opacity:0;transform:translate(30px,-50%);pointer-events:none}
+body[data-modus="plan"] #panel{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+body.flug #panel,body.flug .pin,body.flug .pk{opacity:0!important;pointer-events:none}
+body.planfoto .pin{display:none}
+body[data-modus="plan"] .pin{opacity:1}
+body[data-modus="raum"] #raumui{opacity:1;pointer-events:auto}
+body:not([data-modus="turm"]) #hinweis{opacity:0}
+body[data-modus="raum"] #kopf nav .n{display:none}
+
+/* Blende, Laden, Dialoge */
+#foto{position:fixed;inset:0;z-index:8;opacity:0;pointer-events:none;transition:opacity .6s;overflow:hidden}
+#foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 55%;opacity:0;transition:opacity .6s}
+#foto img.sicht{opacity:1;animation:kb 16s ease-out forwards}
+#foto.an{opacity:1}
+/* Video-Gang zwischen Nachbarräumen: liegt über dem Raumfoto, gleicher Ausschnitt */
+#wegvideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:9;opacity:0;pointer-events:none}
+#wegvideo.an{opacity:1}
+body.weg #rTabs,body.weg #rPlan{pointer-events:none;opacity:.55}
+#flugvideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:7;opacity:0;transition:opacity .3s;pointer-events:none}
+#flugvideo.an{opacity:1}
+body.flug #planfoto img{-webkit-mask-image:none;mask-image:none}
+body.flug #raumui{opacity:0!important;pointer-events:none}
+#planfoto .rahmen.gross{transition:left .5s cubic-bezier(.45,0,.2,1),top .5s cubic-bezier(.45,0,.2,1),width .5s cubic-bezier(.45,0,.2,1),height .5s cubic-bezier(.45,0,.2,1)}
+.ebene{position:fixed;inset:0;z-index:1;display:none;overflow:hidden}
+.ebene.an{display:block}
+.ebene .rahmen{position:absolute;transform-origin:50% 50%}
+.ebene img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#turmfoto{cursor:default}
+#turmfoto svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#etgPoly{fill:rgba(255,226,170,.24);stroke:#f6e6bd;stroke-width:2px;vector-effect:non-scaling-stroke;opacity:0}
+#turmfoto svg{filter:drop-shadow(0 0 6px rgba(255,214,140,.75))}
+#planfoto img{-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%)}
+.punkte{position:absolute;inset:0}
+.pk{position:absolute;width:28px;height:28px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer;transition:opacity .3s}
+.ebene.ein .rahmen{animation:ein 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ein{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
+@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.07)}}
+.ansicht.welt{background:var(--gold);color:var(--gold-d);border-color:transparent}
+body.weltan #foto{opacity:0!important}
+#welthinweis{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16;background:rgba(8,10,14,.72);border:1px solid var(--linie);padding:12px 18px;border-radius:3px;font-size:10px;letter-spacing:.18em;font-weight:600;text-transform:uppercase;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;line-height:1.8}
+#welthinweis.an{opacity:1}
+.ansicht{background:rgba(8,10,14,.6);border:1px solid var(--linie);font-size:9px;letter-spacing:.16em;font-weight:600;text-transform:uppercase;padding:8px 11px;border-radius:2px;margin-left:6px;transition:background .3s ease}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse 80% 75% at 50% 48%,rgba(0,0,0,0) 55%,rgba(10,8,6,.38) 100%)}
+body[data-modus="raum"] #vignette{opacity:1}
+#blende{position:fixed;inset:0;background:#080c14;z-index:30;opacity:0;pointer-events:none;display:grid;place-items:center}
+#bTitel{text-align:center;opacity:0;padding:0 24px}
+#bTitel small{display:block;font-size:10px;letter-spacing:.32em;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:14px}
+#bTitel b{display:block;font:500 clamp(34px,5vw,62px)/1.05 var(--serif);letter-spacing:.01em}
+#bTitel:after{content:'';display:block;width:44px;height:1px;background:var(--gold);margin:22px auto 0;opacity:.7}
+#laden{position:fixed;inset:0;background:#080c14;z-index:40;display:grid;place-items:center;transition:opacity 1.2s ease}
+#laden div{display:flex;flex-direction:column;align-items:center;gap:14px}
+#laden .bar{width:120px;height:1px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
+#laden .bar:after{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-100%);animation:l 1.4s infinite}
+@keyframes l{to{transform:translateX(100%)}}
+.dialog{position:fixed;inset:0;z-index:35;background:rgba(5,8,13,.6);display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+.dialog.auf{opacity:1;visibility:visible;transition:opacity .4s ease}
+.dialog>div{transform:translateY(18px);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.dialog.auf>div{transform:none}
+.dialog>div{width:min(420px,92vw);max-height:86vh;overflow:auto;background:#0f1622;border:1px solid var(--linie);border-radius:4px;padding:28px}
+.dialog h3{font:500 30px/1.1 var(--serif);margin:6px 0 16px}
+.dialog .x{float:right;font-size:20px;color:var(--leise);margin-top:-8px}
+.dialog input,.dialog textarea{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--linie);border-radius:3px;color:inherit;font:inherit;padding:11px 12px;margin-bottom:8px;outline:none}
+.dialog input:focus,.dialog textarea:focus{border-color:var(--gold)}
+.dialog .gold{width:100%;padding:13px;margin-top:6px}
+.dialog li{list-style:none;padding:10px 0;border-top:1px solid var(--linie);color:var(--leise)}
+.zeile{width:100%;display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--linie);text-align:left}
+.zeile b{font:500 22px/1 var(--serif)}
+.zeile:hover{color:var(--gold)}
+
+@media (max-width:760px){
+  #kopf{padding:14px 14px}
+  .ort,nav .n{display:none}
+  nav{gap:10px}
+  nav .n.liste{display:block}
+  #hinweis{left:14px;bottom:auto;top:62px}
+  #fuss{display:none}
+  body[data-modus="turm"] #leiste{display:block}
+  .name{font-size:12px;letter-spacing:.18em}
+  #navCta .lang{display:none} #navCta .kurz{display:inline}
+  #navCta{padding:8px 10px}
+  #karte{display:flex;transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .45s ease}
+  body[data-modus="turm"] #karte.auf{transform:none;opacity:1;pointer-events:auto}
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:50%;max-height:none;border-radius:12px 12px 0 0;padding:18px 18px calc(12px + env(safe-area-inset-bottom));transform:translateY(30px)}
+  body[data-modus="turm"] #panel,body[data-modus="raum"] #panel{transform:translateY(30px)}
+  #panel h2{font-size:30px;margin:4px 0 12px}
+  .werte{padding:10px 0;margin-bottom:10px}
+  body[data-modus="plan"] #panel{transform:none}
+  #raumui{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch}
+  .tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs button{white-space:nowrap}
+  .rname b{font-size:22px}
+  body[data-modus="raum"] #kopf .gold{display:none}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.3.1/dist/spark.module.js"}}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body data-modus="turm" class="start start2">
+<canvas id="gl"></canvas>
+<div id="turmfoto" class="ebene"><div class="rahmen"><img alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none"><polygon id="etgPoly" points=""/></svg></div></div>
+<div id="planfoto" class="ebene"><div class="rahmen"><img alt=""><div class="punkte"></div></div></div>
+
+<header id="kopf">
+  <div class="marke"><div class="mono" id="mono"></div><div><span class="name" id="pname"></span><span class="ort" id="port"></span></div></div>
+  <nav>
+    <button class="n" id="navProjekt">Projekt</button>
+    <button class="n liste" id="navListe">Wohnungen</button>
+    <button class="n" id="navPh">Penthouse</button>
+    <button class="n" id="navAus">Ausstattung</button>
+    <button class="gold" id="navCta"></button>
+  </nav>
+</header>
+
+<div id="hinweis" class="klein"><i></i><span id="hinweisText"></span></div>
+<div id="fuss"></div>
+
+<div id="punkt"></div><div id="linie"></div>
+<div id="tip"><div class="etg"><small>ETAGE</small><b id="tEtg"></b></div><div><div class="tn" id="tName"></div><div class="tw" id="tWerte"></div><span class="chip" id="tChip"></span></div></div>
+
+<!-- Startseite wie bei unseren Vorschauen: Drohnen-Kapitel mit Texten, Wohnungsfinder, Ausstattung, Lage, Anfrage -->
+<div id="story">
+  <section class="film held" id="s-start"><video muted playsinline loop preload="none"></video><div class="schleier"></div>
+    <div class="stext"><div class="kick" id="sOrt"></div><h1 id="sClaim"></h1><p id="sSub"></p>
+      <div class="sknoepfe"><button class="gold" data-gehe="#s-finder">Wohnung finden</button><button class="sek" data-turm>Turm in 3D erkunden</button></div></div>
+    <div class="fakten ph" id="sFakten"></div>
+    <div class="runter">Scrollen</div></section>
+  <div id="sKapitel"></div>
+  <section class="block" id="s-finder">
+    <div class="kick">Die Wohnungen</div><h2>Finden Sie Ihre Etage.</h2>
+    <div class="filter" id="fFilter">
+      <div class="gruppe" data-f="typ"><button data-w="" class="an">Alle</button><button data-w="A">Residenzen</button><button data-w="SKY">Penthouse</button></div>
+      <div class="gruppe" data-f="hoehe"><button data-w="" class="an">Alle Etagen</button><button data-w="2-10">2.–10.</button><button data-w="11-20">11.–20.</button><button data-w="21-31">21.–31.</button></div>
+      <label class="nurfrei"><input type="checkbox" id="fFrei"> nur freie</label>
+    </div>
+    <div class="liste ph" id="fListe"></div>
+  </section>
+  <section class="block zwei" id="s-aus"><div><div class="kick">Ausstattung</div><h2>Bis ins Detail.</h2></div><ul id="sAus"></ul></section>
+  <section class="block zwei" id="s-lage"><div><div class="kick">Lage</div><h2>Rheinau, Mannheim.</h2><p class="leise">Direkt an der Promenade, mit kurzen Wegen in die Stadt und ins Grüne.</p></div><ul class="ph" id="sLage"></ul></section>
+  <section class="block ende" id="s-kontakt"><div class="kick">Private Besichtigung</div><h2>Erleben Sie den Ausblick selbst.</h2>
+    <div class="sknoepfe mitte"><button class="gold" data-anfrage>Besichtigung anfragen</button><button class="sek" data-turm>Turm in 3D erkunden</button></div>
+    <p class="fussnote" id="sFuss"></p></section>
+  <button id="phKnopf" title="Platzhalter-Markierung ein/aus">Platzhalter</button>
+</div>
+
+<div id="karte"><div class="etg"><small>ETAGE</small><b id="kEtg"></b></div><div><div class="tn" id="kName"></div><div class="tw" id="kWerte"></div><span class="chip" id="kChip"></span></div><button class="gold" id="kGo">Ansehen</button></div>
+<div id="leiste"><span></span><em></em></div>
+
+<div id="pins"></div>
+
+<aside id="panel">
+  <div class="inhalt">
+    <div class="eyebrow klein" id="pEyebrow"></div>
+    <h2 id="pName"></h2>
+    <div class="werte" id="pWerte"></div>
+    <div class="preis"><small>ab</small><b id="pPreis"></b></div>
+    <p class="text" id="pText"></p>
+    <div class="raeume" id="pRaeume"></div>
+  </div>
+  <div class="knoepfe"><button class="gold fstart" id="pFuehrung" style="display:none">▶&nbsp; Rundgang starten</button><button class="sek" id="pTurm">Zurück zum Turm</button><button class="gold" id="pAnfrage">Grundriss anfordern</button></div>
+</aside>
+
+<div id="raumui">
+  <div class="rlinks"><div><button class="zurueck" id="rPlan">Zurück zum Grundriss</button><button class="ansicht" id="rAnsicht">3D</button><button class="ansicht welt" id="rWelt" style="display:none">360° umsehen</button><button class="ansicht" id="rAuto">▶  Rundgang</button></div><div class="rname"><small id="rEtg"></small><b id="rName"></b></div></div>
+  <div class="tabs" id="rTabs"></div>
+</div>
+
+<div class="dialog" id="dListe"><div><button class="x" data-zu>×</button><div class="klein" style="color:var(--leise)">Alle Wohnungen</div><h3>Wohnungen</h3><div id="lZeilen"></div></div></div>
+<div class="dialog" id="dAus"><div><button class="x" data-zu>×</button><div class="klein" style="color:var(--leise)">Ausstattung</div><h3>Was jede Wohnung hat</h3><ul id="aListe"></ul></div></div>
+<div class="dialog" id="dAnfrage"><div><button class="x" data-zu>×</button><div class="klein" style="color:var(--leise)" id="fBetreff">Anfrage</div><h3>Grundriss und Preise</h3>
+  <form id="fForm"><input name="name" placeholder="Name" required autocomplete="name"><input name="mail" type="email" placeholder="E-Mail" required autocomplete="email"><input name="tel" placeholder="Telefon (optional)" autocomplete="tel"><textarea name="text" rows="3" placeholder="Nachricht (optional)"></textarea><button class="gold" type="submit">Anfrage senden</button></form></div></div>
+
+<video id="flugvideo" muted playsinline preload="auto"></video>
+<video id="wegvideo" muted playsinline preload="auto"></video>
+<div id="fuehrung">
+  <canvas id="fHinter" width="48" height="27"></canvas>
+  <video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video>
+  <div class="fkopf"><span id="fTitel"></span><button id="fZu" aria-label="Schließen">×</button></div>
+  <div class="ffuss"><div class="fraum"><small id="fEtg"></small><b id="fName"></b></div><div class="fkapitel" id="fKapitel"></div></div>
+  <div class="fbalken"><i id="fBalken"></i></div>
+  <div class="fende" id="fEnde"><b>Ende der Führung</b><div><button class="gold" id="fNochmal">Nochmal ansehen</button><button class="sek" id="fPlan">Zum Grundriss</button></div></div>
+</div>
+<div id="foto"><img alt=""><img alt=""></div>
+<div id="welthinweis"></div>
+<div id="vignette"></div>
+<div id="blende"><div id="bTitel"><small id="bKlein"></small><b id="bGross"></b></div></div>
+<div id="laden"><div><div class="mono" id="lMono"></div><div class="bar"></div></div></div>
+
+<script src="daten.js"></script>
+<script src="fotos.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module" src="geschichte.js"></script>
+<script src="fuehrung-texte.js"></script>
+<script type="module" src="fuehrung.js"></script>
+</body>
+</html>
