@@ -27,6 +27,7 @@
 
 ## Seiten
 - [Startseite mit Leistungen, Garantien und FAQ](https://neubaublick.de/)
+- [Live-Beispiel mit geführter Tour: Musterprojekt Hafenkrone (erfunden)](https://neubaublick.de/hafenkrone/)
 - [Live-Beispiel: Musterprojekt Lindenbühl (erfunden)](https://neubaublick.de/lindenbuehl/)
 - [Impressum](https://neubaublick.de/impressum/)
 - [English version (Offplanview)](https://offplanview.com/)
