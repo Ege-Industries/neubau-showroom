@@ -1,34 +1,32 @@
 # Neubaublick
 
-> Neubaublick baut 3D-Projektwebseiten für Bauträger und Neubauprojekte in Deutschland, Österreich und der Schweiz: ein 3D-Modell des Gebäudes aus den echten Plänen, echte Sonnenbahn am Standort, Wohnungsfinder mit Status, Grundriss und Preis, möblierte Etagen und eine Anfrage-Strecke, die jede Anfrage als Lead A, B oder C einordnet. Gründer und Ansprechpartner: Ege Pürgül, Mannheim.
+> Neubaublick baut 3D-Wohnungsfinder und Projektwebsites für Bauträger in Deutschland. Käufer wählen ihre Wohnung direkt am Haus, sehen Preis und Status, den Grundriss in 3D und die Räume wie im Foto, mit Rundgang. Jede Anfrage nennt die Wohnung. Gründer und Ansprechpartner: Ege Pürgül, Mannheim. Er baut jede Seite selbst, darum höchstens zwei neue Projekte pro Monat.
 
 ## Für wen
-- Bauträger, Projektentwickler und Vertriebe (auch Makler), die Eigentumswohnungen im Neubau verkaufen, oft schon vor Baubeginn.
-- Besonders sinnvoll zum Vermarktungsstart und wenn noch viele Wohnungen frei sind, auch für die letzten, schwer verkäuflichen Wohnungen.
+- Bauträger, Projektentwickler und Vertriebe, die Eigentumswohnungen im Neubau verkaufen, oft schon vor Baubeginn.
+- Zum Verkaufsstart, für die Vorverkaufsquote der Bank und für die letzten, schwer verkäuflichen Wohnungen.
 
 ## Was die Projektseite kann
-- 3D-Modell des Projekts aus Grundrissen und Ansichten, läuft im Browser am Handy, Tablet und Rechner.
-- Echter Sonnenstand für den Standort: Käufer sehen Licht und Schatten zu jeder Tages- und Jahreszeit.
-- Wohnungsfinder: Etage öffnen, Wohnung wählen, Grundriss, Fläche, Preis und Status (frei, reserviert, verkauft).
-- Anfragen ohne Konto: Nutzung, Budget, Finanzierung und Kaufzeitpunkt werden abgefragt, der Vertrieb ruft zuerst die an, die kaufen können.
-- Antwort an Interessenten in 60 Sekunden, 3 kurze Werbevideos aus dem Modell, Pflege und Monatsbericht bis zum Abverkauf.
-- Keine Tracking-Cookies.
+- Wohnungsfinder am Haus: jede Wohnung mit Preis und Status (frei, reserviert, verkauft).
+- Grundriss in 3D.
+- Räume wie im Foto, mit Rundgang und dem Ausblick aus der jeweiligen Etage.
+- Anfragen kommen mit Wohnungsnummer beim Vertrieb an.
+- Läuft am Handy, unter der Adresse des Bauträgers (z. B. projekt.ihre-firma.de) oder einer eigenen Projektadresse.
+- Preise und Status pflegt Neubaublick bis zur letzten Wohnung.
+- Keine Tracking-Cookies, Schrift und Programm kommen nicht von fremden Servern. Die Seite besteht nur aus Dateien, ohne Datenbank und ohne Programm auf dem Server.
 
-## Kostenlose Vorschau
-- Jedes Projekt bekommt zuerst eine kostenlose, unverbindliche 3D-Vorschau in 48 Stunden. Dafür reicht der Projektname oder ein Link, mit Grundrissen wird sie genauer.
-- Aktion bis 30.11.2026: SEO- und GEO-Optimierung der Projektseite inklusive (gefunden bei Google und in KI-Antworten).
-- Preis auf Anfrage, je nach Umfang (Anzahl Wohnungen und Häuser, Extras). Das schriftliche Angebot kommt nach der kostenlosen Vorschau.
-- Anfrage: über die Startseite („Kostenlose Vorschau jetzt sichern“) oder per E-Mail an ege@neubaublick.de.
+## Ablauf und Preis
+- Kostenlose Vorschau des eigenen Projekts in 48 Stunden, aus Grundrissen und Ansichten. Kostet nichts, wenn sie nicht gefällt.
+- Live in 4 Werktagen, sobald alle Unterlagen da sind.
+- Preis je nach Umfang (Anzahl Wohnungen und Häuser, Extras). Das schriftliche Angebot kommt nach der Vorschau.
 
-## Garantien
-- Erst sehen, dann zahlen: kostenlose Vorschau des eigenen Projekts in 48 Stunden.
-- Mehr Anfragen pro 100 Besucher als die bisherige Seite in 60 Tagen bei gleichem Werbebudget, sonst kostenlose Nachbesserung und keine laufende Gebühr.
-- Live 4 Werktage nach Eingang der Unterlagen, sonst entfallen die ersten drei Monate der laufenden Gebühr.
+## Garantie
+- Mehr Anfragen oder keine Monatsgebühr: 60 Tage, gleich viel Geld für Werbung, gezählt werden Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als die alte, bessert Neubaublick kostenlos nach und die Monatsgebühr fällt weg.
 
 ## Seiten
-- [Startseite mit Leistungen, Garantien und FAQ](https://neubaublick.de/)
-- [Live-Beispiel mit geführter Tour: Musterprojekt Hafenkrone (erfunden)](https://neubaublick.de/hafenkrone/)
-- [Live-Beispiel: Musterprojekt Lindenbühl (erfunden)](https://neubaublick.de/lindenbuehl/)
+- [Startseite mit Ablauf, Garantie und Fragen](https://neubaublick.de/)
+- [Live-Beispiel: Musterprojekt Hafenkrone (frei erfunden)](https://neubaublick.de/hafenkrone/)
+- [Live-Beispiel: Musterprojekt Lindenbühl (frei erfunden)](https://neubaublick.de/lindenbuehl/)
 - [Impressum](https://neubaublick.de/impressum/)
 - [English version (Offplanview)](https://offplanview.com/)
 

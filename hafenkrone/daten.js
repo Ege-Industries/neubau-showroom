@@ -189,6 +189,7 @@ if (new URLSearchParams(location.search).has('simpel') || window.PROJEKT.simpel)
   const ph = window.WOHNUNGEN.find(w => w.typ === 'SKY'); if (ph) Object.assign(ph, { typ: 'A', status: 'verkauft', preis: 1.73e6 });
   // Ege 31.12.: keine echten Orte im Beispiel („Musterstraße, Musterstadt“)
   const P = window.PROJEKT; P.ort = 'MUSTERSTADT'; P.claim = 'Wohnen über dem Fluss.';
+  P.mail = 'ege@neubaublick.de';   // Anfragen im Beispiel gehen an Neubaublick, nie an eine erfundene Adresse wie vertrieb@hafenkrone.de
   P.lage = [['Uferpromenade', '1 Min. zu Fuß'], ['Kita und Grundschule', '6 Min. zu Fuß'], ['Hauptbahnhof', '12 Min. mit dem Rad'], ['Autobahn', '8 Min. mit dem Auto'], ['Flughafen', '45 Min. mit dem Auto']];
   JSON.stringify(P).includes('Rhein') && (P.geschichte || []).forEach(k => { for (const f of ['titel', 'text']) if (typeof k[f] === 'string') k[f] = k[f].replace(/im Rhein/g, 'im Fluss').replace(/zum Rhein/g, 'zum Fluss').replace(/Rhein/g, 'Fluss'); });
   for (const t of Object.values(window.TYPEN || {})) if (t && typeof t.text === 'string') t.text = t.text.replace(/zum Rhein/g, 'zum Wasser');
