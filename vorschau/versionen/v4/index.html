@@ -12,55 +12,63 @@
 <link rel="stylesheet" href="fonts/geist.css">
 <style>
 :root{
-  --papier:#F4F1EA; --karte:#FFFFFF; --tinte:#1B2420; --grau:#59635E; --linie:#DFD9CD;
-  --gruen:#2C6A4F; --gruen-tief:#1D4635; --gruen-hell:#E3EDE6; --gruen-text:#CFE2D7;
-  --rund:16px; --breit:clamp(1260px,80vw,1540px);
+  --papier:#F4F1EA; --karte:#FFFFFF; --sand:#EAE3D6; --tinte:#1B2420; --grau:#59635E; --linie:#DFD9CD;
+  --gruen:#2C6A4F; --gruen-tief:#1D4635; --gruen-hell:#E3EDE6; --gruen-text:#CFE2D7; --rot:#B4552F;
+  --rund:16px; --breit:clamp(1260px,80vw,1540px); --rand:40px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Geist',system-ui,-apple-system,sans-serif;background:var(--papier);color:var(--tinte);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{font-family:'Geist',system-ui,-apple-system,sans-serif;background:var(--papier);color:var(--tinte);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img{display:block;max-width:100%}
 a{color:inherit}
-.huelle{max-width:var(--breit);margin:0 auto;padding:0 40px}
-svg.pfeil{width:.9em;height:.9em;vertical-align:-.08em;margin-left:.3em}
+:focus-visible{outline:3px solid var(--gruen);outline-offset:3px;border-radius:6px}
+h1,h2{text-wrap:balance}
+p,li,summary,.reiter span,.klein{text-wrap:pretty}
+.huelle{max-width:var(--breit);margin:0 auto;padding:0 var(--rand)}
+svg.pfeil{width:.9em;height:.9em;vertical-align:-.08em;margin-left:.35em}
 
 /* ---------- Kopf ---------- */
-.kopf{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.kopf{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .marke{display:flex;align-items:baseline;gap:14px;text-decoration:none}
 .marke b{font-size:20px;font-weight:650;letter-spacing:-.01em}
 .marke span{font-size:15px;color:var(--grau)}
 .marke .kurz{display:none}
-.kopf nav{display:flex;gap:30px}
-.kopf nav a{font-size:16px;color:var(--grau);text-decoration:none}
+.kopf nav{display:flex;gap:32px}
+.kopf nav a{font-size:16px;color:var(--grau);text-decoration:none;padding:6px 0}
 .kopf nav a:hover{color:var(--tinte)}
 
 /* ---------- Erster Bildschirm: die Rechnung ---------- */
-.start{min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:center;padding:12px 40px 64px}
-h1{font-size:clamp(40px,4.3vw,84px);font-weight:620;letter-spacing:-.032em;line-height:1.04}
-.hinweis{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;margin:30px 0 18px;padding:8px 16px 8px 13px;border-radius:999px;background:var(--gruen-hell);color:var(--gruen-tief);font-size:16px;font-weight:560}
+.start{min-height:calc(100vh - 76px);min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;padding-top:clamp(8px,2vh,24px);padding-bottom:clamp(24px,6vh,72px)}
+h1{font-size:clamp(42px,4.6vw,88px);font-weight:620;letter-spacing:-.034em;line-height:1.03}
+.hinweis{display:inline-flex;align-items:center;gap:9px;margin:clamp(22px,3.4vh,36px) 0 clamp(14px,2vh,20px);padding:8px 16px 8px 13px;border-radius:999px;background:var(--gruen-hell);color:var(--gruen-tief);font-size:16px;font-weight:560;line-height:1.3}
 .hinweis svg{width:17px;height:17px;flex:none}
-.formel,.fuss{display:grid;grid-template-columns:1.6fr 46px 1fr 46px .6fr 46px 1.7fr}
+.formel,.fuss{display:grid;grid-template-columns:1.6fr 48px 1fr 48px .62fr 48px 1.72fr}
 .formel{align-items:stretch}
-.op{display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:300;color:var(--grau)}
-.feld{background:var(--karte);border:1px solid var(--linie);border-radius:var(--rund);padding:22px 24px 16px;display:grid;grid-template-rows:42px 1fr 34px;min-height:clamp(190px,26vh,290px);cursor:text;transition:border-color .15s,box-shadow .15s}
+.op{display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:300;color:var(--grau);user-select:none}
+.feld{background:var(--karte);border:1px solid var(--linie);border-radius:var(--rund);padding:22px 24px 16px;display:grid;grid-template-rows:42px 1fr 34px;min-height:clamp(196px,28vh,300px);cursor:text;transition:border-color .15s,box-shadow .15s}
 .feld:focus-within{border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen-hell)}
 .name{font-size:16px;font-weight:520;color:var(--grau);line-height:1.3}
-.wert{display:flex;align-items:baseline;gap:8px;align-self:center;margin:0}
-.wert input{font:inherit;font-size:clamp(28px,2.6vw,46px);font-weight:620;letter-spacing:-.025em;color:var(--tinte);background:transparent;border:0;border-bottom:2px dashed var(--linie);border-radius:0;padding:0 0 2px;width:100%;min-width:0;outline:none;-webkit-appearance:none;appearance:none}
+.wert{display:flex;align-items:baseline;gap:8px;align-self:center}
+.wert input{font:inherit;font-size:clamp(30px,2.7vw,48px);font-weight:620;letter-spacing:-.025em;color:var(--tinte);background:transparent;border:0;border-bottom:2px dashed #CFC7B8;border-radius:0;padding:0 0 3px;width:100%;max-width:100%;min-width:2ch;outline:none;-webkit-appearance:none;appearance:none}
 .wert input:focus{border-bottom:2px solid var(--gruen)}
-.wert input.falsch{border-bottom-color:#B4552F}
+.wert input.falsch{border-bottom-color:var(--rot)}
 .wert i{font-style:normal;font-size:clamp(22px,1.9vw,32px);font-weight:500;color:var(--grau)}
 .fest{background:transparent;border-style:dashed;cursor:default}
-.fest .wert b{font-size:clamp(28px,2.6vw,46px);font-weight:620;letter-spacing:-.025em}
+.fest .wert b{font-size:clamp(30px,2.7vw,48px);font-weight:620;letter-spacing:-.025em}
 .ergebnis{background:var(--gruen-tief);color:#fff;border-radius:var(--rund);padding:22px 28px 16px;display:grid;grid-template-rows:42px 1fr 34px}
 .ergebnis .name{color:var(--gruen-text)}
-.ergebnis .betrag{display:block;font-size:calc(clamp(50px,5.3vw,92px) * var(--f,1));font-weight:640;letter-spacing:-.04em;line-height:1;white-space:nowrap;align-self:center;margin:0}
+.ergebnis .betrag{display:block;font-size:calc(clamp(52px,5.4vw,96px) * var(--f,1));font-weight:640;letter-spacing:-.04em;line-height:1;white-space:nowrap;align-self:center}
 .ergebnis .tag{font-size:16px;color:var(--gruen-text);align-self:end;padding-bottom:6px}
-.fuss{margin-top:34px;align-items:center}
-.fuss p{grid-column:1 / 6;font-size:clamp(19px,1.55vw,24px);line-height:1.35}
+.fuss{margin-top:clamp(24px,3.6vh,40px);align-items:center}
+.fuss p{grid-column:1 / 6;font-size:clamp(19px,1.5vw,25px);line-height:1.35}
 .fuss p b{display:block;font-weight:620}
 .fuss p span{color:var(--grau)}
 .fuss .knopf{grid-column:7}
+.leiste{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie);margin-top:clamp(40px,7vh,80px)}
+.leiste p{padding:20px 24px 21px 0;font-size:16px;color:var(--grau);line-height:1.35}
+.leiste p + p{padding-left:24px;border-left:1px solid var(--linie)}
+.leiste b{color:var(--tinte);font-weight:620;font-size:18px;margin-right:4px}
 
 /* Schieberegler: dick genug für den Daumen */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;touch-action:pan-y}
@@ -78,169 +86,195 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .knopf.leise{background:transparent;color:var(--tinte);border:1px solid var(--linie)}
 
 /* ---------- Abschnitte ---------- */
-.abschnitt{padding:112px 0}
+.abschnitt{padding:clamp(88px,9vw,136px) 0}
 .weiss{background:var(--karte)}
-h2{font-size:clamp(32px,3.2vw,50px);font-weight:620;letter-spacing:-.028em;line-height:1.08}
-.unter{color:var(--grau);margin-top:14px;font-size:19px}
+h2{font-size:clamp(34px,3.2vw,52px);font-weight:620;letter-spacing:-.03em;line-height:1.08}
+.unter{color:var(--grau);margin-top:16px;font-size:19px;max-width:38ch}
 
 /* Käufer */
-.kaeufer{display:grid;grid-template-columns:1.5fr 1fr;grid-template-areas:"bild titel" "bild reiter" "bild mehr";column-gap:64px;align-items:start}
+.kaeufer{display:grid;grid-template-columns:1.55fr 1fr;grid-template-areas:"bild titel" "bild reiter" "bild mehr";column-gap:clamp(48px,5vw,88px);align-items:start}
 .kaeufer h2{grid-area:titel;align-self:end}
-.kaeufer figure{grid-area:bild}
-.bild{position:relative;aspect-ratio:16/10;border-radius:var(--rund);overflow:hidden;background:#1b2531}
-.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
-.bild img.an{opacity:1}
-.bild .marke-muster{position:absolute;left:14px;bottom:14px;background:rgba(18,24,22,.78);color:#fff;font-size:13px;padding:5px 10px;border-radius:8px}
-figcaption{font-size:15px;color:var(--grau);margin-top:12px}
+.kaeufer figure{grid-area:bild;align-self:center}
+.bild{position:relative;aspect-ratio:16/10;border-radius:var(--rund);overflow:hidden;background:var(--sand)}
+.slot{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.slot.an{opacity:1;visibility:visible;transition:opacity .3s}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot img.ganz{object-fit:contain;background:var(--sand)}
+.platz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--sand);color:#857C6E;font-size:15px;font-weight:520}
+.platz svg{width:44px;height:44px;opacity:.7}
+.we{position:absolute;top:16px;right:16px;background:#fff;color:var(--tinte);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.35;box-shadow:0 1px 2px rgba(27,36,32,.08),0 4px 14px rgba(27,36,32,.08);min-width:168px}
+.we b{display:block;font-size:16px;font-weight:620}
+.we span{display:block;color:var(--grau)}
+.we .frei{color:var(--gruen);font-weight:600}
+.we .frei::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gruen);margin-right:7px;vertical-align:1px}
+.muster{position:absolute;left:14px;bottom:14px;background:rgba(18,24,22,.8);color:#fff;font-size:13px;padding:5px 10px;border-radius:8px;z-index:2}
 .reiter{grid-area:reiter;margin-top:28px}
-.reiter button{display:grid;grid-template-columns:44px 1fr;align-items:start;width:100%;text-align:left;padding:18px 0;border:0;border-top:1px solid var(--linie);background:none;font:inherit;color:var(--grau);cursor:pointer}
+.reiter button{display:grid;grid-template-columns:46px 1fr;align-items:start;width:100%;text-align:left;padding:18px 0;border:0;border-top:1px solid var(--linie);background:none;font:inherit;color:var(--grau);cursor:pointer;transition:color .15s}
 .reiter button:last-child{border-bottom:1px solid var(--linie)}
-.reiter button i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--linie);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;margin-top:1px}
-.reiter button b{display:block;font-size:21px;font-weight:600;color:inherit}
-.reiter button span{display:block;font-size:16px;margin-top:2px}
+.reiter button:hover{color:var(--tinte)}
+.reiter button i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--linie);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;margin-top:1px;transition:background .15s,border-color .15s,color .15s}
+.reiter button b{display:block;font-size:21px;font-weight:600;color:inherit;line-height:1.3}
+.reiter button span{display:block;font-size:16px;margin-top:3px;color:var(--grau)}
 .reiter button[aria-selected=true]{color:var(--tinte)}
 .reiter button[aria-selected=true] i{background:var(--gruen);border-color:var(--gruen);color:#fff}
-.reiter button[aria-selected=true] span{color:var(--grau)}
-.mehr{grid-area:mehr;margin-top:26px}
+.mehr{grid-area:mehr;margin-top:24px}
 .mehr p{font-size:17px;color:var(--grau)}
-.mehr a{display:inline-block;margin-top:14px;font-weight:600;color:var(--gruen);text-decoration:none;font-size:18px}
+.mehr a{display:inline-block;margin-top:12px;font-weight:600;color:var(--gruen);text-decoration:none;font-size:18px}
 .mehr a:hover{text-decoration:underline}
 
 /* Geld */
-.zwei{display:grid;grid-template-columns:1fr 1.55fr;gap:80px;align-items:start}
+.zwei{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(56px,6vw,104px);align-items:start}
+.klebt{position:sticky;top:40px}
+.ihre{margin-top:36px;background:var(--gruen-tief);color:#fff;border-radius:var(--rund);padding:26px 28px 24px;max-width:420px}
+.ihre .klein{font-size:15px;color:var(--gruen-text)}
+.ihre b{display:block;font-size:clamp(44px,3.8vw,60px);font-weight:640;letter-spacing:-.04em;line-height:1.05;margin:8px 0 6px;white-space:nowrap}
+.ihre p{color:var(--gruen-text);font-size:17px}
+.ihre a{display:inline-block;margin-top:14px;color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.ihre a:hover{text-decoration:underline}
 .posten{list-style:none}
-.posten li{display:grid;grid-template-columns:64px 1fr;padding:28px 0;border-top:1px solid var(--linie)}
+.posten li{display:grid;grid-template-columns:64px 1fr;padding:30px 0;border-top:1px solid var(--linie)}
 .posten li:last-child{border-bottom:1px solid var(--linie)}
-.posten .nr{font-size:15px;font-weight:600;color:var(--gruen);padding-top:5px}
-.posten b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em}
-.posten p{color:var(--grau);margin-top:6px}
-.posten .ihre{display:inline-block;margin-top:14px;background:var(--gruen-hell);color:var(--gruen-tief);padding:8px 14px;border-radius:10px;font-size:17px}
-.posten .ihre b{display:inline;font-size:inherit;font-weight:650}
+.posten .nr{font-size:15px;font-weight:600;color:var(--gruen);padding-top:6px}
+.posten b{display:block;font-size:24px;font-weight:600;letter-spacing:-.012em;line-height:1.3}
+.posten p{color:var(--grau);margin-top:8px;max-width:52ch}
 
 /* Ablauf */
-.weg{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 1fr;gap:0;margin-top:52px;align-items:stretch}
-.weg .pf{display:flex;align-items:center;justify-content:center;color:var(--grau)}
+.weg{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr 1fr;margin-top:56px;align-items:stretch}
+.weg .pf{display:flex;align-items:center;justify-content:center;color:#9A9F98}
 .weg .pf svg{width:20px;height:20px}
-.stufe{border:1px solid var(--linie);border-radius:var(--rund);padding:26px 24px;background:var(--karte)}
-.stufe .gross{display:block;font-size:clamp(36px,3.4vw,52px);font-weight:620;letter-spacing:-.03em;line-height:1}
-.stufe b{display:block;font-size:20px;font-weight:600;margin-top:18px}
+.stufe{border:1px solid var(--linie);border-radius:var(--rund);padding:28px 26px 30px;background:var(--karte)}
+.stufe .gross{display:block;font-size:clamp(38px,3.4vw,54px);font-weight:620;letter-spacing:-.03em;line-height:1}
+.stufe b{display:block;font-size:20px;font-weight:600;margin-top:22px}
 .stufe p{color:var(--grau);font-size:16px;margin-top:6px}
-.stufe.null{background:var(--gruen-tief);border-color:var(--gruen-tief);color:#fff;margin-left:28px}
+.stufe.null{background:var(--gruen-tief);border-color:var(--gruen-tief);color:#fff;margin-left:32px}
 .stufe.null p{color:var(--gruen-text)}
 
 /* Garantie */
-.garantie{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:24px;padding:56px 64px;max-width:1040px;margin:0 auto}
+.garantie{display:grid;grid-template-columns:auto 1fr;gap:64px;align-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:24px;padding:60px 72px;max-width:1080px;margin:0 auto}
 .siegel{width:200px;height:200px;border-radius:50%;border:2px solid var(--gruen);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gruen);text-align:center}
-.siegel b{font-size:64px;font-weight:620;line-height:1;letter-spacing:-.03em}
+.siegel b{font-size:66px;font-weight:620;line-height:1;letter-spacing:-.03em}
 .siegel span{font-size:17px;font-weight:560;margin-top:6px}
-.garantie h2{font-size:clamp(28px,2.6vw,40px)}
-.garantie .klein-t{font-weight:600;margin-top:20px}
+.garantie h2{font-size:clamp(30px,2.6vw,42px)}
+.garantie .klein-t{font-weight:600;margin-top:22px}
 .garantie ul{list-style:none;margin-top:8px}
-.garantie li{color:var(--grau);padding:6px 0 6px 22px;position:relative}
+.garantie li{color:var(--grau);padding:6px 0 6px 24px;position:relative;max-width:58ch}
 .garantie li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--gruen)}
 
 /* Fragen */
 .faq details{border-top:1px solid var(--linie)}
 .faq details:last-child{border-bottom:1px solid var(--linie)}
-.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font-size:20px;font-weight:580;position:relative}
+.faq summary{list-style:none;cursor:pointer;padding:23px 48px 23px 0;font-size:20px;font-weight:580;line-height:1.35;position:relative}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2px solid var(--grau);border-bottom:2px solid var(--grau);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
-.faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
-.faq details p{color:var(--grau);padding:0 44px 24px 0;max-width:62ch}
-.fragen-seite p{color:var(--grau);margin-top:14px}
+.faq summary::after{content:"";position:absolute;right:8px;top:50%;width:11px;height:11px;border-right:2px solid var(--grau);border-bottom:2px solid var(--grau);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-25%) rotate(225deg)}
+.faq summary:hover{color:var(--gruen-tief)}
+.faq details p{color:var(--grau);padding:0 48px 26px 0;max-width:60ch}
+.fragen-seite p{color:var(--grau);margin-top:16px;max-width:34ch}
 .fragen-seite a{color:var(--gruen);font-weight:600}
 
 /* Anfrage */
 .anfrage-bg{background:var(--gruen-tief);color:#fff}
-.anfrage{display:grid;grid-template-columns:1fr 1.05fr;grid-template-areas:"text form" "oder form";column-gap:80px;align-items:start}
+.anfrage{display:grid;grid-template-columns:1fr 1.05fr;grid-template-areas:"text form" "oder form";column-gap:clamp(56px,6vw,104px);align-items:start}
 .anfrage-text{grid-area:text}.formteil{grid-area:form}.anfrage .oder{grid-area:oder}
-.anfrage .unter{color:var(--gruen-text)}
-.erinnerung{margin-top:28px;padding:18px 20px;border:1px solid rgba(255,255,255,.22);border-radius:14px;font-size:17px;color:var(--gruen-text)}
-.erinnerung b{color:#fff;font-weight:650}
-.oder{margin-top:34px;display:flex;flex-direction:column;gap:10px;font-size:17px}
+.anfrage .unter{color:var(--gruen-text);max-width:42ch}
+.erinnerung{margin-top:30px;padding:18px 20px;border:1px solid rgba(255,255,255,.22);border-radius:14px;font-size:17px;color:var(--gruen-text);width:fit-content;max-width:100%}
+.erinnerung b{color:#fff;font-weight:650;white-space:nowrap}
+.oder{margin-top:36px;display:flex;flex-direction:column;gap:10px;font-size:17px}
 .oder .klein{color:var(--gruen-text);font-size:16px}
-.oder a{color:#fff;font-weight:600;text-decoration:none}
+.oder a{color:#fff;font-weight:600;text-decoration:none;align-self:flex-start}
 .oder a:hover{text-decoration:underline}
 .oder .ich{margin-top:12px;max-width:44ch}
-.formular{background:var(--karte);color:var(--tinte);border-radius:22px;padding:34px}
+.formular{background:var(--karte);color:var(--tinte);border-radius:22px;padding:36px}
 .formular label{display:block;margin-bottom:14px}
 .formular label span{display:block;font-size:15px;font-weight:560;color:var(--grau);margin-bottom:6px}
-.formular input{width:100%;height:54px;border:1px solid var(--linie);border-radius:12px;padding:0 16px;font:inherit;font-size:18px;color:var(--tinte);background:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.formular input{width:100%;height:54px;border:1px solid var(--linie);border-radius:12px;padding:0 16px;font:inherit;font-size:18px;color:var(--tinte);background:#fff;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
 .formular input:focus{border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen-hell)}
-.formular input.falsch{border-color:#B4552F}
+.formular input.falsch{border-color:var(--rot)}
+.formular input::placeholder{color:#8F958F}
 .formular .paar{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .formular .knopf{width:100%;margin-top:6px}
 .formular .klein{display:block;font-size:15px;color:var(--grau);margin-top:12px}
 .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.danach{display:none;background:var(--karte);color:var(--tinte);border-radius:22px;padding:34px}
+.danach{display:none;background:var(--karte);color:var(--tinte);border-radius:22px;padding:36px}
 .danach.an{display:block}
 .danach b{display:block;font-size:24px;font-weight:620}
 .danach p{color:var(--grau);margin-top:6px}
 .danach .knoepfe{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
 
 /* Fuß */
-footer{padding:36px 0;font-size:15px;color:var(--grau)}
+footer{padding:36px 0 40px;font-size:15px;color:var(--grau)}
 footer .huelle{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer nav{display:flex;gap:22px}
+footer nav{display:flex;gap:24px}
 footer a{color:var(--grau)}
 
 /* ---------- Handy ---------- */
 @media (max-width:860px){
+  :root{--rand:20px}
   body{font-size:17px}
-  .huelle{padding:0 20px}
-  .kopf{height:56px}
+  .kopf{height:58px}
   .marke{flex-direction:column;align-items:flex-start;gap:0}
   .marke b{font-size:19px;line-height:1.2}
   .marke .lang{display:none}
   .marke .kurz{display:block;font-size:12.5px;line-height:1.3}
-  .kopf nav a[href="#anfrage"]{display:none}
   .kopf nav{gap:18px}
   .kopf nav a.nur-gross{display:none}
-  .start{min-height:0;padding:6px 20px 40px}
-  h1{font-size:30px;line-height:1.1;letter-spacing:-.025em}
+  .start{min-height:0;display:block;padding:6px var(--rand) 44px}
+  .leiste{display:none}
+  h1{font-size:30px;line-height:1.1;letter-spacing:-.026em}
   .hinweis{margin:14px 0 10px;font-size:14.5px;padding:6px 14px}
   .hinweis svg{display:none}
   .formel{display:block;background:var(--karte);border:1px solid var(--linie);border-radius:18px;overflow:hidden}
   .op{display:none}
   .feld{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto;align-items:center;column-gap:12px;min-height:0;border:0;border-bottom:1px solid var(--linie);border-radius:0;padding:9px 16px 2px}
   .feld:focus-within{box-shadow:none;background:#FBFAF7}
-  .wert{margin:0;justify-content:flex-end}
-  .wert input{font-size:28px;text-align:right;width:100%;max-width:230px}
+  .wert{justify-content:flex-end}
+  .wert input{font-size:28px;text-align:right}
+  .fest .name br{display:none}
   .wert i{font-size:22px}
   .feld input[type=range]{grid-column:1 / -1;height:36px}
   .zins .name::before{content:"× "}
   .fest{padding:8px 16px;border-bottom-style:solid}
   .fest .name::before{content:"÷ "}
   .fest .wert b{font-size:22px}
-  .ergebnis{display:block;border-radius:0;padding:12px 16px 12px}
+  .ergebnis{display:block;border-radius:0;padding:12px 16px}
   .ergebnis .name::before{content:"= "}
-  .ergebnis .betrag{font-size:calc(48px * var(--f,1));margin:4px 0 4px}
+  .ergebnis .betrag{font-size:calc(48px * var(--f,1));margin:4px 0}
   .ergebnis .tag{display:block;font-size:14px;padding:0}
   .fuss{display:block;margin-top:16px}
   .fuss p{font-size:17px}
   .fuss .knopf{width:100%;margin-top:12px;min-height:54px}
 
-  .abschnitt{padding:56px 0}
+  .abschnitt{padding:60px 0}
   h2{font-size:29px;line-height:1.12}
-  .unter{font-size:17px}
+  .unter{font-size:17px;margin-top:10px}
   .kaeufer{display:block}
   .kaeufer figure{margin-top:20px}
   .bild{border-radius:14px}
-  figcaption{font-size:14px;margin-top:8px}
+  .we{top:10px;right:10px;padding:9px 12px;font-size:12.5px;min-width:0;border-radius:10px}
+  .we b{font-size:14px}
+  .platz{font-size:14px;gap:8px}
+  .platz svg{width:34px;height:34px}
+  .muster{left:10px;bottom:10px;font-size:12px;padding:4px 8px}
   .reiter{margin-top:14px}
-  .reiter button{padding:12px 0;grid-template-columns:40px 1fr}
+  .reiter button{padding:12px 0;grid-template-columns:42px 1fr}
   .reiter button b{font-size:18px}
   .reiter button span{font-size:15px}
   .mehr{margin-top:16px}
   .mehr p{font-size:16px}
-  .mehr a{margin-top:8px}
+  .mehr a{margin-top:8px;font-size:17px}
 
   .zwei{display:block}
-  .posten{margin-top:22px}
+  .klebt{position:static}
+  .ihre{margin-top:20px;padding:18px 20px;max-width:none}
+  .ihre b{font-size:40px;margin:4px 0}
+  .ihre p{font-size:16px}
+  .ihre a{margin-top:8px;font-size:15px}
+  .posten{margin-top:10px}
   .posten li{grid-template-columns:40px 1fr;padding:18px 0}
+  .posten li:last-child{border-bottom:0}
+  .posten .nr{padding-top:3px}
   .posten b{font-size:19px}
-  .posten p{font-size:16px}
-  .posten .ihre{font-size:16px;margin-top:10px}
+  .posten p{font-size:16px;margin-top:4px}
 
   .weg{display:block;margin-top:24px}
   .weg .pf{display:none}
@@ -248,76 +282,102 @@ footer a{color:var(--grau)}
   .stufe .gross{font-size:28px;grid-row:1 / 3}
   .stufe b{margin-top:0;font-size:18px}
   .stufe p{font-size:15px;margin-top:2px}
-  .stufe.null{margin-left:0}
+  .stufe.null{margin-left:0;margin-bottom:0}
 
-  .garantie{display:block;padding:28px 22px;border-radius:18px}
-  .siegel{width:auto;height:auto;border:0;border-radius:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px;margin-bottom:12px}
+  .garantie{display:block;padding:26px 22px;border-radius:18px}
+  .siegel{width:auto;height:auto;border:0;border-radius:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px;margin-bottom:10px}
   .siegel b{font-size:46px}
   .garantie h2{font-size:25px}
+  .garantie .klein-t{margin-top:16px}
   .garantie li{font-size:16px;padding:4px 0 4px 20px}
   .garantie li::before{top:14px}
 
   .faq{margin-top:18px}
   .faq summary{font-size:17px;padding:16px 36px 16px 0}
+  .faq summary::after{right:4px}
   .faq details p{font-size:16px;padding:0 0 18px}
 
   .anfrage{display:block}
   .erinnerung{margin-top:18px;font-size:16px;padding:14px 16px}
   .formular,.danach{padding:20px;margin-top:24px;border-radius:18px}
-  .formular .paar{display:block}
+  .formular .paar{gap:10px}
   .formular label{margin-bottom:10px}
   .formular input{height:52px}
-  .oder{margin-top:28px}
+  .oder{margin-top:30px}
   footer .huelle{flex-direction:column;gap:10px}
 }
-@media (max-width:380px){
-  h1{font-size:28px}
-  .wert input{font-size:25px}
-  .ergebnis .betrag{font-size:calc(44px * var(--f,1))}
+/* kleine Handys (375×667): erster Bildschirm samt Knopf soll passen */
+@media (max-width:860px) and (max-height:690px){
+  h1{font-size:27px}
+  .hinweis{margin:10px 0 8px;padding:5px 12px}
+  .feld{padding:7px 16px 0}
+  .feld input[type=range]{height:32px}
+  .wert input{font-size:26px}
+  .fest{padding:6px 16px}
+  .ergebnis{padding:10px 16px}
+  .ergebnis .betrag{font-size:calc(42px * var(--f,1));margin:2px 0}
+  .fuss{margin-top:12px}
+  .fuss p{font-size:16px;line-height:1.3}
+  .fuss .knopf{min-height:50px;margin-top:10px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bild img{transition:none}}
+@media (max-width:359px){
+  .formular .paar{display:block}
+}
+@media (max-width:380px){
+  .hinweis{font-size:14px;padding:5px 12px}
+  .wert input{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 
 <header class="huelle kopf">
   <a class="marke" href="#start"><b>Neubaublick</b><span class="lang">3D-Wohnungsfinder &amp; Projektwebsite für Bauträger</span><span class="kurz">3D-Wohnungsfinder für Bauträger</span></a>
-  <nav><a href="#beispiel">Beispiel</a><a class="nur-gross" href="#ablauf">Ablauf</a><a class="nur-gross" href="#fragen">Fragen</a><a href="#anfrage">Anfrage</a></nav>
+  <nav><a href="#beispiel">Beispiel</a><a class="nur-gross" href="#ablauf">Ablauf</a><a class="nur-gross" href="#fragen">Fragen</a><a class="nur-gross" href="#anfrage">Anfrage</a></nav>
 </header>
 
 <main>
 <section class="huelle start" id="start">
-  <h1>Was kostet Sie ein Monat Warten?</h1>
-  <p class="hinweis" id="hinweis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span id="hinweis-text">Nur ein Beispiel. Tragen Sie Ihre Zahlen ein.</span></p>
+  <div class="mitte">
+    <h1>Was kostet Sie ein Monat Warten?</h1>
+    <p class="hinweis" id="hinweis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span id="hinweis-text">Nur ein Beispiel. Tragen Sie Ihre Zahlen ein.</span></p>
 
-  <div class="formel" id="rechner">
-    <label class="feld kredit" for="kredit">
-      <span class="name">Ihr Baukredit</span>
-      <span class="wert"><input id="kredit" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="16" value="5.000.000" aria-describedby="hinweis-text"><i>€</i></span>
-      <input type="range" id="kredit-r" min="500000" max="20000000" step="50000" value="5000000" aria-label="Baukredit schieben">
-    </label>
-    <span class="op" aria-hidden="true">×</span>
-    <label class="feld zins" for="zins">
-      <span class="name">Zins pro Jahr</span>
-      <span class="wert"><input id="zins" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="6" value="5" aria-describedby="hinweis-text"><i>%</i></span>
-      <input type="range" id="zins-r" min="1" max="10" step="0.1" value="5" aria-label="Zins schieben">
-    </label>
-    <span class="op" aria-hidden="true">÷</span>
-    <div class="feld fest">
-      <span class="name">Monate im Jahr</span>
-      <span class="wert"><b>12</b></span>
+    <div class="formel" id="rechner">
+      <label class="feld kredit" for="kredit">
+        <span class="name">Ihr Baukredit</span>
+        <span class="wert"><input id="kredit" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="16" value="5.000.000" aria-describedby="hinweis-text"><i>€</i></span>
+        <input type="range" id="kredit-r" min="500000" max="20000000" step="50000" value="5000000" aria-label="Baukredit schieben">
+      </label>
+      <span class="op" aria-hidden="true">×</span>
+      <label class="feld zins" for="zins">
+        <span class="name">Zins pro Jahr</span>
+        <span class="wert"><input id="zins" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="6" value="5" aria-describedby="hinweis-text"><i>%</i></span>
+        <input type="range" id="zins-r" min="1" max="10" step="0.1" value="5" aria-label="Zins schieben">
+      </label>
+      <span class="op" aria-hidden="true">÷</span>
+      <div class="feld fest">
+        <span class="name">Monate <br>im Jahr</span>
+        <span class="wert"><b>12</b></span>
+      </div>
+      <span class="op" aria-hidden="true">=</span>
+      <output class="ergebnis" for="kredit zins" aria-live="polite">
+        <span class="name">Zinsen pro Monat</span>
+        <b class="betrag" id="monat">20.833 €</b>
+        <span class="tag" id="tag">Das sind rund 685 € pro Tag.</span>
+      </output>
     </div>
-    <span class="op" aria-hidden="true">=</span>
-    <output class="ergebnis" for="kredit zins" aria-live="polite">
-      <span class="name">Zinsen pro Monat</span>
-      <b class="betrag" id="monat">20.833 €</b>
-      <span class="tag" id="tag">Das sind rund 685 € pro Tag.</span>
-    </output>
+
+    <div class="fuss">
+      <p><b>Wer früher verkauft, zahlt weniger.</b><span>Dafür ist die Seite da.</span></p>
+      <a class="knopf" href="#anfrage">Vorschau kostenlos anfragen</a>
+    </div>
   </div>
 
-  <div class="fuss">
-    <p><b>Wer früher verkauft, zahlt weniger.</b><span>Dafür ist die Seite da.</span></p>
-    <a class="knopf" href="#anfrage">Vorschau kostenlos anfragen</a>
+  <div class="leiste">
+    <p><b>48 h</b> bis zur Vorschau aus Ihren Plänen</p>
+    <p><b>0 €</b> wenn sie Ihnen nicht gefällt</p>
+    <p><b>4 Tage</b> bis die Seite live ist</p>
   </div>
 </section>
 
@@ -326,10 +386,22 @@ footer a{color:var(--grau)}
     <h2>So sehen es Ihre Käufer.</h2>
     <figure>
       <div class="bild">
-        <img class="an" data-reiter="0" src="img/kauf-turm-800.jpg" srcset="img/kauf-turm-800.jpg 800w, img/kauf-turm-1200.jpg 1200w" sizes="(max-width:860px) 100vw, 720px" width="1200" height="750" alt="Hochhaus am Wasser mit markierter Etage und Preis, Musterprojekt" loading="lazy">
-        <img data-reiter="1" src="img/kauf-plan-800.jpg" srcset="img/kauf-plan-800.jpg 800w, img/kauf-plan-1200.jpg 1200w" sizes="(max-width:860px) 100vw, 720px" width="1200" height="750" alt="Grundriss einer Wohnung in 3D, Musterprojekt" loading="lazy">
-        <img data-reiter="2" src="img/kauf-raum-800.jpg" srcset="img/kauf-raum-800.jpg 800w, img/kauf-raum-1200.jpg 1200w" sizes="(max-width:860px) 100vw, 720px" width="1200" height="750" alt="Wohnzimmer mit Küche und Blick auf die Stadt am Abend, Musterprojekt" loading="lazy">
-        <span class="marke-muster">Musterprojekt Hafenkrone, frei erfunden</span>
+        <div class="slot an" data-reiter="0">
+          <div class="platz"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 42h36M10 42V16h28v26M10 16l3-6h22l3 6M16 22h4v4h-4zM28 22h4v4h-4zM16 31h4v4h-4zM28 31h4v4h-4zM22 42v-7h4v7"/></svg><span>Bild von FELDKANTE folgt</span></div>
+          <img src="img/haus.jpg" width="1600" height="1000" alt="Das Haus FELDKANTE mit 13 Wohnungen, Musterprojekt" loading="lazy" decoding="async" onerror="this.hidden=true">
+          <div class="we"><b>WE 08 · 1. OG</b><span>3 Zimmer · 79,2 m²</span><span class="frei">frei · 411.900 €</span></div>
+        </div>
+        <div class="slot" data-reiter="1">
+          <div class="platz"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h36v32H6zM6 22h14M26 8v14h16M20 22v18M26 30h16M32 30v10"/></svg><span>Bild von FELDKANTE folgt</span></div>
+          <img class="ganz" src="img/grundriss-typ-b.jpg" alt="Grundriss in 3D von Typ B, Musterprojekt" loading="lazy" decoding="async" onerror="this.hidden=true">
+          <div class="we"><b>Typ B</b><span>3 Zimmer · 79,2 m²</span></div>
+        </div>
+        <div class="slot" data-reiter="2">
+          <div class="platz"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 40h36M10 40V12h28v28M15 18h8v12h-8zM28 30h8M30 30v10M34 30v10"/></svg><span>Bild von FELDKANTE folgt</span></div>
+          <img src="img/wohnen-we08.jpg" width="1920" height="1080" alt="Wohnen und Essen in WE 08 mit Blick ins Feld, Musterprojekt" loading="lazy" decoding="async" onerror="this.hidden=true">
+          <div class="we"><b>WE 08</b><span>Wohnen und Essen</span></div>
+        </div>
+        <span class="muster">Musterprojekt FELDKANTE, frei erfunden</span>
       </div>
     </figure>
     <div class="reiter" role="tablist" aria-label="So sehen es Ihre Käufer">
@@ -339,20 +411,26 @@ footer a{color:var(--grau)}
     </div>
     <div class="mehr">
       <p>Dann fragen sie an. Jede Anfrage nennt die Wohnung.</p>
-      <a href="../../hafenkrone/">Das ganze Beispiel sehen<svg class="pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="../../hafenkrone/">Ein Live-Beispiel ansehen<svg class="pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
 </section>
 
 <section class="abschnitt" id="geld">
   <div class="huelle zwei">
-    <div>
+    <div class="klebt">
       <h2>Warum das Geld bringt.</h2>
       <p class="unter">Drei Gründe, ganz kurz.</p>
+      <div class="ihre">
+        <span class="klein">Mit Ihren Zahlen</span>
+        <b data-monat>20.833 €</b>
+        <p>So viel kostet ein Monat Warten.</p>
+        <a href="#start">Zahlen ändern</a>
+      </div>
     </div>
     <ol class="posten">
       <li><span class="nr">01</span><div><b>Vorverkaufsquote für die Bank</b><p>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</p></div></li>
-      <li><span class="nr">02</span><div><b>Jeder Monat kostet Zinsen</b><p>Wer früher verkauft, zahlt weniger.</p><span class="ihre">Mit Ihren Zahlen: <b data-monat>20.833 €</b> im Monat.</span></div></li>
+      <li><span class="nr">02</span><div><b>Jeder Monat kostet Zinsen</b><p>Wer früher verkauft, zahlt weniger.</p></div></li>
       <li><span class="nr">03</span><div><b>Weniger Restanten</b><p>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</p></div></li>
     </ol>
   </div>
@@ -391,7 +469,7 @@ footer a{color:var(--grau)}
 
 <section class="abschnitt weiss" id="fragen">
   <div class="huelle zwei">
-    <div class="fragen-seite">
+    <div class="fragen-seite klebt">
       <h2>Fragen</h2>
       <p>Noch etwas offen? Schreiben Sie mir: <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a></p>
     </div>
@@ -490,6 +568,19 @@ footer a{color:var(--grau)}
     return parseFloat(t);
   }
 
+  // Feld so breit wie die Zahl: Linie und Einheit sitzen direkt an der Zahl
+  const spiegel = document.createElement('span');
+  spiegel.setAttribute('aria-hidden', 'true');
+  spiegel.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre';
+  document.body.appendChild(spiegel);
+  function breite(el) {
+    const cs = getComputedStyle(el);
+    spiegel.style.fontFamily = cs.fontFamily; spiegel.style.fontSize = cs.fontSize;
+    spiegel.style.fontWeight = cs.fontWeight; spiegel.style.letterSpacing = cs.letterSpacing;
+    spiegel.textContent = el.value || '00';
+    el.style.width = Math.ceil(spiegel.getBoundingClientRect().width + 3) + 'px';
+  }
+
   function regler(el, wert) {
     const min = +el.min, max = +el.max;
     const v = Math.min(max, Math.max(min, wert));
@@ -505,8 +596,9 @@ footer a{color:var(--grau)}
     const breite = monatEl.scrollWidth;
     if (breite > frei) monatEl.style.setProperty('--f', Math.max(.4, frei / breite * .97).toFixed(3));
   }
-  addEventListener('resize', passe, { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passe);
+  const alles = () => { breite(kIn); breite(zIn); passe(); };
+  addEventListener('resize', alles, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alles);
 
   function rechne() {
     kredit = leseBetrag(kIn.value);
@@ -519,15 +611,14 @@ footer a{color:var(--grau)}
     if (zOk) regler(zR, zins);
     let text = '–', tag = '';
     if (kOk && zOk) {
-      const proMonat = Math.round(kredit * zins / 100 / 12);
-      const proTag = Math.round(kredit * zins / 100 / 365);
-      text = ganz.format(proMonat) + ' €';
-      tag = 'Das sind rund ' + ganz.format(proTag) + ' € pro Tag.';
+      text = ganz.format(Math.round(kredit * zins / 100 / 12)) + ' €';
+      tag = 'Das sind rund ' + ganz.format(Math.round(kredit * zins / 100 / 365)) + ' € pro Tag.';
     } else if (kredit === null || zins === null) {
       tag = kredit === null ? 'Bitte tragen Sie den Kredit ein.' : 'Bitte tragen Sie den Zins ein.';
     } else {
       tag = !kOk ? 'Bitte nur Zahlen beim Kredit, zum Beispiel 5.000.000.' : 'Bitte einen Zins von 0 bis 30 % eintragen.';
     }
+    breite(kIn); breite(zIn);
     monatEl.textContent = text;
     tagEl.textContent = tag;
     passe();
@@ -553,21 +644,25 @@ footer a{color:var(--grau)}
     }
     rechne();
   });
-  kIn.addEventListener('blur', () => { const n = leseBetrag(kIn.value); if (typeof n === 'number' && Number.isFinite(n) && n < 1e10) kIn.value = ganz.format(Math.round(n)); });
+  kIn.addEventListener('blur', () => { const n = leseBetrag(kIn.value); if (typeof n === 'number' && Number.isFinite(n) && n < 1e10) kIn.value = ganz.format(Math.round(n)); breite(kIn); });
   zIn.addEventListener('input', () => { geaendert = true; rechne(); });
-  zIn.addEventListener('blur', () => { const n = leseZins(zIn.value); if (typeof n === 'number' && Number.isFinite(n) && n <= 30) zIn.value = komma.format(Math.round(n * 100) / 100); });
+  zIn.addEventListener('blur', () => { const n = leseZins(zIn.value); if (typeof n === 'number' && Number.isFinite(n) && n <= 30) zIn.value = komma.format(Math.round(n * 100) / 100); breite(zIn); });
   kR.addEventListener('input', () => { geaendert = true; kIn.value = ganz.format(+kR.value); rechne(); });
   zR.addEventListener('input', () => { geaendert = true; zIn.value = komma.format(Math.round(+zR.value * 10) / 10); rechne(); });
-  [kIn, zIn].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); }));
+  [kIn, zIn].forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+    // beim Antippen alles markieren, damit man gleich die eigene Zahl tippen kann
+    el.addEventListener('focus', () => setTimeout(() => { try { el.select(); } catch (e) {} }, 0));
+  });
   rechne();
 
-  // Käufer-Reiter: drei Bilder vom Musterprojekt
+  // Käufer-Reiter: Haus, Grundriss, Raum vom Musterprojekt
   const knoepfe = document.querySelectorAll('.reiter button');
-  const bilder = document.querySelectorAll('.bild img');
+  const slots = document.querySelectorAll('.bild .slot');
   knoepfe.forEach(b => b.addEventListener('click', () => {
     const n = b.dataset.zeige;
     knoepfe.forEach(x => x.setAttribute('aria-selected', String(x === b)));
-    bilder.forEach(img => img.classList.toggle('an', img.dataset.reiter === n));
+    slots.forEach(s => s.classList.toggle('an', s.dataset.reiter === n));
   }));
 
   // Anfrage: kein Server, es öffnet sich eine fertige E-Mail; Honeypot gegen Spam
