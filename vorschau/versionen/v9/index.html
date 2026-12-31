@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neubaublick – Von der PDF-Liste zur Wohnung am Haus</title>
+<meta name="description" content="3D-Wohnungsfinder & Projektwebsite für Bauträger. Käufer wählen ihre Wohnung direkt am Haus und sehen Preis und Status.">
+<meta name="theme-color" content="#f5f3ee">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e6a52'/%3E%3Cpath d='M8 24V14l8-6 8 6v10h-6v-6h-4v6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Hanken Grotesk, einzige Schrift, lokal (SIL Open Font License) */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/hanken-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/hanken-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --papier:#f5f3ee; --karte:#fff; --tinte:#1d2733; --leise:#5b6470; --linie:#e3ded3;
+  --gruen:#1e6a52; --gruen-dunkel:#175541; --gruen-zart:#e3eee8;
+  --grau-v:#ebe9e3; --grau-t:#5f646b;
+  --sand:#ebe4d6; --sand-text:#8b8069;
+  --frei:#2fae74; --res:#e7a433; --verk:#d65f4e;
+  --stift:#2346a8; --rot:#c8352a;
+  --kopf:64px; --rund:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:var(--kopf)}
+body{margin:0;background:var(--papier);color:var(--tinte);font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.022em;line-height:1.1;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.huelle{max-width:1200px;margin:0 auto;padding:0 40px}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gruen);color:#fff;text-decoration:none;font:inherit;font-weight:700;font-size:18px;line-height:1.1;padding:17px 26px;border:0;border-radius:12px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.knopf:hover{background:var(--gruen-dunkel)}
+.knopf:focus-visible,.griff:focus-visible .knauf,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f0b94a;outline-offset:2px}
+.knopf svg{width:18px;height:18px;flex:none}
+
+/* ---------- Kopf ---------- */
+.kopf{position:sticky;top:0;z-index:30;height:var(--kopf);display:flex;align-items:center;gap:20px;padding:0 24px;background:var(--papier);border-bottom:1px solid transparent;transition:border-color .2s}
+.kopf.unten{border-color:var(--linie)}
+.marke{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.marke svg{width:30px;height:30px;flex:none}
+.kopf .was{color:var(--leise);font-size:15px;padding-left:20px;border-left:1px solid var(--linie);white-space:nowrap}
+.kopf nav{margin-left:auto;display:flex;gap:28px}
+.kopf nav a{text-decoration:none;font-size:16px;font-weight:600;color:var(--leise)}
+.kopf nav a:hover{color:var(--tinte)}
+
+/* ---------- Start: Vergleich ---------- */
+.start{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:16px 32px;height:calc(100svh - var(--kopf));min-height:540px;padding:6px 24px 24px}
+.start h1{align-self:center;font-size:clamp(32px,3.1vw,54px);padding-left:4px;text-wrap:initial}
+.start .knopf{align-self:center}
+.vergleich{--pos:50%;grid-column:1/-1;position:relative;min-height:0;overflow:hidden;border-radius:var(--rund);background:var(--sand);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;--knauf-y:50%}
+.ebene{position:absolute;inset:0;overflow:hidden}
+
+/* rechts: mit Neubaublick (Hausbild, Platzhalter solange es fehlt) */
+.nb{background:var(--nb-grund,var(--sand));container-type:size}
+.haus{position:absolute;top:0;right:0;height:100%;aspect-ratio:2400/1600;background:var(--sand)}
+.haus img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
+.haus.fehlt img{display:none}
+@container (aspect-ratio < 1.5){
+  .haus{top:50%;right:auto;left:50%;height:auto;width:max(100cqw,150cqh);transform:translate(-50%,-50%)}
+  .haus img{-webkit-mask-image:none;mask-image:none}
+}
+.platzhalter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:600;color:var(--sand-text);letter-spacing:.02em;white-space:nowrap}
+.da>.platzhalter{display:none}
+.umrisse{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.umrisse polygon{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.umrisse .frei{fill:rgba(47,174,116,.34)} .umrisse .reserviert{fill:rgba(231,164,51,.42)} .umrisse .verkauft{fill:rgba(214,95,78,.36)}
+.schild{position:absolute;z-index:2;width:0;height:0}
+.schild>i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.schild .etikett{position:absolute;left:16px;top:0;transform:translateY(calc(-50% + var(--dy,0px)));background:#fff;color:var(--tinte);border-radius:10px;padding:8px 12px 9px;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.schild.links .etikett{left:auto;right:16px}
+.schild.unter .etikett{left:0;top:13px;transform:translate(calc(-50% + var(--dx,0px)),var(--dy,0px))}
+.schild .etikett b{display:block;font-size:15px}
+.schild .etikett span{display:flex;align-items:center;gap:6px;color:#3b4653}
+.punkt{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.s-frei,.f-p{background:var(--frei)} .s-reserviert,.r-p{background:var(--res)} .s-verkauft,.v-p{background:var(--verk)}
+.chip{position:absolute;z-index:3;font-size:14px;font-weight:700;line-height:1;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.chip-nb{top:16px;right:16px;background:var(--gruen);color:#fff}
+.legende{position:absolute;z-index:3;top:54px;right:16px;display:flex;gap:14px;background:rgba(255,255,255,.92);color:var(--tinte);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px}
+.legende span{display:flex;align-items:center;gap:6px}
+.muster{position:absolute;z-index:3;right:16px;bottom:14px;font-size:12.5px;color:#4d4a43;background:rgba(255,255,255,.82);padding:5px 11px;border-radius:999px}
+
+/* links: heute, PDF-Liste */
+.pdf{background:#8e9195;clip-path:inset(0 calc(100% - var(--pos)) 0 0);z-index:4}
+.leiste{position:absolute;left:0;right:0;top:0;height:36px;background:#3e4146;color:#d3d6da;font-size:12.5px;display:flex;align-items:center;gap:22px;padding:0 16px;white-space:nowrap}
+.leiste .datei{display:flex;align-items:center;gap:8px;overflow:hidden}
+.leiste .datei svg{width:14px;height:14px;flex:none}
+.leiste .zoom{margin-left:auto}
+.chip-heute{top:52px;left:16px;background:#2d3034;color:#fff}
+.blaetter{position:absolute;left:0;right:0;top:36px;bottom:0;container-type:size;display:flex;gap:26px;align-items:flex-start;padding:22px 0 0 calc(27cqw - (100cqh - 44px) * .3536)}
+.blatt{flex:none;height:calc(100cqh - 44px);aspect-ratio:1/1.4142;background:#fcfcfa;box-shadow:0 1px 3px rgba(0,0,0,.3);container-type:size;position:relative;padding:5.6cqh 5.4cqh 0;color:#4a4c50;overflow:hidden}
+.kopfz{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.2cqh solid #9a9a9a;padding-bottom:1.7cqh;margin-bottom:2cqh}
+.kopfz b{display:block;font-size:3.5cqh;letter-spacing:.1em;color:#3a3c40;line-height:1}
+.kopfz small{display:block;font-size:1.55cqh;margin-top:1cqh;color:#77797d}
+.kopfz .stand{position:relative;font-size:1.6cqh;color:#55575b;margin:0}
+.kopfz .stand::after{content:'';position:absolute;left:-14%;right:-12%;top:-55%;bottom:-55%;border:.3cqh solid var(--rot);border-radius:50%;transform:rotate(-5deg)}
+.tab>div{position:relative;display:grid;grid-template-columns:8fr 7fr 4.5fr 3.5fr 6.5fr 9fr 9.5fr;align-items:center;height:5.05cqh;font-size:1.72cqh;padding:0 .9cqh;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab>div:nth-child(even){background:#efefec}
+.tab>.th{font-weight:700;font-size:1.5cqh;color:#2f3134;background:#dcdcd8 !important;height:3.8cqh}
+.tab>div>span:nth-child(5),.tab>div>span:nth-child(6){text-align:right;padding-right:2.2cqh}
+.durch::after{content:'';position:absolute;left:-.5%;right:-.5%;top:52%;height:.34cqh;background:var(--rot);border-radius:2px;transform:rotate(-.7deg);opacity:.9}
+.stift{position:absolute;z-index:1;font-size:2.6cqh;font-weight:650;font-style:italic;color:var(--stift);transform:rotate(-7deg);white-space:nowrap;line-height:1}
+.stift.rot{color:var(--rot)}
+.kreis{position:absolute;top:-6%;height:112%;border:.28cqh solid var(--stift);border-radius:50%;transform:rotate(-4deg)}
+.fuss{font-size:1.35cqh;color:#86888c;margin-top:2cqh;line-height:1.5}
+.seitenzahl{position:absolute;right:5.4cqh;bottom:3.4cqh;font-size:1.35cqh;color:#77797d}
+.notiz-alt{right:7cqh;top:2.4cqh}
+.hinweise>div{display:grid;grid-template-columns:1fr 1.6fr;padding:1.3cqh .9cqh;border-bottom:.15cqh solid #e2e2de;font-size:1.72cqh}
+.hinweise b{font-weight:700;color:#3a3c40}
+.balken{display:grid;gap:1.4cqh;margin-top:4cqh}
+.balken span{height:1.1cqh;border-radius:1cqh;background:#e6e6e2}
+.balken span:nth-child(3n){width:70%}
+
+/* Griff */
+.griff{position:absolute;z-index:6;top:0;bottom:0;left:var(--pos);width:0;outline:none}
+.griff::before{content:'';position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.knauf{position:absolute;left:0;top:var(--knauf-y);width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;color:var(--tinte);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:ew-resize}
+.knauf svg{width:30px;height:30px}
+.tipp{position:absolute;left:0;top:calc(var(--knauf-y) + 40px);transform:translateX(-50%);background:#fff;color:var(--tinte);font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:opacity .35s}
+.vergleich.benutzt .tipp{opacity:0}
+
+/* ---------- Abschnitte ---------- */
+section.teil{padding:112px 0}
+.teil h2{font-size:clamp(34px,3.3vw,46px)}
+.unter{color:var(--leise);font-size:20px;margin-top:14px}
+.marke-v,.marke-n{display:block;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1.2}
+.marke-v{color:#8b8f95}
+.marke-n{color:var(--gruen)}
+
+/* Vorher -> Nachher */
+.paare{list-style:none;margin:52px 0 0;padding:0;display:grid;gap:24px}
+.paar{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,2.15fr);align-items:stretch;min-height:300px}
+.vorher{background:var(--grau-v);border-radius:var(--rund);padding:28px;display:flex;flex-direction:column;gap:16px;color:var(--grau-t)}
+.vorher p{font-size:21px;font-weight:650;line-height:1.3;color:#565b62}
+.skizze{flex:1;display:flex;align-items:center;justify-content:center;min-height:120px}
+.skizze svg{width:100%;max-width:180px;height:auto}
+.blasen{display:flex;flex-direction:column;gap:10px;align-items:flex-start;width:100%;max-width:240px}
+.blase{background:#fff;border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:15.5px;font-weight:600;line-height:1.35;color:#757a81;box-shadow:0 1px 0 #d9d6ce}
+.blase.zwei{align-self:flex-end;border-radius:16px 16px 4px 16px}
+.pfeil{display:grid;place-items:center}
+.pfeil span{width:44px;height:44px;border-radius:50%;background:var(--gruen);color:#fff;display:grid;place-items:center}
+.pfeil svg{width:22px;height:22px}
+.nachher{background:var(--karte);border:1px solid var(--linie);border-radius:var(--rund);padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
+.nachher h3{font-size:27px;margin-top:12px}
+.nachher p{color:var(--leise);margin-top:12px;font-size:17.5px}
+.nachher figure{margin:0}
+figcaption{font-size:13px;color:var(--leise);margin-top:9px}
+.bild{position:relative;background:var(--sand);border-radius:12px;overflow:hidden;aspect-ratio:16/10}
+.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bild.fehlt img{display:none}
+.bild .platzhalter{font-size:13px;white-space:normal;text-align:center;width:80%}
+.bild .marke-wohnung{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:9px;padding:7px 11px;font-size:13.5px;line-height:1.3;box-shadow:0 1px 6px rgba(0,0,0,.14)}
+.bild .marke-wohnung b{display:block;font-size:14.5px}
+.bild .marke-wohnung span{display:flex;align-items:center;gap:6px;color:#3b4653}
+.zwei-bilder{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei-bilder .bild{aspect-ratio:4/3}
+.mail{background:#f7f8f6;border:1px solid var(--linie);border-radius:14px;padding:18px 20px;display:grid;gap:14px}
+.mail-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--linie);padding-bottom:11px}
+.mail-kopf b{font-size:17px}
+.mail-kopf small{color:var(--leise);font-size:13.5px}
+.mail-wohnung{display:flex;align-items:center;gap:14px;background:var(--gruen-zart);border-radius:10px;padding:13px 15px}
+.mail-wohnung .punkt{width:12px;height:12px}
+.mail-wohnung b{display:block;font-size:19px;line-height:1.15}
+.mail-wohnung span{font-size:15.5px;color:#33503f}
+.mail-zeilen{display:grid;gap:8px}
+.mail-zeilen span{height:9px;border-radius:5px;background:#e4e3de}
+.mail-zeilen span.kurz{width:60%}
+.mehr{display:inline-flex;align-items:center;gap:8px;margin-top:36px;font-weight:700;font-size:19px;color:var(--gruen);text-decoration:none;border-bottom:2px solid currentColor;padding-bottom:2px}
+
+/* Geld */
+.geld{background:var(--karte);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
+.geld .huelle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px;align-items:start}
+.gruende{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:36px 40px}
+.gruende li{border-top:3px solid var(--gruen);padding-top:18px}
+.gruende b{display:block;font-size:21px;line-height:1.25;margin-bottom:8px}
+.gruende span{color:var(--leise);display:block;max-width:400px}
+
+/* Ablauf */
+.weg-liste{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;position:relative}
+.weg-liste::before{content:'';position:absolute;left:28px;right:calc((100% - 64px) / 3 - 28px);top:27px;height:2px;background:var(--linie)}
+.weg-liste li{position:relative}
+.nr{position:relative;width:56px;height:56px;border-radius:50%;background:var(--papier);border:2px solid var(--gruen);color:var(--gruen);display:grid;place-items:center;font-weight:800;font-size:22px}
+.weg-liste h3{font-size:24px;margin-top:22px}
+.weg-liste p{color:var(--leise);margin-top:8px;max-width:320px}
+.gross{display:block;font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--tinte);margin-top:16px}
+.null{display:inline-flex;align-items:center;gap:12px;margin-top:18px;background:var(--gruen-zart);color:#1d4a3a;border-radius:12px;padding:11px 15px;font-weight:600;line-height:1.35}
+.null b{font-size:26px;font-weight:800;white-space:nowrap;flex:none}
+
+/* Garantie */
+.garantie{padding:0}
+.garantie .kasten{background:var(--gruen);color:#fff;border-radius:22px;padding:48px 52px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center}
+.garantie .siegel{width:88px;height:88px;border-radius:50%;border:3px solid rgba(255,255,255,.85);display:grid;place-items:center}
+.garantie .siegel svg{width:44px;height:44px}
+.garantie h2{font-size:clamp(28px,2.7vw,38px)}
+.garantie p{margin-top:14px;font-size:19px;color:#e6f1ec;max-width:720px}
+
+/* Fragen */
+.fragen .huelle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:64px;align-items:start}
+.faq details{border-bottom:1px solid var(--linie)}
+.faq details:first-child{border-top:1px solid var(--linie)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:21px 0;font-size:19.5px;font-weight:650;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:28px;line-height:.85;color:var(--gruen);font-weight:500;flex:none;width:18px;text-align:center}
+.faq details[open] summary::after{content:'–'}
+.faq summary:hover{color:var(--gruen)}
+.faq details p{padding:0 38px 24px 0;color:var(--leise);max-width:640px}
+
+/* Anfrage */
+.anfrage{background:var(--karte);border-top:1px solid var(--linie)}
+.anfrage .huelle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"text form" "ege form";grid-template-rows:auto 1fr;column-gap:72px;align-items:start}
+.a-text{grid-area:text}.ege{grid-area:ege}.formular{grid-area:form}
+.anfrage .unter{max-width:500px}
+.ege{display:flex;gap:16px;align-items:flex-start;margin-top:36px;padding-top:28px;border-top:1px solid var(--linie)}
+.ege .kreis-ep{width:52px;height:52px;border-radius:50%;background:var(--gruen-zart);color:var(--gruen);display:grid;place-items:center;font-weight:800;flex:none}
+.ege p{color:var(--leise);max-width:420px}
+.kontakt{margin-top:22px;display:grid;gap:8px;font-size:18px;justify-items:start}
+.kontakt a{font-weight:700;color:var(--gruen);text-decoration:none}
+.kontakt a:hover{text-decoration:underline}
+.kontakt span{color:var(--leise)}
+.formular{background:var(--papier);border:1px solid var(--linie);border-radius:20px;padding:32px}
+form{display:grid;gap:16px}
+label{display:grid;gap:7px;font-size:15px;font-weight:700}
+input{font:inherit;font-size:17px;font-weight:400;padding:14px 15px;border:1.5px solid #d3cdc0;border-radius:11px;background:#fff;color:var(--tinte);width:100%;min-height:52px}
+input:focus{border-color:var(--gruen);outline:none}
+input.fehler{border-color:#c0392b}
+.feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+form .knopf{width:100%;margin-top:6px}
+.klein{font-size:14.5px;color:var(--leise);line-height:1.45}
+.danach{display:none;background:var(--gruen-zart);border-radius:16px;padding:22px;margin-top:16px}
+.danach.an{display:block}
+.danach b{display:block;font-size:19px;margin-bottom:4px}
+.danach .knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.danach .knopf{padding:12px 16px;font-size:15px}
+.knopf.leise{background:#fff;color:var(--tinte);border:1.5px solid var(--linie)}
+
+/* Fußzeile */
+footer{padding:32px 0 44px;font-size:15px;color:var(--leise)}
+footer .huelle{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer nav{display:flex;gap:24px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--tinte)}
+
+/* ---------- mittlere Breite ---------- */
+@media (max-width:1180px){
+  .kopf .was{display:none}
+}
+@media (max-width:1100px){
+  .nachher{grid-template-columns:1fr;gap:22px}
+}
+@media (max-width:900px) and (min-width:700px){
+  .huelle{padding:0 32px}
+  .paar{grid-template-columns:minmax(0,1fr) 52px minmax(0,1.6fr)}
+  .geld .huelle,.fragen .huelle{grid-template-columns:1fr;gap:32px}
+  .anfrage .huelle{grid-template-columns:1fr;grid-template-areas:"text" "form" "ege";gap:28px}
+}
+
+/* ---------- Handy ---------- */
+@media (max-width:699px){
+  :root{--kopf:56px;--rund:16px}
+  body{font-size:17px}
+  .huelle{padding:0 20px}
+  .kopf{padding:0 16px;gap:12px}
+  .marke{font-size:19px}
+  .marke svg{width:28px;height:28px}
+  .kopf nav{gap:20px}
+  .kopf nav a{font-size:15.5px}
+  .kopf nav a.nur-gross{display:none}
+  .start{grid-template-columns:1fr;grid-template-rows:auto auto auto;height:auto;min-height:0;padding:4px 12px 16px;gap:12px}
+  .start h1{font-size:clamp(26px,7.6vw,30px);padding:0 6px;line-height:1.1}
+  .start .knopf{width:100%;padding:17px 20px;order:3}
+  .vergleich{order:2;--pos:42%;height:clamp(340px,calc(100svh - var(--kopf) - 196px),560px);--knauf-y:74%}
+  .haus{top:50%;left:50%;right:auto;height:auto;width:max(100cqw,80cqh);aspect-ratio:1080/1350;transform:translate(-50%,-50%)}
+  .haus img{-webkit-mask-image:none;mask-image:none}
+  .platzhalter{font-size:12.5px}
+  .haus>.platzhalter{left:73%;top:19%;white-space:normal;width:40%;text-align:center;line-height:1.35}
+  .muster .ng{display:none}
+  .schild>i{width:12px;height:12px;left:-6px;top:-6px;border-width:2px}
+  .schild .etikett{left:12px;padding:5px 9px 6px;font-size:12px;border-radius:8px}
+  .schild.links .etikett{right:12px}
+  .schild .etikett b{font-size:12.5px}
+  .chip{font-size:12.5px;padding:7px 10px}
+  .chip-nb{top:10px;right:10px}
+  .legende{top:auto;bottom:40px;right:10px;gap:9px;font-size:11.5px;padding:5px 10px}
+  .legende .punkt{width:8px;height:8px}
+  .muster{right:10px;bottom:10px;font-size:11px;padding:4px 9px}
+  .leiste{height:30px;font-size:11px;gap:12px;padding:0 10px}
+  .leiste .seiten,.leiste .zoom{display:none}
+  .chip-heute{top:auto;bottom:10px;left:10px}
+  .blaetter{top:30px;flex-direction:column;gap:12px;padding:10px 0 0 10px}
+  .blatt{height:calc(100cqh - 60px)}
+  .blatt.b2{display:none}
+  .stift{font-size:3.2cqh}
+  .knauf{width:58px;height:58px}
+  .tipp{top:var(--knauf-y);transform:translate(calc(-100% - 38px),-50%);white-space:normal;width:94px;text-align:center;line-height:1.25;border-radius:12px;font-size:12.5px;padding:6px 8px}
+
+  section.teil{padding:68px 0}
+  .teil h2{font-size:30px}
+  .unter{font-size:18px;margin-top:10px}
+  .paare{margin-top:30px;gap:44px}
+  .paar{grid-template-columns:1fr;min-height:0}
+  .vorher{flex-direction:row;align-items:center;padding:16px 18px;gap:16px}
+  .vorher .skizze{flex:none;width:88px;min-height:0}
+  .vorher .marke-v{display:none}
+  .vorher p{font-size:18px}
+  .vorher .blasen{display:none}
+  .skizze-telefon{display:block !important}
+  .pfeil{height:44px}
+  .pfeil span{width:34px;height:34px;transform:rotate(90deg)}
+  .pfeil svg{width:18px;height:18px}
+  .nachher{grid-template-columns:1fr;padding:20px;gap:18px}
+  .nachher h3{font-size:23px;margin-top:10px}
+  .nachher p{font-size:17px;margin-top:8px}
+  .mehr{font-size:18px;margin-top:30px}
+  .geld .huelle{grid-template-columns:1fr;gap:30px}
+  .gruende{grid-template-columns:1fr;gap:22px}
+  .gruende li{padding-top:13px}
+  .gruende b{font-size:19.5px;margin-bottom:4px}
+  .weg-liste{grid-template-columns:1fr;gap:30px;margin-top:34px}
+  .weg-liste::before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto}
+  .weg-liste li{display:grid;grid-template-columns:56px 1fr;column-gap:18px}
+  .weg-liste li>*:not(.nr){grid-column:2}
+  .weg-liste li .nr{grid-row:1/span 4}
+  .weg-liste h3{margin-top:13px;font-size:21px}
+  .gross{font-size:42px;margin-top:10px}
+  .null{padding:10px 13px}
+  .garantie{padding:0}
+  .garantie .kasten{grid-template-columns:1fr;padding:28px 24px;gap:18px;border-radius:18px}
+  .garantie .siegel{width:56px;height:56px}
+  .garantie .siegel svg{width:28px;height:28px}
+  .garantie h2{font-size:26px}
+  .garantie p{font-size:17px;margin-top:10px}
+  .fragen .huelle{grid-template-columns:1fr;gap:22px}
+  .faq summary{font-size:17.5px;padding:17px 0}
+  .faq details p{padding:0 0 20px}
+  .anfrage .huelle{grid-template-columns:1fr;grid-template-areas:"text" "form" "ege";grid-template-rows:auto;gap:24px}
+  .formular{padding:20px;border-radius:16px}
+  .ege{margin-top:4px;padding-top:22px}
+  footer .huelle{flex-direction:column;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="kopf" id="kopf">
+  <a class="marke" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1e6a52"/><path d="M8 24V14l8-6 8 6v10h-6v-6h-4v6z" fill="#fff"/></svg>Neubaublick</a>
+  <span class="was">3D-Wohnungsfinder &amp; Projektwebsite für Bauträger</span>
+  <nav><a href="#ablauf">Ablauf</a><a class="nur-gross" href="#fragen">Fragen</a></nav>
+</header>
+
+<main>
+<section class="start" id="start" data-abschnitt="Start (erster Bildschirm)">
+  <h1>Von der PDF-Liste zur Wohnung am Haus.</h1>
+  <a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+
+  <div class="vergleich" id="vergleich" aria-label="Vergleich. Links eine PDF-Preisliste, wie viele sie heute verschicken. Rechts das Haus mit Neubaublick: Preis und Status direkt an den Wohnungen.">
+    <!-- rechts: mit Neubaublick -->
+    <div class="ebene nb">
+      <div class="haus" id="haus">
+        <span class="platzhalter">Bild von FELDKANTE folgt</span>
+        <picture>
+          <source media="(max-width:699px)" srcset="img/haus-hoch.jpg">
+          <img src="img/haus-quer.jpg" alt="Musterhaus FELDKANTE mit Preis und Status an den Wohnungen" fetchpriority="high" decoding="async" draggable="false" onload="this.closest('.haus').classList.add('da');this.closest('.haus').classList.remove('fehlt')" onerror="this.closest('.haus').classList.add('fehlt')">
+        </picture>
+        <svg class="umrisse" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="schilder" aria-hidden="true"></div>
+      </div>
+      <span class="chip chip-nb">Mit Neubaublick</span>
+      <div class="legende" aria-hidden="true"><span><i class="punkt f-p"></i>frei</span><span><i class="punkt r-p"></i>reserviert</span><span><i class="punkt v-p"></i>verkauft</span></div>
+      <span class="muster">Musterprojekt<span class="ng"> FELDKANTE</span>, frei erfunden</span>
+    </div>
+
+    <!-- links: heute, PDF-Liste (Beispiel) -->
+    <div class="ebene pdf" aria-hidden="true">
+      <div class="leiste"><span class="datei"><svg viewBox="0 0 14 14"><path d="M3 1h5l3 3v9H3z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Preisliste_FELDKANTE_Stand_03-2026.pdf</span><span class="seiten">Seite 1 / 2</span><span class="zoom">85 %</span></div>
+      <span class="chip chip-heute">So sieht es heute aus</span>
+      <div class="blaetter">
+        <div class="blatt">
+          <div class="kopfz"><div><b>FELDKANTE</b><small>Preisliste · Musterprojekt, frei erfunden</small></div><small class="stand">Stand: 03/2026</small></div>
+          <b class="stift rot notiz-alt">alt?</b>
+          <div class="tab">
+            <div class="th"><span>Nr.</span><span>Etage</span><span>Typ</span><span>Zi.</span><span>Wfl. m²</span><span>Kaufpreis €</span><span>Status</span></div>
+            <div class="durch"><span>WE 01</span><span>EG</span><span>C</span><span>4</span><span>95,6</span><span>472.900</span><span>reserviert</span><b class="stift rot" style="left:33%;top:-20%">verkauft!</b></div>
+            <div><span>WE 02</span><span>EG</span><span>A</span><span>2</span><span>56,4</span><span>306.900</span><span>frei</span></div>
+            <div><span>WE 03</span><span>EG</span><span>A*</span><span>2</span><span>56,4</span><span>306.900</span><span>frei</span><b class="stift" style="left:44%;top:-10%">res.?</b></div>
+            <div class="durch"><span>WE 04</span><span>EG</span><span>B</span><span>3</span><span>79,2</span><span>403.900</span><span>frei</span><b class="stift rot" style="left:36%;top:-36%">verk.</b></div>
+            <div><span>WE 05</span><span>1. OG</span><span>C</span><span>4</span><span>95,6</span><span>482.900</span><span>frei</span></div>
+            <div><span>WE 06</span><span>1. OG</span><span>A</span><span>2</span><span>56,4</span><span>312.900</span><span>reserviert</span></div>
+            <div><span>WE 07</span><span>1. OG</span><span>A*</span><span>2</span><span>56,4</span><span>312.900</span><span>frei</span></div>
+            <div><span>WE 08</span><span>1. OG</span><span>B</span><span>3</span><span>79,2</span><span>411.900</span><span>frei</span><b class="stift" style="left:47%;top:-12%">frei??</b></div>
+            <div><span>WE 09</span><span>2. OG</span><span>C</span><span>4</span><span>95,6</span><span>491.900</span><span>frei</span><span class="kreis" style="left:85%;width:14%"></span><b class="stift" style="left:58%;top:2%">res.</b></div>
+            <div class="durch"><span>WE 10</span><span>2. OG</span><span>A</span><span>2</span><span>56,4</span><span>318.900</span><span>frei</span><b class="stift rot" style="left:38%;top:-36%">weg</b></div>
+            <div><span>WE 11</span><span>2. OG</span><span>A*</span><span>2</span><span>56,4</span><span>318.900</span><span>frei</span><b class="stift" style="left:43%;top:-8%">res.?</b></div>
+            <div><span>WE 12</span><span>2. OG</span><span>B</span><span>3</span><span>79,2</span><span>419.900</span><span>reserviert</span></div>
+            <div><span>WE 13</span><span>SG</span><span>P</span><span>3</span><span>118,4</span><span>721.900</span><span>frei</span><b class="stift" style="left:40%;top:-14%">Preis neu?</b></div>
+          </div>
+          <p class="fuss">Alle Wohnungen provisionsfrei. TG-Stellplatz 27.500 €.<br>Alle Angaben ohne Gewähr.</p>
+          <p class="seitenzahl">Seite 1 / 2</p>
+        </div>
+        <div class="blatt b2">
+          <div class="kopfz"><div><b>FELDKANTE</b><small>Stellplätze und Hinweise</small></div><small class="stand">Stand: 03/2026</small></div>
+          <div class="hinweise">
+            <div><b>Tiefgarage</b><span>14 Stellplätze, je 27.500 €</span></div>
+            <div><b>Keller</b><span>ein Raum je Wohnung</span></div>
+            <div><b>Bezug</b><span>voraussichtlich Herbst 2028</span></div>
+            <div><b>Energie</b><span>Effizienzhaus 40</span></div>
+          </div>
+          <div class="balken"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="seitenzahl">Seite 2 / 2</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="griff" role="slider" tabindex="0" aria-label="Vergleich verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <span class="knauf"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M11 9l-6 6 6 6M19 9l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="tipp" aria-hidden="true">Ziehen Sie den Griff.</span>
+    </div>
+  </div>
+</section>
+
+<section class="teil" id="kaeufer" data-abschnitt="So sehen es Käufer (vorher/nachher)">
+  <div class="huelle">
+    <h2>So sehen es Ihre Käufer.</h2>
+    <p class="unter">Links wie heute. Rechts mit Neubaublick.</p>
+    <ol class="paare">
+      <li class="paar">
+        <div class="vorher">
+          <span class="marke-v">Heute</span>
+          <div class="skizze" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="30" y="4" width="100" height="112" rx="4" fill="#fff" stroke="#cdc9c0"/><rect x="42" y="16" width="44" height="7" rx="2" fill="#bdb9b0"/><rect x="98" y="16" width="22" height="7" rx="2" fill="#d9d5cc"/><g fill="#dedad2"><rect x="42" y="34" width="76" height="5" rx="2"/><rect x="42" y="46" width="76" height="5" rx="2"/><rect x="42" y="58" width="76" height="5" rx="2"/><rect x="42" y="70" width="76" height="5" rx="2"/><rect x="42" y="82" width="76" height="5" rx="2"/><rect x="42" y="94" width="76" height="5" rx="2"/></g><path d="M38 49c22-2 52-2 84-4M38 85c25-1 55-3 84-3" stroke="#c8352a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M96 10c10-4 24-2 26 6s-14 10-24 6-11-9-2-12z" stroke="#c8352a" stroke-width="1.8" fill="none"/></svg></div>
+          <p>Die PDF-Liste ist schnell alt.</p>
+        </div>
+        <div class="pfeil" aria-hidden="true"><span><svg viewBox="0 0 22 22"><path d="M4 11h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="nachher">
+          <div>
+            <span class="marke-n">Mit Neubaublick</span>
+            <h3>Preis und Status stimmen immer.</h3>
+            <p>Käufer wählen die Wohnung direkt am Haus. Wir pflegen Preise und Status bis zur letzten Wohnung.</p>
+          </div>
+          <figure>
+            <div class="bild">
+              <span class="platzhalter">Bild von FELDKANTE folgt</span>
+              <img src="img/haus-schritt.jpg" alt="Musterhaus FELDKANTE, eine Wohnung ist gewählt" loading="lazy" width="1600" height="1000" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')">
+              <span class="marke-wohnung" aria-hidden="true"><b>WE 08 · 1. OG</b><span><i class="punkt f-p"></i>frei · 411.900 €</span></span>
+            </div>
+            <figcaption>Musterprojekt FELDKANTE, frei erfunden</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li class="paar">
+        <div class="vorher">
+          <span class="marke-v">Heute</span>
+          <div class="skizze">
+            <div class="blasen"><span class="blase">Welche Wohnung ist noch frei?</span><span class="blase zwei">Und was kostet sie?</span></div>
+            <svg class="skizze-telefon" style="display:none" viewBox="0 0 92 80" aria-hidden="true"><rect x="6" y="8" width="58" height="38" rx="12" fill="#fff" stroke="#cdc9c0"/><text x="35" y="35" text-anchor="middle" font-size="24" font-weight="800" fill="#9a9ea4">?</text><rect x="34" y="40" width="54" height="34" rx="12" fill="#fff" stroke="#cdc9c0"/><text x="61" y="65" text-anchor="middle" font-size="22" font-weight="800" fill="#9a9ea4">?</text></svg>
+          </div>
+          <p>Viele Käufer fragen erst nach.</p>
+        </div>
+        <div class="pfeil" aria-hidden="true"><span><svg viewBox="0 0 22 22"><path d="M4 11h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="nachher">
+          <div>
+            <span class="marke-n">Mit Neubaublick</span>
+            <h3>Jede Anfrage nennt die Wohnung.</h3>
+            <p>Käufer sehen sofort, was frei ist. Dann fragen sie an. Jede Anfrage geht direkt an Ihren Vertrieb.</p>
+          </div>
+          <div class="mail" role="img" aria-label="Beispiel: Eine Anfrage nennt die Wohnung WE 08, frei, 411.900 Euro">
+            <div class="mail-kopf"><b>Neue Anfrage</b><small>FELDKANTE</small></div>
+            <div class="mail-wohnung"><i class="punkt f-p"></i><div><b>WE 08 · 1. OG</b><span>3 Zimmer · frei · 411.900 €</span></div></div>
+            <div class="mail-zeilen"><span></span><span></span><span class="kurz"></span></div>
+            <small class="klein">Musterprojekt, frei erfunden</small>
+          </div>
+        </div>
+      </li>
+      <li class="paar">
+        <div class="vorher">
+          <span class="marke-v">Heute</span>
+          <div class="skizze" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="22" y="12" width="116" height="96" fill="#fff" stroke="#a9a59c" stroke-width="3"/><path d="M78 12v38M78 66v42M22 58h34M100 58h38M100 58v18M100 92v16" stroke="#a9a59c" stroke-width="3" fill="none"/><g fill="#c9c5bc" font-size="9" font-weight="700"><text x="34" y="38">Wohnen</text><text x="92" y="38">Schlafen</text><text x="34" y="88">Küche</text><text x="110" y="88">Bad</text></g></svg></div>
+          <p>Nur ein Grundriss als PDF.</p>
+        </div>
+        <div class="pfeil" aria-hidden="true"><span><svg viewBox="0 0 22 22"><path d="M4 11h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="nachher">
+          <div>
+            <span class="marke-n">Mit Neubaublick</span>
+            <h3>Grundriss in 3D. Räume wie im Foto.</h3>
+            <p>Käufer gehen durch die Räume. Mit dem Ausblick aus genau dieser Etage.</p>
+          </div>
+          <figure>
+            <div class="zwei-bilder">
+              <div class="bild"><span class="platzhalter">Grundriss von FELDKANTE folgt</span><img src="img/grundriss-b.jpg" alt="Grundriss in 3D, Wohnung WE 08" loading="lazy" width="1600" height="1200" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')"></div>
+              <div class="bild"><span class="platzhalter">Bild von FELDKANTE folgt</span><img src="img/raum-wohnen.jpg" alt="Wohnen und Essen in WE 08, wie im Foto" loading="lazy" width="960" height="540" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')"></div>
+            </div>
+            <figcaption>Musterprojekt FELDKANTE, frei erfunden</figcaption>
+          </figure>
+        </div>
+      </li>
+    </ol>
+    
+  </div>
+</section>
+
+<section class="teil geld" id="geld" data-abschnitt="Warum das Geld bringt">
+  <div class="huelle">
+    <h2>Warum das Geld bringt.</h2>
+    <ul class="gruende">
+      <li><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></li>
+      <li><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></li>
+      <li><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></li>
+      <li><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="teil" id="ablauf" data-abschnitt="Ablauf">
+  <div class="huelle">
+    <h2>Erst sehen, dann entscheiden.</h2>
+    <ol class="weg-liste">
+      <li><span class="nr">1</span><h3>Pläne schicken</h3><p>Für die Vorschau reichen Grundrisse und Ansichten.</p></li>
+      <li><span class="nr">2</span><h3>Vorschau sehen</h3><span class="gross">48 h</span><p>bis Ihre Vorschau fertig ist. Aus Ihren Plänen. Kostenlos und ohne Pflicht.</p><span class="null"><b>0 €</b>wenn Ihnen die Vorschau nicht gefällt.</span></li>
+      <li><span class="nr">3</span><h3>Live gehen</h3><span class="gross">4 Tage</span><p>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="garantie" id="garantie" data-abschnitt="Garantie">
+  <div class="huelle">
+    <div class="kasten">
+      <span class="siegel" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div>
+        <h2>Mehr Anfragen oder keine Monatsgebühr.</h2>
+        <p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="teil fragen" id="fragen" data-abschnitt="Fragen">
+  <div class="huelle">
+    <h2>Häufige Fragen</h2>
+    <div class="faq">
+      <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+      <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+      <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+      <details><summary>Das Projekt ist schon zur Hälfte verkauft. Lohnt sich das noch?</summary><p>Gerade dann. Die letzten Wohnungen sind oft die schwersten. Die Seite zeigt nur, was noch frei ist.</p></details>
+      <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="teil anfrage" id="anfrage" data-abschnitt="Anfrage">
+  <div class="huelle">
+    <div class="a-text">
+      <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
+      <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
+    </div>
+      <div class="ege">
+        <span class="kreis-ep" aria-hidden="true">EP</span>
+        <div>
+          <p>Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</p>
+          <div class="kontakt">
+            <span>Lieber erst sprechen?</span>
+            <a id="termin" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW" target="_blank" rel="noopener">Termin für 15 Minuten wählen →</a>
+            <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+          </div>
+        </div>
+      </div>
+    <div class="formular">
+      <form id="vsf" novalidate>
+        <label>Projekt *<input name="projekt" maxlength="200" placeholder="Name oder Link" required autocomplete="off"></label>
+        <label>Ihr Name *<input name="name" required autocomplete="name"></label>
+        <label>E-Mail *<input name="mail" type="email" required autocomplete="email"></label>
+        <label>Telefon (kein Muss)<input name="tel" type="tel" autocomplete="tel"></label>
+        <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="knopf" type="submit">Vorschau anfragen</button>
+        <span class="klein">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+      </form>
+      <div class="danach" id="danach" role="status"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
+        <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer data-abschnitt="Fußzeile">
+  <div class="huelle">
+    <span>Neubaublick · Mannheim · Das Haus im Beispiel ist frei erfunden.</span>
+    <nav><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
+  </div>
+</footer>
+
+<script>
+// ===================== FELDKANTE: Schilder am Haus =====================
+// Punkt auf der Wohnung in Bildkoordinaten 0–1 (x von links, y von oben), je Bild:
+// quer = img/haus-quer.jpg (Desktop), hoch = img/haus-hoch.jpg (Handy).
+// Kommt das echte Bild, nur diese Zahlen nachziehen. Steht null drin und gibt es
+// img/haus-quer-wohnungen.json bzw. img/haus-hoch-wohnungen.json, sitzt das Schild in der Mitte des Umrisses.
+const SCHILDER = [
+  { we: 'WE 13', ort: 'Penthouse', status: 'frei', preis: '721.900 €', quer: [0.58, 0.27], hoch: [0.55, 0.32] },
+  { we: 'WE 08', ort: '1. OG', status: 'frei', preis: '411.900 €', quer: [0.76, 0.50], hoch: [0.74, 0.53] },
+  { we: 'WE 03', ort: 'EG', status: 'reserviert', preis: '', quer: [0.62, 0.71], hoch: [0.60, 0.72] },
+];
+// Echter Status aller 13 Wohnungen (für farbige Umrisse, falls die JSON-Datei da ist)
+const STATUS = { 'WE 01': 'verkauft', 'WE 02': 'frei', 'WE 03': 'reserviert', 'WE 04': 'verkauft', 'WE 05': 'frei',
+  'WE 06': 'verkauft', 'WE 07': 'frei', 'WE 08': 'frei', 'WE 09': 'reserviert', 'WE 10': 'verkauft', 'WE 11': 'frei',
+  'WE 12': 'verkauft', 'WE 13': 'frei' };
+
+(() => {
+  const haus = document.getElementById('haus'), svg = haus.querySelector('.umrisse'), ablage = haus.querySelector('.schilder');
+  const box = document.getElementById('vergleich'), img = haus.querySelector('img');
+  const handy = matchMedia('(max-width:699px)');
+  const cache = {};
+  const formatName = () => handy.matches ? 'hoch' : 'quer';
+
+  // Umrisse lesen: erlaubt {"WE 01": [[x,y],…]}, [{we:"WE 01", punkte:[…]}], {wohnungen:[…]}; Punkte als [x,y] oder {x,y}
+  function lesePolygone(j) {
+    const out = {};
+    const name = k => { const m = String(k ?? '').match(/(\d{1,2})/); return m ? 'WE ' + m[1].padStart(2, '0') : null; };
+    const nimm = (k, v) => {
+      const key = name(k); if (!key || !v) return;
+      let arr = Array.isArray(v) ? v : (v.punkte || v.points || v.polygon || v.poly || v.umriss || v.pts);
+      if (Array.isArray(arr) && Array.isArray(arr[0]) && Array.isArray(arr[0][0])) arr = arr[0];
+      if (Array.isArray(arr) && arr.length > 2) out[key] = arr.map(p => Array.isArray(p) ? [+p[0], +p[1]] : [+p.x, +p.y]);
+    };
+    const liste = Array.isArray(j) ? j : (j.wohnungen || j.units || j.polygone || null);
+    if (liste) liste.forEach(e => nimm(e.we ?? e.nr ?? e.id ?? e.name ?? e.wohnung, e)); else Object.entries(j).forEach(([k, v]) => nimm(k, v));
+    // Pixelwerte statt 0–1? Dann auf die Bildgröße umrechnen
+    const alle = Object.values(out).flat();
+    if (alle.some(p => p[0] > 1.5 || p[1] > 1.5) && img.naturalWidth) Object.values(out).forEach(poly => poly.forEach(p => { p[0] /= img.naturalWidth; p[1] /= img.naturalHeight; }));
+    return out;
+  }
+  async function polygone(fmt) {
+    if (!(fmt in cache)) {
+      cache[fmt] = fetch(`img/haus-${fmt}-wohnungen.json`, { cache: 'no-cache' })
+        .then(r => r.ok ? r.json() : null).then(j => j ? lesePolygone(j) : null).catch(() => null);
+    }
+    return cache[fmt];
+  }
+  const mitte = poly => [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length];
+
+  async function zeichne() {
+    const fmt = formatName();
+    const polys = haus.classList.contains('da') ? await polygone(fmt) : null;
+    svg.innerHTML = polys ? Object.entries(polys).map(([we, poly]) =>
+      `<polygon class="${STATUS[we] || 'frei'}" points="${poly.map(p => p.join(',')).join(' ')}"/>`).join('') : '';
+    ablage.innerHTML = '';
+    SCHILDER.forEach(s => {
+      const pos = s[fmt] || (polys && polys[s.we] ? mitte(polys[s.we]) : null);
+      if (!pos) return;
+      const el = document.createElement('div');
+      el.className = 'schild';
+      el.style.left = (pos[0] * 100) + '%'; el.style.top = (pos[1] * 100) + '%';
+      el.innerHTML = `<i class="s-${s.status}"></i><span class="etikett"><b>${s.we} · ${s.ort}</b><span><i class="punkt s-${s.status}"></i>${s.status}${s.preis ? ' · ' + s.preis : ''}</span></span>`;
+      ablage.appendChild(el);
+    });
+    seiten();
+  }
+  // Etikett rechts vom Punkt; ragt es aus dem Bild, kommt es nach links
+  // Handy: zu wenig Platz daneben, dann mittig unter den Punkt, aber nie hinter die PDF-Seite
+  function seiten() {
+    const b = box.getBoundingClientRect(), klein = handy.matches;
+    const rechts = b.right - 8, links = b.left + b.width * (klein ? 0.42 : 0.5) + 8;
+    const alle = [...ablage.querySelectorAll('.schild')];
+    alle.forEach(el => {
+      el.classList.remove('links', 'unter'); el.style.removeProperty('--dx'); el.style.removeProperty('--dy');
+      const et = el.querySelector('.etikett');
+      if (et.getBoundingClientRect().right <= rechts) return;
+      el.classList.add(klein ? 'unter' : 'links');
+      if (klein) {
+        const r = et.getBoundingClientRect(); let dx = 0;
+        if (r.right > rechts) dx = rechts - r.right;
+        if (r.left + dx < links) dx = links - r.left;
+        el.style.setProperty('--dx', dx + 'px');
+      }
+    });
+    // Etiketten dürfen sich nicht überdecken: von oben nach unten, wer stört, rückt nach unten
+    const fertig = [];
+    alle.map(el => ({ el, r: el.querySelector('.etikett').getBoundingClientRect() })).sort((a, c) => a.r.top - c.r.top).forEach(({ el, r }) => {
+      let dy = 0;
+      for (const f of fertig) if (r.left < f.right && r.right > f.left && r.top + dy < f.bottom + 6 && r.bottom + dy > f.top - 6) dy = f.bottom + 6 - r.top;
+      if (dy) el.style.setProperty('--dy', dy + 'px');
+      fertig.push({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy });
+    });
+  }
+  // Fläche links neben dem Querbild in den Randfarben des Bildes einfärben (nur Desktop, nur einmal je Bild)
+  function randfarbe() {
+    if (handy.matches || !img.naturalWidth) return;
+    try {
+      const c = document.createElement('canvas'); c.width = 4; c.height = 16;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, Math.max(2, img.naturalWidth * 0.015), img.naturalHeight, 0, 0, 4, 16);
+      const d = g.getImageData(0, 0, 1, 16).data, stopps = [];
+      for (let y = 0; y < 16; y++) stopps.push(`rgb(${d[y * 4]},${d[y * 4 + 1]},${d[y * 4 + 2]}) ${(y / 15 * 100).toFixed(1)}%`);
+      haus.parentNode.style.setProperty('--nb-grund', `linear-gradient(${stopps.join(',')})`);
+    } catch (e) { /* Datei lokal geöffnet: bleibt Sand */ }
+  }
+  img.addEventListener('load', () => { haus.classList.add('da'); haus.classList.remove('fehlt'); randfarbe(); zeichne(); });
+  img.addEventListener('error', () => { haus.classList.add('fehlt'); zeichne(); });
+  if (img.complete && img.naturalWidth) { haus.classList.add('da'); randfarbe(); }
+  handy.addEventListener('change', zeichne);
+  let warte; addEventListener('resize', () => { clearTimeout(warte); warte = setTimeout(seiten, 120); });
+  zeichne();
+})();
+
+// Kopfzeile: feine Linie beim Scrollen
+const kopf = document.getElementById('kopf');
+addEventListener('scroll', () => kopf.classList.toggle('unten', scrollY > 8), { passive: true });
+
+// Vorher/Nachher-Regler: Maus, Finger und Tastatur
+(() => {
+  const box = document.getElementById('vergleich'), griff = box.querySelector('.griff');
+  const handy = matchMedia('(max-width:699px)');
+  const startwert = () => handy.matches ? 42 : 50;
+  let pos = startwert(), zug = null, intro = 0, benutzt = false;
+  const setze = p => { pos = Math.max(3, Math.min(97, p)); box.style.setProperty('--pos', pos + '%'); griff.setAttribute('aria-valuenow', Math.round(pos)); };
+  const halt = () => { benutzt = true; cancelAnimationFrame(intro); box.classList.add('benutzt'); };
+  const folge = e => { const r = box.getBoundingClientRect(); setze((e.clientX - r.left) / r.width * 100); };
+  box.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const direkt = e.pointerType === 'mouse' || !!e.target.closest('.knauf');
+    zug = { id: e.pointerId, x: e.clientX, y: e.clientY, aktiv: direkt };
+    if (direkt) { halt(); box.setPointerCapture(e.pointerId); folge(e); if (e.pointerType === 'mouse') e.preventDefault(); }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!zug || e.pointerId !== zug.id) return;
+    if (!zug.aktiv) {
+      const dx = Math.abs(e.clientX - zug.x), dy = Math.abs(e.clientY - zug.y);
+      if (dx > 6 && dx > dy) { zug.aktiv = true; halt(); box.setPointerCapture(e.pointerId); }
+      else if (dy > 10) { zug = null; return; }
+    }
+    if (zug.aktiv) folge(e);
+  });
+  box.addEventListener('pointerup', e => { if (zug && !zug.aktiv && Math.abs(e.clientX - zug.x) < 6) { halt(); folge(e); } zug = null; });
+  box.addEventListener('pointercancel', () => { zug = null; });
+  griff.addEventListener('keydown', e => {
+    const schritt = { ArrowLeft: -5, ArrowRight: 5, PageDown: -20, PageUp: 20, Home: -100, End: 100 }[e.key];
+    if (schritt) { e.preventDefault(); halt(); setze(pos + schritt); }
+  });
+  handy.addEventListener('change', () => { if (!benutzt) { box.style.removeProperty('--pos'); pos = startwert(); } });
+  // kleiner Wink beim Laden: der Griff schwingt einmal sanft aus und steht dann wieder in der Mitte
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const start = pos, t0 = performance.now() + 1000, dauer = 1600;
+    const lauf = t => {
+      if (benutzt) return;
+      const x = Math.min(1, Math.max(0, (t - t0) / dauer));
+      setze(start + Math.sin(x * Math.PI * 2) * 5 * Math.pow(1 - x, 1.5));
+      if (x < 1) intro = requestAnimationFrame(lauf); else box.style.removeProperty('--pos');
+    };
+    intro = requestAnimationFrame(lauf);
+  }
+})();
+
+// Vorschau-Anfrage: kein Server, es öffnet sich eine fertige E-Mail; Honeypot gegen Spam, Ersatz zum Kopieren
+const MAIL = 'ege@neubaublick.de';
+const f = document.getElementById('vsf');
+let text = '', link = '';
+function baueMail(form) {
+  const wert = n => (form.elements[n].value || '').trim();
+  const d = { projekt: wert('projekt'), name: wert('name'), mail: wert('mail'), tel: wert('tel') };
+  const t = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nE-Mail: ${d.mail}\nTelefon: ${d.tel || '-'}\n\nViele Grüße\n${d.name}`;
+  return { text: t, link: `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(t)}` };
+}
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  if (f.elements.website.value) return;
+  for (const n of ['projekt', 'name', 'mail']) {
+    const x = f.elements[n];
+    if (!x.value.trim() || (n === 'mail' && !x.checkValidity())) { x.classList.add('fehler'); x.focus(); return; }
+  }
+  ({ text, link } = baueMail(f));
+  document.getElementById('nochmal').href = link;
+  document.getElementById('danach').classList.add('an');
+  location.href = link;
+});
+f.addEventListener('input', e => e.target.classList.remove('fehler'));
+document.getElementById('kopie').addEventListener('click', async e => {
+  try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; }
+  catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; }
+});
+</script>
+</body>
+</html>
