@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FELDKANTE · 13 Eigentumswohnungen am Stadtrand · Sohlberg Wohnbau (Musterprojekt)</title>
+<meta name="description" content="Musterprojekt, frei erfunden: FELDKANTE, 13 Eigentumswohnungen mit 2 bis 4 Zimmern am Stadtrand von Musterstadt. Wohnung am Haus antippen, Preis und Status sehen, Grundriss in 3D öffnen.">
+<meta name="theme-color" content="#F3EDE2">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="img/hero-hoch-1080.webp" imagesrcset="img/hero-hoch-720.webp 720w, img/hero-hoch-1080.webp 1080w" imagesizes="100vw" media="(orientation: portrait) and (max-width: 1100px)">
+<link rel="preload" as="image" href="img/hero-quer-1920.webp" imagesrcset="img/hero-quer-1280.webp 1280w, img/hero-quer-1920.webp 1920w" imagesizes="100vw" media="(orientation: landscape), (min-width: 1101px)">
+<link rel="stylesheet" href="css/feldkante.css">
+</head>
+<body>
+
+<a class="skip" href="#wohnungen">Zum Wohnungsfinder springen</a>
+
+<!-- Kopf -->
+<header class="kopf" id="kopf">
+  <div class="kopf-in">
+    <a class="marke" href="#top" aria-label="FELDKANTE, zum Seitenanfang">
+      <svg class="marke-zeichen" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#24392E"/><path d="M20.5 7v18" stroke="#E2C27E" stroke-width="2.2" stroke-linecap="round"/><path d="M6.5 11.5l9 2.2M6.5 16.5l9 2.2M6.5 21.5l9 2.2" stroke="#E2C27E" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></svg>
+      <span class="marke-text"><b>FELDKANTE</b><small>Sohlberg Wohnbau</small></span>
+    </a>
+    <nav class="kopf-nav" id="kopfNav" aria-label="Seitenbereiche">
+      <a href="#wohnungen">Wohnungen</a>
+      <a href="#lage">Lage</a>
+      <a href="#ausstattung">Ausstattung</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <a class="knopf knopf-gruen kopf-cta" href="#kontakt" data-anfrage=""><span class="lang">Beratung vereinbaren</span><span class="kurz">Beratung</span></a>
+    <button class="kopf-menue" id="kopfMenue" aria-expanded="false" aria-controls="kopfNav" aria-label="Menü öffnen"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- Hero -->
+<section class="hero" aria-labelledby="heroTitel">
+  <div class="hero-bildfeld">
+  <picture class="hero-bild">
+    <source media="(orientation: portrait) and (max-width: 1100px)" srcset="img/hero-hoch-720.webp 720w, img/hero-hoch-1080.webp 1080w" sizes="100vw">
+    <img src="img/hero-quer-1920.webp" srcset="img/hero-quer-1280.webp 1280w, img/hero-quer-1920.webp 1920w" sizes="100vw" width="1920" height="1280" alt="FELDKANTE von der Gartenseite zur goldenen Stunde: drei Vollgeschosse mit Holzbalkonen, zurückgesetztes Staffelgeschoss, Gärten mit Hecken" fetchpriority="high" decoding="async">
+  </picture>
+  <span class="bild-hinweis hero-muster">Musterprojekt, frei erfunden</span>
+  <span class="bild-quelle hero-quelle">Visualisierung: Neubaublick</span>
+  </div>
+  <div class="hero-text">
+    <p class="hero-ort">Musterstraße 24 · Musterstadt<span class="nur-gross"> · Stadtrand Nord</span></p>
+    <h1 id="heroTitel">Stadtnah wohnen.<br>Mit Blick ins Feld.</h1>
+    <p class="hero-sub">13 Eigentumswohnungen in einem Haus aus Putz, Klinker und Lärchenholz. Direkt vom Bauträger.</p>
+    <div class="hero-knoepfe">
+      <a class="knopf knopf-weizen" href="#wohnungen">Wohnung finden</a>
+      <a class="knopf knopf-hell" href="#kontakt" data-anfrage="">Beratung vereinbaren</a>
+    </div>
+  </div>
+  <ul class="eckdaten" aria-label="Eckdaten">
+    <li><b data-fk="anzahl">13</b><span>Wohnungen</span></li>
+    <li><b data-fk="zimmer">2–4</b><span>Zimmer</span></li>
+    <li><b data-fk="flaechen">56–118 m²</b><span>Wohnfläche</span></li>
+    <li><b data-fk="abpreis">ab 306.900 €</b><span>provisionsfrei</span></li>
+    <li><b data-fk="bezug">Herbst 2028</b><span>Bezug</span></li>
+  </ul>
+</section>
+
+<!-- Wohnung finden -->
+<section class="finder" id="wohnungen" aria-labelledby="finderTitel" data-ansicht="haus">
+  <div class="finder-buehne" id="buehne">
+    <div class="finder-bildfeld" id="bildfeld">
+      <svg class="fassade" id="fassade" role="group" aria-label="Südansicht von FELDKANTE mit allen 13 Wohnungen" preserveAspectRatio="xMidYMid meet">
+        <image id="fassadeBild" preserveAspectRatio="none"></image>
+        <g id="umrisse"></g>
+      </svg>
+      <div class="umriss-schild" id="schild" aria-hidden="true"></div>
+      <div class="finder-kopf">
+        <div>
+          <h2 id="finderTitel">Wohnung finden</h2>
+          <p class="finder-hilfe" id="finderHilfe">Tippen Sie auf eine Wohnung am Haus.</p>
+        </div>
+        <div class="umschalter" role="tablist" aria-label="Ansicht">
+          <button role="tab" id="tabHaus" aria-selected="true" aria-controls="bildfeld" data-ansicht="haus">Haus</button>
+          <button role="tab" id="tabListe" aria-selected="false" aria-controls="liste" data-ansicht="liste">Liste</button>
+        </div>
+      </div>
+      <span class="bild-hinweis finder-muster">Musterprojekt · Visualisierung: Neubaublick</span>
+      <div class="karte" id="karte" aria-live="polite"></div>
+    </div>
+    <div class="liste" id="liste" role="tabpanel" aria-labelledby="tabListe">
+      <div class="filter" role="group" aria-label="Filter">
+        <div class="filter-gruppe" data-filter="zimmer" aria-label="Zimmer">
+          <span class="filter-name">Zimmer</span>
+          <button aria-pressed="true" data-wert="">Alle</button><button aria-pressed="false" data-wert="2">2</button><button aria-pressed="false" data-wert="3">3</button><button aria-pressed="false" data-wert="4">4</button>
+        </div>
+        <div class="filter-gruppe" data-filter="ebene" aria-label="Etage">
+          <span class="filter-name">Etage</span>
+          <button aria-pressed="true" data-wert="">Alle</button><button aria-pressed="false" data-wert="0">EG</button><button aria-pressed="false" data-wert="1">1. OG</button><button aria-pressed="false" data-wert="2">2. OG</button><button aria-pressed="false" data-wert="3">Staffel</button>
+        </div>
+        <label class="filter-frei"><input type="checkbox" id="nurFrei"> <span>nur freie</span></label>
+      </div>
+      <div class="liste-kopf" aria-hidden="true"><span>Nr.</span><span>Etage</span><span>Zimmer</span><span>Fläche*</span><span>Außen</span><span>Kaufpreis</span><span>Status</span></div>
+      <div class="liste-zeilen" id="zeilen"></div>
+      <p class="liste-fuss" id="listeFuss"></p>
+    </div>
+  </div>
+</section>
+
+<!-- Das Haus -->
+<section class="abschnitt haus" id="haus" aria-labelledby="hausTitel">
+  <div class="rahmen haus-raster">
+    <div class="haus-text">
+      <p class="kicker">Das Haus</p>
+      <h2 id="hausTitel">Klar gebaut, warm verkleidet.</h2>
+      <p>Drei Vollgeschosse aus hellem Putz auf einem Sockel aus dunklem Klinker, darüber das zurückgesetzte Staffelgeschoss. Balkone und Staffel sind mit Lärchenholz verkleidet<span class="nur-gross">, das mit den Jahren silbergrau wird</span>. Jede Erdgeschosswohnung hat einen eigenen Garten nach Süden.</p>
+      <ul class="haus-fakten">
+        <li><b>4</b> Geschosse plus Tiefgarage</li>
+        <li><b>massiv</b> Kalksandstein und Beton</li>
+        <li><b>Gründach</b> mit Photovoltaik</li>
+        <li><b>Aufzug</b> bis ins Staffelgeschoss</li>
+      </ul>
+    </div>
+    <div class="haus-bilder" tabindex="0" aria-label="Bilder vom Haus">
+      <figure>
+        <img src="img/haus-eingang-960.webp" srcset="img/haus-eingang-960.webp 960w, img/haus-eingang-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 84vw" width="1600" height="900" loading="lazy" decoding="async" alt="Nordseite mit Eingang: Treppenhaus in Klinker, Vordach und Weg durch den Vorgarten">
+        <figcaption>Eingang an der Nordseite · Visualisierung: Neubaublick</figcaption>
+      </figure>
+      <figure>
+        <img src="img/haus-strasse-960.webp" srcset="img/haus-strasse-960.webp 960w, img/haus-strasse-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 84vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Blick von der Straße auf die Gartenseite mit Holzbalkonen und Gärten hinter Hecken">
+        <figcaption>Von der Straße · Visualisierung: Neubaublick</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Wohnungstypen -->
+<section class="abschnitt typen" id="typen" aria-labelledby="typenTitel">
+  <div class="rahmen">
+    <div class="abschnitt-kopf">
+      <p class="kicker">Wohnungstypen</p>
+      <h2 id="typenTitel">Vier Grundrisse, ein Haus.</h2>
+    </div>
+    <div class="typen-reihe" id="typenReihe" tabindex="0" aria-label="Wohnungstypen"></div>
+  </div>
+</section>
+
+<!-- Ausstattung -->
+<section class="abschnitt ausstattung" id="ausstattung" aria-labelledby="ausTitel">
+  <div class="rahmen">
+    <div class="abschnitt-kopf">
+      <p class="kicker">Ausstattung</p>
+      <h2 id="ausTitel">Gut gebaut, bis ins Detail.</h2>
+    </div>
+    <ul class="kacheln">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M4 16h24M4 23h24M12 9v7M22 16v7M9 23v5M17 2v7" /></svg><b>Eichenparkett</b><span>Landhausdielen in allen Wohnräumen</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h9a4 4 0 0 1 4 4v1M17 13l8 0M18 17l-1 3M22 17v3M26 17l1 3M5 28h22M8 4v24" /></svg><b>Bäder</b><span>bodengleiche Duschen, Feinsteinzeug 60×120</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="1.5"/><path d="M16 4v24M5 10h22M5 14h22M5 18h22" /></svg><b>Fenster und Raffstores</b><span>Dreifachverglasung, elektrisch beschattet</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24M7 20c2-2 4 2 6 0s4 2 6 0 4 2 6 0M7 14c2-2 4 2 6 0s4 2 6 0 4 2 6 0M7 8c2-2 4 2 6 0s4 2 6 0 4 2 6 0" /></svg><b>Fußbodenheizung</b><span>in jedem Raum einzeln regelbar</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="26" rx="2"/><path d="M12 13l4-4 4 4M12 19l4 4 4-4" /></svg><b>Aufzug</b><span>barrierearm von der Tiefgarage bis nach oben</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><path d="M12 23V9h5a4 4 0 0 1 0 8h-5" /></svg><b>Tiefgarage</b><span>14 Stellplätze, Leerrohr für die Wallbox, je 27.500&nbsp;€</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14l12-9 12 9M7 12v15h18V12M12 27v-7h8v7" /></svg><b>Keller</b><span>Kellerraum je Wohnung, Fahrradraum</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22c6-8 18-8 24 0M8 26c4-5 12-5 16 0" /><circle cx="16" cy="27" r="1.6"/><path d="M16 4v8M12 8l4-4 4 4" /></svg><b>Glasfaser</b><span>bis in jede Wohnung</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Energie -->
+<section class="abschnitt energie" id="energie" aria-labelledby="energieTitel">
+  <div class="rahmen energie-raster">
+    <div>
+      <p class="kicker">Energie und Förderung</p>
+      <h2 id="energieTitel">Effizienzhaus 40 mit QNG.</h2>
+      <p>Geheizt wird mit einer Luft-Wasser-Wärmepumpe über die Fußbodenheizung. Strom kommt vom eigenen Gründach, eine Lüftung mit Wärmerückgewinnung hält die Luft frisch. Der Nachweis für das Qualitätssiegel Nachhaltiges Gebäude (QNG) ist vorgesehen.</p>
+      <p class="energie-kfw">Förderfähig nach KfW 297/298. Die Bedingungen prüfen Sie bitte mit Ihrer Bank.</p>
+    </div>
+    <div class="ausweis" aria-label="Angaben aus dem Energieausweis, Beispielwerte">
+      <p class="ausweis-titel">Energieausweis <small>(Beispielwerte)</small></p>
+      <div class="skala" aria-hidden="true">
+        <span>A+</span><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
+        <i class="skala-marke" style="--pos: 5.5%"><b>17,8</b></i>
+      </div>
+      <dl>
+        <div><dt>Art</dt><dd>Bedarfsausweis</dd></div>
+        <div><dt>Endenergiebedarf</dt><dd>17,8 kWh/(m²·a)</dd></div>
+        <div><dt>Energieträger</dt><dd>Strom (Wärmepumpe)</dd></div>
+        <div><dt>Baujahr</dt><dd>2028</dd></div>
+        <div><dt>Effizienzklasse</dt><dd>A+</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- Lage -->
+<section class="abschnitt lage" id="lage" aria-labelledby="lageTitel">
+  <div class="rahmen lage-raster">
+    <div class="lage-text">
+      <p class="kicker">Lage</p>
+      <h2 id="lageTitel">Wo die Gärten ins Feld übergehen.</h2>
+      <p>Am nördlichen Stadtrand von Musterstadt, mit Feldwegen vor der Tür.<span class="nur-gross"> Bäcker, Bus und Grundschule sind zu Fuß da, die Innenstadt mit dem Rad in gut zehn Minuten.</span></p>
+      <ol class="wege">
+        <li><i>1</i><span>Bäckerei am Musterplatz</span><b>4 Min. zu Fuß</b></li>
+        <li><i>2</i><span>Haltestelle Musterplatz</span><b>5 Min. zu Fuß</b></li>
+        <li><i>3</i><span>Grundschule am Musterpark</span><b>8 Min. zu Fuß</b></li>
+        <li><i>4</i><span>Innenstadt Musterstadt</span><b>12 Min. Rad · 15 Min. Bus</b></li>
+        <li><i>5</i><span>Autobahn-Anschluss</span><b>6 Min. Auto</b></li>
+      </ol>
+    </div>
+    <figure class="karte-lage">
+       <svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Gezeichnete Lagekarte: FELDKANTE am Stadtrand, nördlich Felder, südlich Musterplatz, Musterpark und Innenstadt, östlich die Autobahn">
+        <defs>
+          <pattern id="acker" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect width="10" height="10" fill="#E7D7A8"/><path d="M0 5h10" stroke="#D3BC7C" stroke-width="2"/></pattern>
+          <pattern id="acker2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width="10" height="10" fill="#D9DDB4"/><path d="M0 5h10" stroke="#C3C892" stroke-width="2"/></pattern>
+        </defs>
+        <rect width="600" height="420" fill="#F1EADC"/>
+        <!-- Felder im Norden -->
+        <path d="M0 0h600v118H0z" fill="url(#acker)"/>
+        <path d="M0 0h190v118H0z" fill="url(#acker2)"/>
+        <path d="M390 0h130v118H390z" fill="url(#acker2)"/>
+        <path d="M190 0v118M390 0v118M520 0v118" stroke="#F1EADC" stroke-width="4"/>
+        <!-- Ortsrand: Häuser -->
+        <g fill="#E2D8C6">
+          <rect x="24" y="168" width="40" height="26" rx="2"/><rect x="76" y="166" width="34" height="28" rx="2"/><rect x="122" y="168" width="44" height="26" rx="2"/>
+          <rect x="300" y="170" width="38" height="24" rx="2"/><rect x="352" y="166" width="46" height="28" rx="2"/><rect x="410" y="168" width="36" height="26" rx="2"/>
+          <rect x="24" y="236" width="56" height="34" rx="2"/><rect x="92" y="236" width="40" height="34" rx="2"/><rect x="300" y="236" width="52" height="30" rx="2"/><rect x="364" y="236" width="44" height="34" rx="2"/>
+          <rect x="24" y="318" width="48" height="36" rx="2"/><rect x="84" y="318" width="60" height="36" rx="2"/><rect x="300" y="318" width="40" height="36" rx="2"/><rect x="352" y="318" width="58" height="36" rx="2"/><rect x="422" y="318" width="40" height="36" rx="2"/>
+        </g>
+        <!-- Musterpark -->
+        <path d="M168 300c10-22 52-30 84-18s38 46 18 66-80 22-98 0-12-30-4-48z" fill="#C9D6B5"/>
+        <!-- Straßen -->
+        <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+          <path d="M0 140H560" stroke-width="12"/>
+          <path d="M226 140V420" stroke-width="10"/>
+          <path d="M0 214H470" stroke-width="7"/>
+          <path d="M0 296H160M280 296H470" stroke-width="7"/>
+          <path d="M470 140V420" stroke-width="7"/>
+        </g>
+        <!-- Autobahn -->
+        <path d="M560 0C548 120 548 300 566 420" fill="none" stroke="#C9B37A" stroke-width="14"/>
+        <path d="M560 0C548 120 548 300 566 420" fill="none" stroke="#F1EADC" stroke-width="1.5" stroke-dasharray="10 10"/>
+        <path d="M470 140H552" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+        <!-- Musterplatz -->
+        <circle cx="226" cy="214" r="16" fill="#FFFFFF"/>
+        <!-- Grundstück FELDKANTE -->
+        <rect x="246" y="96" width="70" height="30" rx="3" fill="#24392E"/>
+        <text x="281" y="88" text-anchor="middle" class="k-name">FELDKANTE</text>
+        <!-- Beschriftungen -->
+        <text x="96" y="62" class="k-leise">Felder</text>
+        <text x="455" y="62" class="k-leise">Felder</text>
+        <text x="20" y="133" class="k-str">Musterstraße</text>
+        <text x="236" y="340" class="k-leise" text-anchor="middle">Musterpark</text>
+        <text x="536" y="236" class="k-str" transform="rotate(-88 536 236)" text-anchor="middle">Autobahn</text>
+        <text x="300" y="372" class="k-leise">Innenstadt ↓ 2,5 km</text>
+        <!-- Nummern -->
+        <g class="k-pin"><circle cx="254" cy="206" r="11"/><text x="254" y="210">1</text></g>
+        <g class="k-pin"><circle cx="200" cy="232" r="11"/><text x="200" y="236">2</text></g>
+        <g class="k-pin"><circle cx="196" cy="314" r="11"/><text x="196" y="318">3</text></g>
+        <g class="k-pin"><circle cx="226" cy="366" r="11"/><text x="226" y="370">4</text></g>
+        <g class="k-pin"><circle cx="530" cy="140" r="11"/><text x="530" y="144">5</text></g>
+        <!-- Norden -->
+        <g transform="translate(494 322)"><path d="M0 14L8 -8L16 14L8 8Z" fill="#24392E"/><text x="8" y="30" text-anchor="middle" class="k-leise">N</text></g>
+      </svg>
+      <figcaption>Gezeichnete Karte, Orte frei erfunden.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Bauablauf -->
+<section class="abschnitt bauablauf" id="bauablauf" aria-labelledby="bauTitel">
+  <div class="rahmen">
+    <div class="abschnitt-kopf">
+      <p class="kicker">Bauablauf</p>
+      <h2 id="bauTitel">Bezug voraussichtlich im Herbst 2028.</h2>
+    </div>
+    <ol class="zeitleiste">
+      <li class="erledigt"><span class="zl-zeit">Herbst 2026</span><b>Verkaufsstart</b><span class="zl-text">Preisliste und Beratung im Verkaufsbüro</span></li>
+      <li class="jetzt"><span class="zl-zeit">Frühjahr 2027</span><b>Baubeginn</b><span class="zl-text">Tiefgarage und Keller</span><em>als Nächstes</em></li>
+      <li><span class="zl-zeit">Winter 2027/28</span><b>Richtfest</b><span class="zl-text">Rohbau mit Dach steht</span></li>
+      <li><span class="zl-zeit">2028</span><b>Innenausbau</b><span class="zl-text">Bemusterung von Böden und Bädern</span></li>
+      <li><span class="zl-zeit">Herbst 2028</span><b>Bezug</b><span class="zl-text">Übergabe mit Abnahmeprotokoll</span></li>
+    </ol>
+    <p class="leise klein">Termine voraussichtlich. Musterprojekt, frei erfunden.</p>
+  </div>
+</section>
+
+<!-- Kontakt -->
+<section class="abschnitt kontakt" id="kontakt" aria-labelledby="kontaktTitel">
+  <div class="rahmen kontakt-raster">
+    <div class="kontakt-text">
+      <p class="kicker">Kontakt</p>
+      <h2 id="kontaktTitel">Sprechen Sie mit uns.</h2>
+      <div class="team">
+        <span class="team-zeichen" aria-hidden="true">FK</span>
+        <div><b>Vertriebsteam FELDKANTE</b><span>Fragen zu Wohnungen, Preisen und Finanzierung. Wir rufen innerhalb eines Werktags zurück.</span></div>
+      </div>
+      <div class="besichtigung">
+        <b>Besichtigung</b>
+        <span>samstags 11–13 Uhr im Verkaufsbüro, Musterstraße 24</span>
+      </div>
+    </div>
+    <form class="formular" id="formular" novalidate>
+      <p class="formular-bezug" id="formBezug">Ihre Anfrage</p>
+      <label><span>Name</span><input name="name" autocomplete="name" required></label>
+      <label><span>Telefon</span><input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
+      <label><span>E-Mail <small>(kein Muss)</small></span><input name="mail" type="email" autocomplete="email"></label>
+      <label><span>Wohnung</span><select name="wohnung" id="formWohnung"><option value="">noch offen</option></select></label>
+      <p class="formular-fehler" id="formFehler" role="alert"></p>
+      <p class="formular-hinweis">Musterprojekt: Ihre Anfrage geht an Neubaublick.</p>
+      <button class="knopf knopf-gruen" type="submit">Anfrage senden</button>
+    </form>
+  </div>
+</section>
+
+<!-- Bauträger -->
+<section class="abschnitt bautraeger" id="bautraeger" aria-labelledby="btTitel">
+  <div class="rahmen bt-raster">
+    <svg class="sohlberg" viewBox="0 0 220 56" role="img" aria-labelledby="btLogo"><title id="btLogo">Sohlberg Wohnbau</title>
+      <rect x="0" y="4" width="48" height="48" rx="11" fill="#24392E"/>
+      <path d="M9 34C16 19 32 19 39 34" fill="none" stroke="#E2C27E" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M9 40h30M14 45.5h20" stroke="#E2C27E" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+      <text x="62" y="32" class="sb-name">Sohlberg</text>
+      <text x="63" y="49" class="sb-zusatz">WOHNBAU</text>
+    </svg>
+    <div>
+      <h2 id="btTitel" class="vh">Der Bauträger</h2>
+      <p>Sohlberg Wohnbau plant und baut Wohnhäuser für Menschen aus der Region: massiv, sparsam im Verbrauch und mit festen Ansprechpartnern vom Kauf bis zur Übergabe. Wir verkaufen direkt, ohne Makler und ohne Käuferprovision.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="fuss">
+  <div class="rahmen fuss-raster">
+    <div>
+      <p class="fuss-marke"><b>FELDKANTE</b> · Musterstraße 24, Musterstadt</p>
+      <p class="fuss-muster">Musterprojekt von Neubaublick. Projekt, Bauträger, Preise und Verfügbarkeiten sind frei erfunden.</p>
+    </div>
+    <div class="fuss-recht">
+      <p>Visualisierungen unverbindlich, Änderungen vorbehalten. Möblierung beispielhaft.</p>
+      <p>Alle Preise provisionsfrei, Erwerbsnebenkosten kommen hinzu. Tiefgaragen-Stellplatz 27.500&nbsp;€. Preisliste Stand 31.12.2026.</p>
+      <p>* Wohnfläche nach WoFlV, Balkone und Terrassen zu einem Viertel angerechnet.</p>
+    </div>
+    <nav class="fuss-links" aria-label="Rechtliches">
+      <a href="https://neubaublick.de/impressum/">Impressum</a>
+      <a href="https://neubaublick.de/datenschutz/">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- Wohnung von innen: Grundriss in 3D und Räume (Vollbild) -->
+<div class="ansicht" id="ansicht" role="dialog" aria-modal="true" aria-labelledby="anTitel" hidden data-modus="plan">
+  <div class="an-kopf">
+    <button class="an-zurueck" id="anZurueck" type="button"><span aria-hidden="true">←</span> <span id="anZurueckText">Zum Haus</span></button>
+    <p class="an-titel" id="anTitel"></p>
+    <button class="an-zu" id="anZu" type="button" aria-label="Schließen">×</button>
+  </div>
+  <div class="an-buehne" id="anBuehne">
+    <div class="an-plan" id="anPlan">
+      <div class="an-planbox" id="anPlanbox">
+        <img id="anPlanBild" alt="" decoding="async">
+        <div class="an-punkte" id="anPunkte"></div>
+      </div>
+    </div>
+    <div class="an-raum" id="anRaum">
+      <img id="anFoto" alt="" decoding="async" draggable="false">
+      <div class="an-raumtitel" id="anRaumTitel"></div>
+    </div>
+  </div>
+  <aside class="an-info" id="anInfo"></aside>
+  <nav class="an-tabs" id="anTabs" aria-label="Grundriss und Räume"></nav>
+  <div class="an-schwarz" id="anSchwarz"></div>
+</div>
+<div class="schwarz" id="schwarz" aria-hidden="true"></div>
+
+<script src="js/daten.js"></script>
+<script src="js/seite.js"></script>
+</body>
+</html>
