@@ -5,7 +5,8 @@
 // An nur mit ?fuehrung in der Adresse oder PROJEKT.fuehrung = true (daten.js); sonst tut diese Datei nichts.
 // Texte und Zahlen: fuehrung-texte.js. Greift nur über window.APP und das DOM ein, app.js bleibt unverändert.
 
-const AN = new URLSearchParams(location.search).has('fuehrung') || !!(window.PROJEKT && window.PROJEKT.fuehrung);
+const AN = (new URLSearchParams(location.search).has('fuehrung') || !!(window.PROJEKT && window.PROJEKT.fuehrung))
+  && !(new URLSearchParams(location.search).has('simpel') || (window.PROJEKT && window.PROJEKT.simpel));   // die einfache Fassung (simpel.js) hat Vorrang
 const $ = s => document.querySelector(s);
 const warte = ms => new Promise(r => setTimeout(r, ms));
 const bis = async (f, max = 30000) => { const t0 = performance.now(); while (!f()) { if (performance.now() - t0 > max) return false; await warte(60); } return true; };

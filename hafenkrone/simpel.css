@@ -1,0 +1,72 @@
+/* Einfaches Live-Beispiel (simpel.js): eine Schrift, weiße Karten, Schwarz als einzige Akzentfarbe, kaum Text. */
+body.sx{--serif:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--sans:Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-family:var(--sans)}
+body.sx h1,body.sx h2,body.sx h3,body.sx b{font-family:var(--sans)}
+body.sx #rName,body.sx #pName,body.sx #kEtg,body.sx #tEtg,body.sx #bGross{font-family:var(--sans);font-weight:600;letter-spacing:-.01em}
+
+/* weniger Bedienelemente: nur Turm, Grundriss, Räume und der Anfrage-Knopf */
+body.sx #kopf nav .n,body.sx #hinweis,body.sx #pFuehrung,body.sx #rAuto,body.sx #rAnsicht,body.sx #rWelt{display:none!important}
+html body.sx[data-modus="raum"] #kopf .gold{display:inline-block}
+
+#sx{position:fixed;inset:0;z-index:46;pointer-events:none;font-family:var(--sans);color:#14171c}
+#sxBalken{position:absolute;left:0;top:0;height:3px;width:0;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.6);transition:width 1.2s cubic-bezier(.3,.6,.2,1)}
+
+/* Untertitel oben in der Mitte, eine Zeile */
+#sxZeile{position:absolute;left:50%;top:78px;transform:translate(-50%,-8px);display:flex;align-items:center;gap:14px;background:#fff;border-radius:999px;padding:9px 10px 9px 18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1);pointer-events:auto;white-space:nowrap}
+#sxZeile.an{opacity:1;transform:translate(-50%,0)}
+#sxZeile span{font-size:15px;font-weight:600;letter-spacing:-.005em}
+#sxZeile button{font:inherit;font-size:12px;font-weight:600;color:#5d636b;background:#f1f2f4;border:0;border-radius:999px;padding:6px 11px;cursor:pointer}
+#sxZeile button:hover{color:#14171c}
+
+/* Karte: weiß, eine Überschrift, zwei Knöpfe */
+#sxKarte{position:absolute;left:40px;bottom:40px;width:min(430px,calc(100% - 32px));background:#fff;border-radius:16px;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+#sxKarte.an{opacity:1;transform:none;pointer-events:auto}
+#sx.karte::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,14,.35),rgba(8,10,14,0) 60%);pointer-events:none}
+.sxKick{font-size:12px;font-weight:600;color:#5d636b;margin-bottom:10px}
+#sxKarte h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em;margin:0 0 18px;color:#14171c}
+#sxKarte p{font-size:15px;line-height:1.45;color:#5d636b;margin:-8px 0 18px}
+.sxKn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sxPlay{display:inline-flex;align-items:center;gap:10px;background:#14171c;color:#fff;border:0;border-radius:999px;padding:14px 20px 14px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+.sxPlay i{width:22px;height:22px;border-radius:50%;background:#fff;position:relative;flex:none}
+.sxPlay i::after{content:'';position:absolute;left:8px;top:6px;border-left:9px solid #14171c;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.sxPlay small{font-size:12px;font-weight:500;opacity:.6}
+.sxLink{padding:14px 22px}
+.sxPlay:hover{background:#000}
+.sxLeise{font:inherit;font-size:15px;font-weight:600;color:#14171c;background:#f1f2f4;border:0;border-radius:999px;padding:14px 20px;cursor:pointer}
+.sxLeise:hover{background:#e6e8eb}
+.sxNochmal{display:block;margin-top:14px;font:inherit;font-size:13px;color:#5d636b;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Ende: in der Mitte, Szene leicht abgedunkelt (ist ein Dialog, liegt nicht durchsichtig über Bedienelementen) */
+#sx.karte.ende::before{background:rgba(8,10,14,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+
+/* Ein Punkt zeigt, wohin es weitergeht */
+#sxPunkt{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
+#sxPunkt.an{opacity:1}
+#sxPunkt i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+#sxPunkt i::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #fff;animation:sxPuls 1.6s ease-out infinite}
+#sxPunkt b{position:absolute;left:16px;top:-14px;white-space:nowrap;background:#fff;color:#14171c;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#sxPunkt.oben i{top:-30px}
+#sxPunkt.oben b{left:50%;top:-66px;transform:translateX(-50%)}
+@keyframes sxPuls{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+#navCta.sx-puls{animation:sxKnopf 1s ease-in-out infinite}
+@keyframes sxKnopf{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.0)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.35)}}
+
+/* während des Films keine Bedienhinweise der Seite */
+body.sx-film #tip,body.sx-film #punkt,body.sx-film #linie{transition:opacity .4s}
+
+@media (max-width:760px){
+  #sxZeile{top:64px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;gap:10px}
+  #sxZeile span{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+  #sxZeile button{font-size:11px;padding:5px 9px}
+  #sxKarte{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;padding:20px 18px 16px;border-radius:18px}
+  #sxKarte h1{font-size:25px;margin-bottom:14px}
+  #sx.karte::before{background:linear-gradient(0deg,rgba(8,10,14,.4),rgba(8,10,14,0) 55%)}
+  .sxPlay,.sxLeise{font-size:14px;padding:12px 16px}
+  .sxKn .sxPlay{flex:1;justify-content:center}
+}
+#sx.ende #sxKarte{left:50%;top:50%;bottom:auto;transform:translate(-50%,calc(-50% + 12px))}
+#sx.ende #sxKarte.an{transform:translate(-50%,-50%)}
+@media (max-width:760px){ #sx.ende #sxKarte{left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateY(12px)} #sx.ende #sxKarte.an{transform:none} }
+@media (max-width:760px){ .sxKn{flex-direction:column;align-items:stretch} .sxKn .sxPlay,.sxKn .sxLeise{justify-content:center;width:100%} }
+#sxPunkt.links b{left:auto;right:16px}

@@ -13,7 +13,8 @@ window.PROJEKT = {
   grundriss3d: true, videos: false, welten: false, raum3d: false,
   raumvideos: false,   // Ege 04.11.: „mach einfach die Überblende bei allem“ → Raumwechsel immer über kurzes Schwarz
   startseite: false,
-  fuehrung: true,    // Ege 02.12.: geführte Vorschau für Bauträger (fuehrung.js); auch mit ?fuehrung in der Adresse; die Web-Kopie (tools/export-web.sh) schaltet sie fest ein
+  simpel: true,      // Ege 30.12.: einfaches Live-Beispiel (simpel.js): Rundgang als Film + frei erkunden; auch mit ?simpel
+  fuehrung: false,    // Ege 02.12.: geführte Vorschau für Bauträger (fuehrung.js); auch mit ?fuehrung in der Adresse; die Web-Kopie (tools/export-web.sh) schaltet sie fest ein
   turmFoto: true,     // Ege 17.11.: Turm am Anfang als echtes Foto (fotos.js → bilder/turm-foto.jpg, Etagen-Umrisse aus der 3D-Vorlage)
   fotoTypen: ['A'],   // Ege 17.11.: Residenz A mit echten Raumfotos und 3 KI-Clips (Entrée → Wohnen → Hauptschlafzimmer → Hauptbad), alle anderen Typen weiter live in 3D
   nur3d: true,         // Ege 06.11.: erst alles live in 3D (Turm, Grundriss, Räume, Kamerafahrten), danach Genjutsu – false = wieder Fotos   // Drohnen-Startseite (geschichte.js) aus: Ege 04.11. „mach die Seite lieber wie vorher“
@@ -86,12 +87,12 @@ window.TYPEN = {
       { video: 'bilder/fuehrung/A-2-wohnen-schlaf', raum: 'schlaf' },
     ],
     raeume: [
-      { id: 'schlaf', name: 'Hauptschlafzimmer', art: 'schlaf', bild: 'bilder/raeume/A-schlaf.jpg', welt: 'bilder/welten/A-schlaf', weltSkala: 1.636, r: [[0, 0, 5.2, 4.6]], blick: [4.75, 0.5, 1.4, 3.7] },
+      { id: 'schlaf', name: 'Hauptschlafzimmer', art: 'schlaf', bild: 'bilder/raeume/A-schlaf.jpg', r: [[0, 0, 5.2, 4.6]], blick: [4.75, 0.5, 1.4, 3.7] },
       { id: 'ankleide', name: 'Ankleide', art: 'ankleide', bild: 'bilder/raeume/A-ankleide.jpg', r: [[0, 4.6, 2.0, 7.4]], blick: [0.6, 4.55, 0.65, 7.2, 1.0, 1.45] },
-      { id: 'bad1', name: 'Hauptbad', art: 'bad', boden: 'stein', bild: 'bilder/raeume/A-bad1.jpg', welt: 'bilder/welten/A-bad1', weltSkala: 1.545, r: [[2.0, 4.6, 5.2, 7.4]], blick: [4.85, 4.6, 3.13, 7.06, 0.74, 1.38] },
+      { id: 'bad1', name: 'Hauptbad', art: 'bad', boden: 'stein', bild: 'bilder/raeume/A-bad1.jpg', r: [[2.0, 4.6, 5.2, 7.4]], blick: [4.85, 4.6, 3.13, 7.06, 0.74, 1.38] },
       { id: 'flur', name: 'Entrée', art: 'flur', bild: 'bilder/raeume/A-flur.jpg', r: [[5.2, 5.8, 8, 7.4]], blick: [7.55, 7.0, 5.6, 2.0] },
       { id: 'hwr', name: 'Hauswirtschaft', art: 'hwr', boden: 'stein', bild: 'bilder/raeume/A-hwr.jpg', r: [[8, 5.8, 10, 7.4]], blick: [9.2, 4.9, 8.8, 7.3, 0.6] },
-      { id: 'wohnen', name: 'Wohnen & Küche', art: 'wohnen', bild: 'bilder/raeume/A-wohnen.jpg', flug: 'bilder/flug-a-wohnen.mp4', welt: 'bilder/welten/A-wohnen-1f', weltSkala: 1.947, r: [[5.2, 0, 14.2, 5.8], [10, 5.8, 14.2, 7.4]], blick: [5.75, 5.45, 11.8, 0.6] },
+      { id: 'wohnen', name: 'Wohnen & Küche', art: 'wohnen', bild: 'bilder/raeume/A-wohnen.jpg', flug: 'bilder/flug-a-wohnen.mp4', r: [[5.2, 0, 14.2, 5.8], [10, 5.8, 14.2, 7.4]], blick: [5.75, 5.45, 11.8, 0.6] },
       { id: 'flur2', name: 'Flur', art: 'flur', bild: 'bilder/raeume/A-flur2.jpg', r: [[14.2, 4.4, 16.4, 7.4]], blick: [13.9, 6.1, 16.3, 5.0] },
       { id: 'zimmer2', name: 'Schlafzimmer 2', art: 'schlaf', bild: 'bilder/raeume/A-zimmer2.jpg', r: [[14.2, 0, 19, 4.4]], blick: [17.3, 3.5, 14.6, 1.2, 1.15] },
       { id: 'bad2', name: 'Bad 2', art: 'bad', boden: 'stein', bild: 'bilder/raeume/A-bad2.jpg', r: [[16.4, 4.4, 19, 7.4]], blick: [16.42, 5.0, 18.4, 6.5, 0.85, 1.38] },
@@ -134,14 +135,14 @@ window.TYPEN = {
     wege: { 'great>kueche': 'bilder/raumwege/SKY-great-kueche', 'kueche>great': 'bilder/raumwege/SKY-kueche-great', 'kueche>master': 'bilder/raumwege/SKY-kueche-master', 'master>kueche': 'bilder/raumwege/SKY-master-kueche', 'master>spa': 'bilder/raumwege/SKY-master-spa', 'spa>master': 'bilder/raumwege/SKY-spa-master' },
     marmor: 'dunkel',
     raeume: [
-      { id: 'great', name: 'Great Room', art: 'wohnen', bild: 'bilder/sky-great.jpg', welt: 'bilder/welten/SKY-great', weltSkala: 1.376, r: [[0, 3, 8, 14]], blick: [7.4, 3.6, 2.2, 12.2] },
+      { id: 'great', name: 'Great Room', art: 'wohnen', bild: 'bilder/sky-great.jpg', r: [[0, 3, 8, 14]], blick: [7.4, 3.6, 2.2, 12.2] },
       { id: 'gast', name: 'Gästezimmer', art: 'schlaf', r: [[0, 0, 8, 3]], blick: [6.8, 2.45, 0.8, 0.6] },
       { id: 'gastbad', name: 'Gästebad', art: 'bad', boden: 'stein', r: [[8, 0, 10.4, 3]], blick: [8.0, 1.55, 10.4, 1.7, 0.98, 1.42] },
       { id: 'entree', name: 'Entrée', art: 'flur', boden: 'stein', r: [[10.4, 0, 14, 3]], blick: [13.5, 0.6, 9.4, 6.0] },
-      { id: 'kueche', name: 'Küche', art: 'kueche', bild: 'bilder/sky-kueche.jpg', bildPos: '64% 50%', welt: 'bilder/welten/SKY-kueche', weltSkala: 1.914, r: [[8, 3, 14, 7]], blick: [6.4, 3.6, 13.0, 5.7] },
-      { id: 'master', name: 'Hauptsuite', art: 'schlaf', bild: 'bilder/sky-master.jpg', bildPos: '70% 50%', welt: 'bilder/welten/SKY-master', weltSkala: 1.783, r: [[14, 0, 22, 4.2]], blick: [14.5, 3.75, 21.0, 0.7] },
+      { id: 'kueche', name: 'Küche', art: 'kueche', bild: 'bilder/sky-kueche.jpg', bildPos: '64% 50%', r: [[8, 3, 14, 7]], blick: [6.4, 3.6, 13.0, 5.7] },
+      { id: 'master', name: 'Hauptsuite', art: 'schlaf', bild: 'bilder/sky-master.jpg', bildPos: '70% 50%', r: [[14, 0, 22, 4.2]], blick: [14.5, 3.75, 21.0, 0.7] },
       { id: 'ankleide', name: 'Ankleide', art: 'ankleide', r: [[14, 4.2, 17, 7]], blick: [14.85, 4.5, 16.75, 6.45, 0.9, 1.48] },
-      { id: 'spa', name: 'Spa-Bad', art: 'bad', boden: 'stein', bild: 'bilder/sky-spa.jpg', bildPos: '60% 50%', welt: 'bilder/welten/SKY-spa', weltSkala: 1.698, r: [[17, 4.2, 22, 7]], blick: [21.5, 4.8, 18.8, 6.15, 0.9, 1.42] },
+      { id: 'spa', name: 'Spa-Bad', art: 'bad', boden: 'stein', bild: 'bilder/sky-spa.jpg', bildPos: '60% 50%', r: [[17, 4.2, 22, 7]], blick: [21.5, 4.8, 18.8, 6.15, 0.9, 1.42] },
       { id: 'terrasse', name: 'Dachterrasse', art: 'terrasse', boden: 'deck', r: [[8, 7, 22, 14]], blick: [9.3, 9.8, 19.5, 12.8] },
     ],
     tueren: [
@@ -181,3 +182,15 @@ window.WOHNUNGEN = (() => {
   liste.push({ id: 'e' + window.TURM.etagen, etage: window.TURM.etagen, typ: 'SKY', status: 'frei', preis: 7.2e6 });
   return liste;
 })();
+
+// Einfaches Live-Beispiel: jede Etage funktioniert (Ege 30.12.: „vollständig“) – das Penthouse hat noch keine Raumfotos,
+// darum ist die oberste Etage dort ebenfalls Residenz A (verkauft)
+if (new URLSearchParams(location.search).has('simpel') || window.PROJEKT.simpel) {
+  const ph = window.WOHNUNGEN.find(w => w.typ === 'SKY'); if (ph) Object.assign(ph, { typ: 'A', status: 'verkauft', preis: 1.73e6 });
+  // Ege 31.12.: keine echten Orte im Beispiel („Musterstraße, Musterstadt“)
+  const P = window.PROJEKT; P.ort = 'MUSTERSTADT'; P.claim = 'Wohnen über dem Fluss.';
+  P.lage = [['Uferpromenade', '1 Min. zu Fuß'], ['Kita und Grundschule', '6 Min. zu Fuß'], ['Hauptbahnhof', '12 Min. mit dem Rad'], ['Autobahn', '8 Min. mit dem Auto'], ['Flughafen', '45 Min. mit dem Auto']];
+  JSON.stringify(P).includes('Rhein') && (P.geschichte || []).forEach(k => { for (const f of ['titel', 'text']) if (typeof k[f] === 'string') k[f] = k[f].replace(/im Rhein/g, 'im Fluss').replace(/zum Rhein/g, 'zum Fluss').replace(/Rhein/g, 'Fluss'); });
+  for (const t of Object.values(window.TYPEN || {})) if (t && typeof t.text === 'string') t.text = t.text.replace(/zum Rhein/g, 'zum Wasser');
+  addEventListener('DOMContentLoaded', () => { const h = document.querySelector('#s-lage h2'); if (h) h.textContent = 'Musterstraße, Musterstadt.'; });
+}
