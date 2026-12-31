@@ -191,7 +191,8 @@ figcaption{font-size:13px;color:var(--leise);margin-top:8px}
 
 /* Anfrage */
 .anfrage{background:var(--karte);border-top:1px solid var(--linie)}
-.anfrage .huelle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:start}
+.anfrage .huelle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"text form" "ege form";grid-template-rows:auto 1fr;column-gap:64px;align-items:start}
+.a-text{grid-area:text}.ege{grid-area:ege}.formular{grid-area:form}
 .anfrage .unter{max-width:520px}
 .ege{display:flex;gap:16px;align-items:flex-start;margin-top:34px;padding-top:26px;border-top:1px solid var(--linie)}
 .ege .kreis-ep{width:52px;height:52px;border-radius:50%;background:var(--gruen-zart);color:var(--gruen);display:grid;place-items:center;font-weight:800;flex:none}
@@ -229,7 +230,8 @@ footer a:hover{color:var(--tinte)}
 }
 @media (max-width:900px) and (min-width:700px){
   .paar{grid-template-columns:minmax(0,1fr) 48px minmax(0,1.6fr)}
-  .geld .huelle,.fragen .huelle,.anfrage .huelle{grid-template-columns:1fr;gap:32px}
+  .geld .huelle,.fragen .huelle{grid-template-columns:1fr;gap:32px}
+  .anfrage .huelle{grid-template-columns:1fr;grid-template-areas:"text" "form" "ege";gap:28px}
 }
 
 /* ---------- Handy ---------- */
@@ -303,9 +305,9 @@ footer a:hover{color:var(--tinte)}
   .garantie p{font-size:17px}
   .fragen .huelle{grid-template-columns:1fr;gap:22px}
   .faq summary{font-size:18px;padding:17px 0}
-  .anfrage .huelle{grid-template-columns:1fr;gap:28px}
+  .anfrage .huelle{grid-template-columns:1fr;grid-template-areas:"text" "form" "ege";grid-template-rows:auto;gap:24px}
   .formular{padding:20px;border-radius:16px}
-  .ege{margin-top:24px;padding-top:20px}
+  .ege{margin-top:4px;padding-top:20px}
   footer .huelle{flex-direction:column;gap:12px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -555,9 +557,10 @@ footer a:hover{color:var(--tinte)}
 
 <section class="teil anfrage" id="anfrage" data-abschnitt="Anfrage">
   <div class="huelle">
-    <div>
+    <div class="a-text">
       <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
       <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
+    </div>
       <div class="ege">
         <span class="kreis-ep" aria-hidden="true">EP</span>
         <div>
@@ -569,7 +572,6 @@ footer a:hover{color:var(--tinte)}
           </div>
         </div>
       </div>
-    </div>
     <div class="formular">
       <form id="vsf" novalidate>
         <label>Projekt *<input name="projekt" maxlength="200" placeholder="Name oder Link" required autocomplete="off"></label>
