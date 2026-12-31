@@ -130,5 +130,23 @@
   "titel": "Film-Test: oben gut, unten schnell",
   "satz": "Oben 10 Min. je Bild, unten 2 Min. aber blaustichig. Film braucht oben ca. 8–10 Std. nachts auf der Grafikkarte.",
   "zeit": "31.12. 21:51"
+ },
+ {
+  "bild": "img/20261231-220803-kontrolle_wohnen_fenster_r2.jpg",
+  "titel": "Probe: Fensterblick Wohnen",
+  "satz": "Feld draußen grün-grau statt türkis.",
+  "zeit": "31.12. 22:08"
+ },
+ {
+  "bild": "img/20261231-220803-kontrolle_schlafen_r2_960.jpg",
+  "titel": "Probe: Schlafzimmer neu",
+  "satz": "Feld grün-grau, Loch an der Vorhangschiene zu.",
+  "zeit": "31.12. 22:08"
+ },
+ {
+  "bild": "img/20261231-220803-kontrolle_bad_r2_960.jpg",
+  "titel": "Probe: Bad neuer Blick",
+  "satz": "Dusche, Nische, Waschtisch ganz im Bild; Wanne jetzt hohl.",
+  "zeit": "31.12. 22:08"
  }
 ]
