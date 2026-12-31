@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>FELDKANTE 3D – Testseite für das gemeinsame Modul</title>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #bcd2ea; overflow: hidden; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d232b; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .kopf { position: fixed; left: 16px; top: 14px; background: rgba(255,255,255,.82); padding: 8px 12px; border-radius: 10px; backdrop-filter: none; }
+  .kopf b { letter-spacing: .08em; } .kopf small { display: block; color: #5b6570; }
+  .werte { position: fixed; right: 14px; top: 14px; background: rgba(20,24,30,.78); color: #e8eef4; padding: 8px 11px; border-radius: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; min-width: 150px; }
+  .leiste { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: rgba(255,255,255,.88); padding: 8px; border-radius: 14px; max-width: calc(100% - 24px); box-sizing: border-box; }
+  .leiste button, .leiste select { font: inherit; border: 1px solid #c9d0d8; background: #fff; border-radius: 9px; padding: 7px 10px; cursor: pointer; }
+  .leiste button[aria-pressed="true"] { background: #1d232b; color: #fff; border-color: #1d232b; }
+  .leiste label { display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+  .karte { position: fixed; left: 16px; top: 78px; background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.15); min-width: 210px; display: none; }
+  .karte h3 { margin: 0 0 6px; font-size: 16px; } .karte p { margin: 2px 0; }
+  .status { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; color: #fff; }
+  body.ohne-ui .kopf, body.ohne-ui .werte, body.ohne-ui .leiste, body.ohne-ui .karte { display: none !important; }
+  @media (max-width: 700px) { .werte { top: 76px; right: 10px; font-size: 11px; min-width: 0; } .leiste { bottom: 8px; padding: 6px; gap: 4px; } .leiste button, .leiste select { padding: 6px 8px; font-size: 13px; } }
+</style>
+</head>
+<body>
+<div class="kopf"><b>FELDKANTE</b> · Testseite 3D-Modul<small>Musterprojekt FELDKANTE, frei erfunden</small></div>
+<div class="werte" id="werte">lädt …</div>
+<div class="karte" id="karte"></div>
+<div class="leiste">
+  <button id="bStil" aria-pressed="false">Modell</button>
+  <button id="bAbend">Tag → Abend</button>
+  <label>Abend <input id="rAbend" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <button id="bStatus" aria-pressed="false">Statusfarben</button>
+  <select id="sWohnung" aria-label="Wohnung hervorheben"><option value="">Hervorheben: –</option></select>
+  <select id="sKamera" aria-label="Kamera">
+    <option value="garten">Kamera: Garten (Süd)</option><option value="strasse">Straße (Nordost)</option>
+    <option value="v2q">wie v2-quer.jpg</option><option value="v1q">wie v1-quer.jpg</option><option value="oben">Übersicht</option>
+  </select>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { erstelleHaus, erstelleGrundstueck, richteRendererEin, himmelFarbe, WOHNUNGEN, KAMERAS, STATUS_FARBEN } from './feldkante3d.js';
+
+const Q = new URLSearchParams(location.search);
+if (Q.get('ui') === '0') document.body.classList.add('ohne-ui');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('foto') });
+richteRendererEin(renderer, { belichtung: Q.has('belichtung') ? +Q.get('belichtung') : undefined, toneMapping: Q.get('tm') === 'agx' ? THREE.AgXToneMapping : Q.get('tm') === 'neutral' ? THREE.NeutralToneMapping : undefined });
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 1200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 200;
+
+// Himmelskuppel (Farbverlauf je Ecke) + Nebel
+const himmelGeo = new THREE.SphereGeometry(600, 32, 16); himmelGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(himmelGeo.attributes.position.count * 3), 3));
+const himmel = new THREE.Mesh(himmelGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }));
+himmel.renderOrder = -10; scene.add(himmel);
+scene.fog = new THREE.Fog(0xbcd2ea, 140, 520);
+const cOben = new THREE.Color(), cHor = new THREE.Color(), tmp = new THREE.Color();
+function himmelFaerben(t) {
+  cOben.set('#6f9ad0').lerp(tmp.set('#141c33'), t); cHor.set('#e4ecf2').lerp(tmp.set('#5b5f80'), t);
+  const p = himmelGeo.attributes.position, c = himmelGeo.attributes.color;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 600; const k = Math.pow(Math.max(0, y), 0.55); tmp.copy(cHor).lerp(cOben, k); if (y < 0) tmp.copy(cHor).multiplyScalar(0.9); c.setXYZ(i, tmp.r, tmp.g, tmp.b); }
+  c.needsUpdate = true; scene.fog.color.copy(cHor); renderer.setClearColor(cHor);
+}
+
+let stil = Q.get('stil') === 'modell' ? 'modell' : 'echt';
+const haus = erstelleHaus({ stil });
+const grund = erstelleGrundstueck({ stil });
+scene.add(grund.gruppe, haus.gruppe);
+
+// Kameras
+function kamera(name) {
+  camera.clearViewOffset();
+  // Hochformat: Abstand so wählen, dass das Haus (ca. 38 m breit) ganz ins Bild passt
+  const set = (pos, ziel, fov) => { const a = camera.aspect; if (a < 1) fov = Math.min(48, fov * 1.35);
+    const hfov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * a); const noetig = 19 / Math.tan(hfov / 2);
+    const dir = pos.clone().sub(ziel); const d = Math.max(dir.length(), noetig); camera.position.copy(ziel).add(dir.setLength(d));
+    controls.target.copy(ziel); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); };
+  haus.setzeSonne(...((name === 'strasse' || name === 'v1q') ? KAMERAS.strasse.sonne : KAMERAS.garten.sonne));
+  if (name === 'v2q' || name === 'v1q') {
+    const K = name === 'v2q' ? KAMERAS.garten : KAMERAS.strasse; const a = renderer.domElement.clientWidth / renderer.domElement.clientHeight;
+    camera.position.copy(K.pos); controls.target.copy(K.ziel); camera.fov = 2 * Math.atan(18 / K.mm / Math.max(a, 1)) * 180 / Math.PI; controls.update();
+    const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight; camera.setViewOffset(W, H, 0, -K.versatzY * Math.max(W, H), W, H); camera.updateProjectionMatrix(); return;
+  }
+  if (name === 'garten') set(new THREE.Vector3(-5, 8.5, 50), new THREE.Vector3(0, 5.4, 0), 32);
+  else if (name === 'nah') set(new THREE.Vector3(16, 6, 19), new THREE.Vector3(10, 4.6, 6), 34);
+  else if (name === 'strasse') set(new THREE.Vector3(34, 6, -44), new THREE.Vector3(2, 5.5, 0), 32);
+  else if (name === 'oben') set(new THREE.Vector3(-42, 38, 48), new THREE.Vector3(0, 3, 0), 30);
+}
+let kameraName = Q.get('kamera') || 'garten';
+
+function groesse() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (kameraName === 'v2q' || kameraName === 'v1q') kamera(kameraName);
+}
+addEventListener('resize', groesse); groesse(); kamera(kameraName);
+
+// Steuerung
+const $ = (id) => document.getElementById(id);
+const bStil = $('bStil'), bStatus = $('bStatus'), rAbend = $('rAbend'), sWohnung = $('sWohnung'), sKamera = $('sKamera'), karte = $('karte');
+for (const w of WOHNUNGEN) sWohnung.add(new Option(w.nr + ' · ' + w.etage + ' · ' + w.status, w.nr));
+sKamera.value = ['garten', 'strasse', 'v2q', 'v1q', 'oben'].includes(kameraName) ? kameraName : 'garten';
+function setzeStil(s) { stil = s; haus.setzeStil(s); grund.setzeStil(s); bStil.setAttribute('aria-pressed', s === 'modell'); }
+function setzeAbend(t) { haus.setzeAbend(t); himmelFaerben(t); rAbend.value = t; }
+let statusAn = false;
+function setzeStatus(an) { statusAn = an; haus.setzeStatusFarben(an); bStatus.setAttribute('aria-pressed', an); }
+const euro = (n) => n.toLocaleString('de-DE') + ' €';
+function zeigeWohnung(nr) {
+  haus.hebeHervor(nr || null); sWohnung.value = nr || '';
+  const w = nr && haus.wohnungen.get(nr); if (!w) { karte.style.display = 'none'; return; }
+  const f = '#' + (STATUS_FARBEN[w.status] || STATUS_FARBEN.frei).getHexString();
+  karte.innerHTML = `<h3>${w.nr} · ${w.etage}</h3><p>Typ ${w.typ} · ${w.zimmer} Zimmer · ${w.flaeche.toLocaleString('de-DE')} m²</p><p>${w.daten.aussen}</p><p><b>${euro(w.preis)}</b> <span class="status" style="background:${f}">${w.status}</span></p>`;
+  karte.style.display = 'block';
+}
+bStil.onclick = () => setzeStil(stil === 'echt' ? 'modell' : 'echt');
+bStatus.onclick = () => setzeStatus(!statusAn);
+rAbend.oninput = () => { animAbend = null; setzeAbend(+rAbend.value); };
+sWohnung.onchange = () => zeigeWohnung(sWohnung.value);
+sKamera.onchange = () => { kameraName = sKamera.value; kamera(kameraName); };
+let animAbend = null;
+$('bAbend').onclick = () => { const ziel = +rAbend.value > 0.5 ? 0 : 1; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setzeAbend(ziel); return; } animAbend = { von: +rAbend.value, ziel, t0: performance.now() }; };
+
+// Antippen → Wohnung
+const ray = new THREE.Raycaster(), maus = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect(); maus.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(maus, camera); const hit = ray.intersectObjects(haus.klickflaechen, false)[0];
+  zeigeWohnung(hit ? hit.object.userData.nr : null);
+});
+
+// Startzustand aus der Adresszeile
+if (stil === 'modell') bStil.setAttribute('aria-pressed', 'true');
+setzeAbend(Q.has('abend') ? +Q.get('abend') : 0);
+if (Q.get('status') === '1') setzeStatus(true);
+if (Q.get('hervor')) zeigeWohnung(Q.get('hervor'));
+
+// Schleife (pausiert, wenn unsichtbar)
+const werte = $('werte'); let frames = 0, tFps = performance.now(), fps = 0, gerendert = 0, sichtbar = true;
+document.addEventListener('visibilitychange', () => { sichtbar = document.visibilityState === 'visible'; if (sichtbar) requestAnimationFrame(schleife); });
+window.__stats = {};
+function schleife(now) {
+  if (!sichtbar) return;
+  requestAnimationFrame(schleife);
+  if (animAbend) { const k = Math.min(1, (now - animAbend.t0) / 3500); setzeAbend(animAbend.von + (animAbend.ziel - animAbend.von) * k); if (k >= 1) animAbend = null; }
+  controls.update(); renderer.render(scene, camera); gerendert++; frames++;
+  if (now - tFps > 500) { fps = frames * 1000 / (now - tFps); frames = 0; tFps = now;
+    const i = renderer.info; window.__stats = { drawCalls: i.render.calls, dreiecke: i.render.triangles, fps: Math.round(fps), geometrien: i.memory.geometries, texturen: i.memory.textures, programme: i.programs.length };
+    werte.innerHTML = `Draw-Calls ${i.render.calls}<br>Dreiecke ${i.render.triangles.toLocaleString('de-DE')}<br>FPS ${fps.toFixed(0)}<br>Geometrien ${i.memory.geometries} · Texturen ${i.memory.textures}`; }
+}
+requestAnimationFrame(schleife);
+// Nur Haus zählen (für die Messung im LIESMICH)
+window.__messeHaus = () => { const sichtGrund = grund.gruppe.visible, sichtH = himmel.visible; grund.gruppe.visible = false; himmel.visible = false; renderer.render(scene, camera);
+  const r = { drawCalls: renderer.info.render.calls, dreiecke: renderer.info.render.triangles }; grund.gruppe.visible = sichtGrund; himmel.visible = sichtH; return r; };
+window.__demo = { haus, grund, kamera: (n) => { kameraName = n; kamera(n); }, setzeStil, setzeAbend, setzeStatus, zeigeWohnung, renderer, camera, controls, scene, THREE };
+Promise.all([haus.bereit, grund.bereit]).then(() => { const t = gerendert; const warte = () => (gerendert - t > 3 ? (window.__fertig = true) : requestAnimationFrame(warte)); warte(); });
+</script>
+</body>
+</html>

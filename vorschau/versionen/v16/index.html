@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sehen, was noch frei ist | Neubaublick</title>
+<meta name="description" content="3D-Projektseite für Bauträger: Ihre Käufer sehen am Haus, welche Wohnung noch frei ist. Kostenlose Vorschau in 48 Stunden.">
+<meta name="theme-color" content="#1a2444">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
+<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+
+<!-- ===== Grundlage: Schrift, Farben, Hülle, Knopf (von allen Blöcken genutzt) ===== -->
+<style>
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/hanken-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/hanken.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Farben: Abendblau als Schrift, warmes Off-White, EIN Akzent (warmes Fensterlicht) */
+:root{--tinte:#18203a;--leise:#5b6276;--linie:#e2ddd4;--grund:#f8f5f0;--flaeche:#efeae2;--weiss:#fff;--akzent:#e8a04c;--akzent-dunkel:#d98c33;--akzent-text:#1c1812;--licht:#ffc985;--rand:clamp(18px,4.2vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+.huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--akzent);color:var(--akzent-text);text-decoration:none;border:0;border-radius:999px;padding:15px 26px;font:inherit;font-size:16px;font-weight:650;cursor:pointer;transition:background .2s}
+.knopf:hover{background:var(--akzent-dunkel)}
+.knopf:focus-visible{outline:3px solid #ffd9a6;outline-offset:3px}
+.knopf.leise{background:var(--flaeche);color:var(--tinte)}
+.knopf.leise:hover{background:#e6dfd3}
+.klein{font-size:14px;color:var(--leise)}
+h2{font-size:clamp(30px,3.9vw,50px);line-height:1.06;font-weight:650;letter-spacing:-.03em;max-width:760px}
+@media (max-width:760px){body{font-size:16px}}
+</style>
+
+<!-- ===== Block: start (erster Bildschirm: das Haus vom Tag in den Abend, freie Wohnungen leuchten) ===== -->
+<style>
+[data-block="start"] h1,[data-block="start"] .logo,[data-block="start"] .kopf nav a,[data-block="start"] .zaehler,[data-block="start"] .regler svg,[data-block="start"] .hinweis{transition:color .6s ease}
+[data-block="start"]{--ink:#17203a;--ink-leise:rgba(23,32,58,.72);position:relative;height:100vh;height:100svh;min-height:560px;max-height:1200px;overflow:hidden;background:#cfdced;color:var(--ink)}
+[data-block="start"].nacht{--ink:#fbf6ee;--ink-leise:rgba(251,246,238,.76)}
+[data-block="start"] .buehne{position:absolute;inset:0}
+[data-block="start"] .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .7s ease}
+[data-block="start"] .buehne canvas.an{opacity:1}
+[data-block="start"] .standbild{position:absolute;inset:0}
+[data-block="start"] .standbild img{width:100%;height:100%;object-fit:cover}
+[data-block="start"] .standbild-abend{display:none}
+html.ohne3d [data-block="start"] .standbild-tag{display:none}
+html.ohne3d [data-block="start"] .standbild-abend{display:block}
+html.ohne3d [data-block="start"]{--ink:#fbf6ee;--ink-leise:rgba(251,246,238,.78)}
+html.ohne3d [data-block="start"] .regler{display:none}
+html.ohne3d [data-block="start"] .zaehler{opacity:1}
+[data-block="start"] .kopf{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 var(--rand)}
+[data-block="start"] .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+[data-block="start"] .logo i{width:12px;height:12px;border-radius:50%;background:var(--akzent)}
+[data-block="start"] .kopf nav{display:flex;gap:30px}
+[data-block="start"] .kopf nav a{font-size:15px;font-weight:500;color:var(--ink-leise);text-decoration:none}
+[data-block="start"] .kopf nav a:hover{color:var(--ink)}
+[data-block="start"] .text{position:absolute;z-index:2;left:0;right:0;top:clamp(96px,15vh,170px);text-align:center;padding:0 var(--rand);pointer-events:none}
+[data-block="start"] h1{font-size:clamp(44px,5.2vw,92px);line-height:1;font-weight:650;letter-spacing:-.035em;margin:0 auto 28px;max-width:14em;text-wrap:balance}
+[data-block="start"] .text .knopf{pointer-events:auto;font-size:clamp(16px,1.12vw,21px);padding:.95em 1.65em}
+[data-block="start"] .unten{position:absolute;z-index:2;left:50%;bottom:clamp(22px,4vh,40px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(460px,calc(100% - 2 * var(--rand)))}
+[data-block="start"] .zaehler{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--ink);opacity:0;transition:opacity .9s ease,color .6s ease}
+[data-block="start"] .zaehler.an{opacity:1}
+[data-block="start"] .zaehler i{width:10px;height:10px;border-radius:50%;background:var(--licht);box-shadow:0 0 0 4px rgba(255,201,133,.25),0 0 14px rgba(255,190,110,.9)}
+[data-block="start"] .regler{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%}
+[data-block="start"] .regler svg{width:22px;height:22px;color:var(--ink-leise)}
+[data-block="start"] input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer;touch-action:none}
+[data-block="start"] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#fff7e6 0%,#bcd2ea 35%,#6b74a8 70%,#2a3462 100%);box-shadow:inset 0 0 0 1px rgba(20,28,50,.22),0 1px 3px rgba(10,16,34,.18)}
+[data-block="start"] input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#fff7e6 0%,#bcd2ea 35%,#6b74a8 70%,#2a3462 100%)}
+[data-block="start"] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(10,16,34,.28),0 0 0 6px rgba(255,201,133,.28)}
+[data-block="start"] input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(10,16,34,.28),0 0 0 6px rgba(255,201,133,.28)}
+[data-block="start"] input[type=range]:focus-visible{outline:none}
+[data-block="start"] input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #ffd9a6}
+[data-block="start"] .hinweis{font-size:12px;color:var(--ink-leise);text-align:center}
+[data-block="start"] .karte{position:absolute;z-index:4;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));background:#fff;color:#18203a;border-radius:12px;padding:9px 13px;font-size:14px;line-height:1.35;white-space:nowrap;box-shadow:0 10px 30px rgba(8,12,28,.28);pointer-events:none;opacity:0;transition:opacity .2s}
+[data-block="start"] .karte.an{opacity:1}
+[data-block="start"] .karte b{font-weight:700}
+[data-block="start"] .karte small{display:block;font-size:12.5px;color:#5b6276}
+[data-block="start"] .karte em{font-style:normal;font-weight:650;color:#b06a14}
+@media (prefers-reduced-motion:reduce){[data-block="start"]{--ink:#fbf6ee;--ink-leise:rgba(251,246,238,.78)}[data-block="start"] .zaehler{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  [data-block="start"] .text{animation:start-hoch .9s cubic-bezier(.2,.7,.2,1) both .1s}
+  @keyframes start-hoch{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+[data-block="start"] .unten .knopf{display:none}
+@media (max-width:760px){
+  [data-block="start"]{min-height:600px;max-height:none}
+  [data-block="start"] .kopf{height:60px}
+  [data-block="start"] .kopf nav{display:none}
+  [data-block="start"] .text{top:80px;text-align:left}
+  [data-block="start"] h1{font-size:clamp(34px,9.6vw,46px);line-height:1.03;margin:0;max-width:9em}
+  [data-block="start"] .text .knopf{display:none}
+  [data-block="start"] .unten{left:var(--rand);right:var(--rand);width:auto;transform:none;bottom:16px;gap:8px;align-items:stretch}
+  [data-block="start"] .zaehler{justify-content:center;font-size:14px}
+  [data-block="start"] .unten .knopf{display:flex;width:100%;padding:16px 20px;margin-top:6px}
+}
+</style>
+
+<!-- ===== Block: kaeufer (So sehen es Ihre Käufer) ===== -->
+<style>
+[data-block="kaeufer"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+[data-block="kaeufer"] .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="kaeufer"] .karte img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%;height:auto;background:#e4ddd1}
+[data-block="kaeufer"] .karte b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em;margin-top:16px}
+[data-block="kaeufer"] .karte span{display:block;color:var(--leise);font-size:16px;margin-top:4px}
+[data-block="kaeufer"] .musterhinweis{margin-top:26px;font-size:13px;color:var(--leise)}
+@media (max-width:760px){[data-block="kaeufer"] .drei{grid-template-columns:1fr;gap:26px;margin-top:30px}[data-block="kaeufer"] .karte img{aspect-ratio:16/9}}
+</style>
+
+<!-- ===== Block: geld (Warum das Geld bringt) ===== -->
+<style>
+[data-block="geld"]{padding:clamp(64px,9vw,120px) 0}
+[data-block="geld"] .vier{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
+[data-block="geld"] .vier div{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="geld"] .vier b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em}
+[data-block="geld"] .vier span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
+@media (max-width:1100px){[data-block="geld"] .vier{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
+@media (max-width:760px){[data-block="geld"] .vier{grid-template-columns:1fr;gap:22px;margin-top:30px}}
+</style>
+
+<!-- ===== Block: ablauf (Erst sehen, dann entscheiden) ===== -->
+<style>
+[data-block="ablauf"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+[data-block="ablauf"] .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="ablauf"] .zahl{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="ablauf"] .zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.04em}
+[data-block="ablauf"] .zahl span{display:block;color:var(--leise);margin-top:10px;max-width:280px}
+[data-block="ablauf"] .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;counter-reset:s;list-style:none}
+[data-block="ablauf"] .schritte li{padding:26px;background:var(--grund);border-radius:18px}
+[data-block="ablauf"] .schritte li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e6dfd3;font-weight:650;font-size:15px;margin-bottom:18px}
+[data-block="ablauf"] .schritte b{display:block;font-size:19px;letter-spacing:-.015em;font-weight:650}
+[data-block="ablauf"] .schritte span{display:block;color:var(--leise);margin-top:6px;font-size:16px}
+@media (max-width:760px){[data-block="ablauf"] .zahlen,[data-block="ablauf"] .schritte{grid-template-columns:1fr;gap:16px;margin-top:28px}[data-block="ablauf"] .zahl{display:flex;align-items:baseline;gap:16px;padding-top:14px}[data-block="ablauf"] .zahl b{font-size:40px;min-width:3.1em}[data-block="ablauf"] .zahl span{margin-top:0}[data-block="ablauf"] .schritte li{padding:18px 20px;display:grid;grid-template-columns:auto 1fr;column-gap:14px}[data-block="ablauf"] .schritte li::before{margin:0;grid-row:span 2}}
+</style>
+
+<!-- ===== Block: garantie ===== -->
+<style>
+[data-block="garantie"]{padding:0 0 clamp(64px,9vw,120px);background:var(--flaeche)}
+[data-block="garantie"] .karte{background:var(--grund);border-radius:20px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+[data-block="garantie"] .karte i{width:44px;height:44px;border-radius:50%;background:var(--akzent);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+[data-block="garantie"] .karte b{display:block;font-size:20px;letter-spacing:-.015em;margin-bottom:6px;font-weight:650}
+[data-block="garantie"] .karte p{color:var(--leise);max-width:760px}
+@media (max-width:760px){[data-block="garantie"] .karte{grid-template-columns:1fr;gap:14px}}
+</style>
+
+<!-- ===== Block: fragen ===== -->
+<style>
+[data-block="fragen"]{padding:clamp(64px,9vw,120px) 0}
+[data-block="fragen"] .zeile{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
+[data-block="fragen"] details{border-bottom:1px solid var(--linie);padding:18px 0}
+[data-block="fragen"] details:first-child{border-top:1px solid var(--linie)}
+[data-block="fragen"] summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+[data-block="fragen"] summary::-webkit-details-marker{display:none}
+[data-block="fragen"] summary::after{content:'+';font-weight:400;font-size:22px;line-height:1;color:var(--akzent)}
+[data-block="fragen"] details[open] summary::after{content:'–'}
+[data-block="fragen"] p{color:var(--leise);margin-top:10px;max-width:640px}
+@media (max-width:760px){[data-block="fragen"] .zeile{grid-template-columns:1fr;gap:24px}[data-block="fragen"] details{padding:15px 0}[data-block="fragen"] summary{font-size:16px}}
+</style>
+
+<!-- ===== Block: anfrage (Formular: Telefon Pflicht, E-Mail kein Muss) ===== -->
+<style>
+[data-block="anfrage"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+[data-block="anfrage"] .zeile{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
+[data-block="anfrage"] .unter{font-size:18px;color:var(--leise);max-width:540px;margin-top:14px}
+[data-block="anfrage"] form{display:grid;gap:12px}
+[data-block="anfrage"] input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid var(--linie);border-radius:14px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s}
+[data-block="anfrage"] input::placeholder{color:var(--leise);opacity:1}
+[data-block="anfrage"] input:focus{border-color:var(--tinte)}
+[data-block="anfrage"] .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+[data-block="anfrage"] form .knopf{margin-top:6px;padding:17px}
+[data-block="anfrage"] .schritt1{display:grid;gap:12px}
+[data-block="anfrage"] .schritt2{display:none;gap:12px}
+[data-block="anfrage"] form.zwei .schritt2{display:grid}
+[data-block="anfrage"] form.zwei #weiter{display:none}
+[data-block="anfrage"] .danach{display:none;background:var(--grund);border-radius:16px;padding:22px;margin-top:14px}
+[data-block="anfrage"] .danach.an{display:block}
+[data-block="anfrage"] .danach b{display:block;font-size:18px;margin-bottom:6px}
+[data-block="anfrage"] .danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+[data-block="anfrage"] .danach .knopf{padding:11px 16px;font-size:14px}
+[data-block="anfrage"] .oder{margin-top:28px;padding-top:24px;border-top:1px solid var(--linie);display:grid;gap:10px}
+[data-block="anfrage"] .oder a{font-weight:600}
+@media (max-width:760px){[data-block="anfrage"] .zeile{grid-template-columns:1fr;gap:26px}[data-block="anfrage"] .unter{font-size:17px}[data-block="anfrage"] .oder{margin-top:20px;padding-top:18px}}
+</style>
+
+<!-- ===== Block: fusszeile ===== -->
+<style>
+[data-block="fusszeile"]{border-top:1px solid var(--linie);padding:32px 0 48px;font-size:14px;color:var(--leise)}
+[data-block="fusszeile"] .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+[data-block="fusszeile"] nav{display:flex;gap:20px;flex-wrap:wrap}
+[data-block="fusszeile"] a{text-decoration:none}
+[data-block="fusszeile"] a:hover{color:var(--tinte)}
+</style>
+</head>
+<body>
+<main>
+
+<section data-block="start" aria-label="Neubaublick: 3D-Projektseiten für Bauträger">
+  <div class="buehne" id="buehne">
+    <picture class="standbild standbild-tag">
+      <source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/abend-hoch.jpg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="img/abend-quer.jpg">
+      <source media="(max-width:760px)" srcset="img/tag-hoch.jpg">
+      <img src="img/tag-quer.jpg" alt="" fetchpriority="high">
+    </picture>
+    <picture class="standbild standbild-abend"><source media="(max-width:760px)" srcset="img/abend-hoch.jpg"><img src="img/abend-quer.jpg" alt="Musterprojekt FELDKANTE am Abend: die freien Wohnungen leuchten, die verkauften bleiben dunkel" loading="lazy"></picture>
+  </div>
+  <header class="kopf">
+    <a class="logo" href="./"><i></i>Neubaublick</a>
+    <nav aria-label="Seite"><a href="#kaeufer">Beispiel</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a></nav>
+  </header>
+  <div class="text">
+    <h1>Sehen, was noch frei ist.</h1>
+    <a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a>
+  </div>
+  <div class="karte" id="karte" aria-hidden="true"></div>
+  <div class="unten">
+    <p class="zaehler" id="zaehler"><i></i><span>6 von 13 frei</span></p>
+    <div class="regler">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <input type="range" id="tageszeit" min="0" max="1000" value="0" step="1" aria-label="Tageszeit: vom Tag zum Abend">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+    </div>
+    <a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a>
+    <p class="hinweis">Musterprojekt FELDKANTE, frei erfunden</p>
+  </div>
+  <noscript><style>[data-block="start"] .standbild-tag,[data-block="start"] .regler{display:none}[data-block="start"] .standbild-abend{display:block}[data-block="start"] .zaehler{opacity:1}[data-block="start"]{--ink:#fbf6ee;--ink-leise:rgba(251,246,238,.78)}</style></noscript>
+</section>
+
+<section data-block="kaeufer" id="kaeufer"><div class="huelle">
+  <h2>So sehen es Ihre Käufer.</h2>
+  <div class="drei">
+    <div class="karte"><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div class="karte"><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div class="karte"><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="450"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+  </div>
+  <p class="musterhinweis">Musterprojekt FELDKANTE, frei erfunden.</p>
+</div></section>
+
+<section data-block="geld" id="geld"><div class="huelle">
+  <h2>Warum das Geld bringt.</h2>
+  <div class="vier">
+    <div><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></div>
+    <div><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></div>
+    <div><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></div>
+    <div><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></div>
+  </div>
+</div></section>
+
+<section data-block="ablauf" id="ablauf"><div class="huelle">
+  <h2>Erst sehen, dann entscheiden.</h2>
+  <div class="zahlen">
+    <div class="zahl"><b>48 h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
+    <div class="zahl"><b>4 Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
+    <div class="zahl"><b>0 €</b><span>wenn Ihnen die Vorschau nicht gefällt.</span></div>
+  </div>
+  <ol class="schritte">
+    <li><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></li>
+    <li><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></li>
+    <li><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></li>
+  </ol>
+</div></section>
+
+<section data-block="garantie" id="garantie"><div class="huelle">
+  <div class="karte"><i>✓</i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+</div></section>
+
+<section data-block="fragen" id="fragen"><div class="huelle zeile">
+  <h2>Häufige Fragen</h2>
+  <div>
+    <details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man tippt eine Wohnung an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details>
+    <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+    <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+    <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details>
+    <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+    <details><summary>Das Projekt ist schon zur Hälfte verkauft. Lohnt sich das noch?</summary><p>Gerade dann. Die letzten Wohnungen sind oft die schwersten. Die Seite zeigt nur, was noch frei ist.</p></details>
+  </div>
+</div></section>
+
+<section data-block="anfrage" id="anfrage"><div class="huelle zeile">
+  <div>
+    <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
+    <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
+    <div class="oder">
+      <span class="klein">Lieber erst sprechen?</span>
+      <a href="#" id="termin" target="_blank" rel="noopener">Termin für 15 Minuten wählen →</a>
+      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+      <span class="klein">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</span>
+    </div>
+  </div>
+  <div>
+    <form id="vsf" novalidate>
+      <div class="schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" aria-label="Name oder Link des Projekts" required autocomplete="off"><button class="knopf" type="button" id="weiter">Weiter</button></div>
+      <div class="schritt2">
+        <input id="f-name" name="name" placeholder="Ihr Name *" aria-label="Ihr Name" required autocomplete="name">
+        <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" aria-label="Telefon" required autocomplete="tel">
+        <input id="f-firma" name="firma" placeholder="Firma" aria-label="Firma" autocomplete="organization">
+        <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" aria-label="E-Mail (kein Muss)" autocomplete="email">
+        <button class="knopf" type="submit">Vorschau anfragen</button>
+      </div>
+      <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <span class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+    </form>
+    <div class="danach" id="danach"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
+      <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
+  </div>
+</div></section>
+
+</main>
+
+<section data-block="fusszeile"><footer class="huelle">
+  <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+  <nav aria-label="Rechtliches"><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
+</footer></section>
+
+<script>
+// Anfrage (wie v7): Telefon ist Pflicht, E-Mail kein Muss. ANFRAGE_ZIEL = EINE Stelle für den Empfänger.
+// Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Fallenfeld gegen Spam.
+const BOOKING_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW";
+const MAIL = 'ege@neubaublick.de';
+const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
+document.getElementById('termin').href = BOOKING_URL;
+const f = document.getElementById('vsf'); let text = '', link = '';
+if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
+const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
+const rot = x => { x.focus(); x.style.borderColor = '#c0392b'; };
+// Öffnet die fertige E-Mail. Für Tests ersetzbar über window.__oeffneMail (so öffnet sich nie Apple Mail).
+const oeffneMail = l => (window.__oeffneMail || (x => { location.href = x; }))(l);
+document.getElementById('weiter').addEventListener('click', () => { if (!f.elements.projekt.value.trim()) { rot(f.elements.projekt); return; } f.classList.add('zwei'); f.elements.name.focus(); });
+f.elements.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
+function alsMail(d) {
+  text = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
+  link = `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(text)}`;
+  document.getElementById('nochmal').href = link;
+  document.getElementById('danach').classList.add('an');
+  oeffneMail(link);
+}
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (f.elements.website.value) return;
+  if (!f.classList.contains('zwei')) { document.getElementById('weiter').click(); return; }
+  const el = f.elements;
+  if (!el.projekt.value.trim()) return rot(el.projekt);
+  if (!el.name.value.trim()) return rot(el.name);
+  if (!telOk(el.tel.value.trim())) return rot(el.tel);
+  if (el.mail.value.trim() && !el.mail.checkValidity()) return rot(el.mail);
+  const d = { projekt: el.projekt.value.trim(), name: el.name.value.trim(), tel: el.tel.value.trim(), firma: el.firma.value.trim(), mail: el.mail.value.trim(), seite: location.href, website: el.website.value };
+  if (ANFRAGE_ZIEL) {
+    const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { f.hidden = true; document.getElementById('danke').classList.add('an'); return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  alsMail(d);
+});
+f.addEventListener('input', e => { e.target.style.borderColor = ''; });
+document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
+</script>
+<script type="module" src="hero.js"></script>
+</body>
+</html>
