@@ -285,7 +285,7 @@ addEventListener('scroll', () => kopf.classList.toggle('unten', scrollY > 8), { 
 // Vorschau-Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss, er will bei jeder Nummer sofort Bescheid bekommen).
 // ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse (kommt aus Jarvis, sobald Ege den Dienst freigibt). Leer = wie bisher fertige E-Mail.
 // Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Honeypot gegen Spam.
-const ANFRAGE_ZIEL = '';
+const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
 const f = document.getElementById('vsf'); let text = '', link = '';
 if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
 const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;

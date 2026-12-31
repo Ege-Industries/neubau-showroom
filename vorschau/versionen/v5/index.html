@@ -352,7 +352,7 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
 // Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss, er will bei jeder Nummer sofort Bescheid bekommen).
 // ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse. Leer = wie bisher fertige E-Mail.
 // Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Honeypot gegen Spam.
-const ANFRAGE_ZIEL = '';
+const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
 var MAIL = 'ege@neubaublick.de';
 var f = document.getElementById('vsf'), text = '', link = '';
 if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
