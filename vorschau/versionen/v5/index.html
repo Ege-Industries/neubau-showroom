@@ -51,10 +51,11 @@ section{padding:clamp(64px,9vw,120px) 0}
 .film h1{font-size:clamp(46px,5.4vw,92px);font-weight:500;line-height:1.02;letter-spacing:-.025em;margin-bottom:clamp(22px,3.6vh,36px)}
 .film h1 span{display:block}
 .film h1 .gold{color:var(--licht-hell)}
-.knopf.hell{background:var(--creme);color:var(--tinte);padding:0 34px}
+.knopf.hell{background:var(--creme);color:var(--tinte);padding:0 clamp(30px,2.4vw,44px);min-height:clamp(56px,3.7vw,68px);font-size:clamp(18px,1.15vw,21px)}
 .knopf.hell:hover{background:#FFF3E0}
 .film-ecke{right:var(--rand);bottom:clamp(36px,9vh,96px);display:flex;align-items:center;gap:12px;font-size:14px}
 .hinweis{opacity:.85}
+.hinweis br{display:none}
 #pause{width:36px;height:36px;border-radius:50%;border:1px solid rgba(251,247,241,.45);background:rgba(18,14,11,.35);color:#FBF7F1;cursor:pointer;display:grid;place-items:center}
 #pause i{display:block;width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
 #pause.spielen i{width:0;height:0;border:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
@@ -167,10 +168,13 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
   .marke{flex-direction:column;gap:2px;top:calc(16px + env(safe-area-inset-top))}
   .marke b{font-size:19px}
   .marke span{font-size:13px}
-  .film-ecke{top:calc(18px + env(safe-area-inset-top));bottom:auto;font-size:12px;gap:8px}
+  .film-ecke{top:calc(16px + env(safe-area-inset-top));bottom:auto;font-size:12px;gap:8px}
+  .hinweis{text-align:right;line-height:1.3}
+  .hinweis br{display:inline}
+  .marke{max-width:calc(100% - 2 * var(--rand) - 140px)}
   #pause{width:32px;height:32px}
   .film-text{bottom:calc(22px + env(safe-area-inset-bottom))}
-  .film h1{font-size:clamp(36px,10.4vw,46px);line-height:1.04;margin-bottom:22px}
+  .film h1{font-size:clamp(30px,10.2vw,46px);line-height:1.04;margin-bottom:22px}
   .film h1 span{display:inline}
   .film h1 .gold{display:block;margin-top:4px}
   .film .knopf{width:100%;min-height:58px}
@@ -215,7 +219,7 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
     <h1><span>Ihre Käufer gehen</span> <span>durch die Wohnung.</span> <span class="gold">Bevor sie gebaut ist.</span></h1>
     <a class="knopf hell" href="#anfrage">Vorschau gratis holen</a>
   </div>
-  <div class="film-ecke"><span class="hinweis">Musterprojekt, frei erfunden</span><button id="pause" type="button" aria-label="Film anhalten"><i></i></button></div>
+  <div class="film-ecke"><span class="hinweis">Musterprojekt,<br> frei erfunden</span><button id="pause" type="button" aria-label="Film anhalten"><i></i></button></div>
 </header>
 <script>
 // Film: am Handy (hochkant) die schmale Datei, sonst die breite. Vorschaubild = erstes Bild, darum nie Schwarz.

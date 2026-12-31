@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   padding:16px 26px;border-radius:999px;white-space:nowrap;transition:background .15s}
 .knopf:hover{background:var(--blau2)}
 .knopf svg{width:18px;height:18px}
+.null-euro{color:var(--res);margin:0 -4px}
 .knopf.winkt{animation:winken 1.6s ease-out 2}
 @keyframes winken{0%{box-shadow:0 0 0 0 rgba(242,193,78,.75)}100%{box-shadow:0 0 0 14px rgba(242,193,78,0)}}
 
@@ -180,7 +181,7 @@ h2{font-size:clamp(30px,2.2vw + 10px,44px);line-height:1.12;font-weight:750;lett
 .siegel b{font-size:72px;line-height:.9;font-weight:800;letter-spacing:-.04em}
 .siegel span{font-size:20px;font-weight:600;margin-top:4px}
 .garantie .klein{display:block;font-size:15px;font-weight:700;color:var(--messing);letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
-.garantie p{font-size:20px;color:var(--grau);margin-top:16px;max-width:640px}
+.garantie p{font-size:20px;color:var(--grau);margin-top:16px;max-width:740px}
 
 /* Fragen */
 .fragen{border-top:1px solid var(--linie)}
@@ -231,7 +232,8 @@ footer nav{display:flex;gap:22px}
   .geld .huelle,.fragen .huelle{grid-template-columns:1fr;gap:36px}
   .geld h2{position:static}
   .anfrage .huelle{grid-template-columns:1fr;row-gap:32px}
-  .a-text,.sprechen,.formkarte{grid-column:1;grid-row:auto}
+  .a-text,.sprechen,.formkarte{grid-column:1}
+  .a-text{grid-row:1}.formkarte{grid-row:2}.sprechen{grid-row:3}
   .bruecke ol{grid-template-columns:1fr 1fr}
 }
 
@@ -328,8 +330,8 @@ footer nav{display:flex;gap:22px}
 
 <main>
 <section class="start" id="start" data-lesbar="Erster Bildschirm">
-  <h1>Tippen Sie eine Etage an. <span>So wählen Ihre Käufer.</span></h1>
-  <a class="knopf" id="hauptknopf" href="#anfrage">Kostenlose Vorschau anfragen <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <h1>Tippen Sie eine Etage an. <span>So wählt Ihr Käufer.</span></h1>
+  <a class="knopf" id="hauptknopf" href="#anfrage">Vorschau für <span class="null-euro">0 €</span> anfragen <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 
   <div class="fenster" id="fenster" data-v="haus">
     <!-- 1 Haus -->
@@ -485,7 +487,7 @@ footer nav{display:flex;gap:22px}
 
 <footer data-lesbar="Fußzeile">
   <div class="huelle">
-    <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+    <span><span>Neubaublick · Mannheim</span> · Das Beispiel ist frei erfunden.</span>
     <nav><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
   </div>
 </footer>
@@ -502,7 +504,7 @@ const ETAGEN = [
   { nr: 7, status: 'reserviert', preis: '1,30 Mio. €', box: [0.4222, 0.5778, 0.6981, 0.7221] },
 ];
 const TURM = { oben: 0.112, unten: 0.905 };   // Dach bis Lobby im Foto
-const ZONE = 0.062;                            // Tippfläche je Etage (gut 2,5 Etagen hoch, ohne Überlappen)
+const ZONE = 0.068;                            // Tippfläche je Etage (knapp 3 Etagen hoch, ohne Überlappen)
 const RAEUME = { wohnen: 'Wohnen und Küche', schlaf: 'Schlafzimmer', bad1: 'Bad' };
 const KLASSE = { frei: '', reserviert: 'res', verkauft: 'verk' };
 const WORT = { frei: 'Frei', reserviert: 'Reserviert', verkauft: 'Verkauft' };
@@ -529,7 +531,7 @@ ETAGEN.forEach(e => {
 function passe() {
   const W = fenster.clientWidth, H = fenster.clientHeight;
   const handy = W < 600;
-  const randO = handy ? 46 : 18, randU = handy ? 6 : 18;
+  const randO = handy ? 46 : (W < 1000 ? 60 : 18), randU = handy ? 6 : 18;
   let hs = (H - randO - randU) / (TURM.unten - TURM.oben), ws = hs * 16 / 9;
   if (ws < W) { ws = W; hs = ws * 9 / 16; }
   if (hs < H) { hs = H; ws = hs * 16 / 9; }

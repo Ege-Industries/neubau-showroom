@@ -181,8 +181,9 @@ h2{font-size:clamp(30px,2.2vw + 8px,44px);line-height:1.1;letter-spacing:-.022em
 
 /* Anfrage */
 .anfrage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;column-gap:56px;align-items:start}
+.a-text{grid-column:1;grid-row:1}
+.a-mehr{grid-column:1;grid-row:2}
 .formular{grid-column:2;grid-row:1 / span 2}
-.a-mehr{grid-column:1}
 .anfrage .unter{margin-top:16px;color:var(--leise);max-width:26em}
 .sprechen{margin-top:34px;padding-top:24px;border-top:1px solid var(--linie);display:grid;gap:8px}
 .sprechen small{font-size:14px;color:var(--leise)}
@@ -260,7 +261,7 @@ footer{padding:32px 0 40px;border-top:1px solid var(--linie);font-size:14px;colo
   .mehr{margin-top:22px}
   .geld,.fragen,.anfrage{grid-template-columns:1fr;gap:22px}
   .anfrage{grid-template-rows:none}
-  .formular,.a-mehr{grid-column:auto;grid-row:auto}
+  .a-text,.formular,.a-mehr{grid-column:auto;grid-row:auto}
   .kacheln{grid-template-columns:1fr;gap:10px}
   .kachel{padding:16px 18px;border-radius:14px}
   .kachel b{font-size:17px}
@@ -280,7 +281,9 @@ footer{padding:32px 0 40px;border-top:1px solid var(--linie);font-size:14px;colo
   .faq summary{font-size:16px;padding:16px 2px}
   .faq p{font-size:15px}
   .zwei{grid-template-columns:1fr}
-  form{padding:18px}
+  form{padding:18px;gap:10px}
+  .feld input{height:46px}
+  .feld{gap:4px}
   .f-kopf{padding:14px 18px}
   .sprechen{margin-top:22px;padding-top:18px}
 }
@@ -421,14 +424,6 @@ footer{padding:32px 0 40px;border-top:1px solid var(--linie);font-size:14px;colo
     <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
     <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Der Preis richtet sich nach dem Umfang. Das Angebot kommt nach der Vorschau.</p>
   </div>
-  <div class="a-mehr">
-    <div class="sprechen">
-      <small>Lieber erst sprechen?</small>
-      <a id="termin" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW" target="_blank" rel="noopener">Termin für 15 Minuten wählen <svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
-    </div>
-    <p class="ich">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</p>
-  </div>
   <div class="formular">
     <div class="f-kopf">
       <span>An: <b>ege@neubaublick.de</b></span>
@@ -450,6 +445,14 @@ footer{padding:32px 0 40px;border-top:1px solid var(--linie);font-size:14px;colo
     </form>
     <div class="danach" id="danach" role="status"><b>Fast geschafft.</b><span>Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
       <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+  </div>
+  <div class="a-mehr">
+    <div class="sprechen">
+      <small>Lieber erst sprechen?</small>
+      <a id="termin" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW" target="_blank" rel="noopener">Termin für 15 Minuten wählen <svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+    </div>
+    <p class="ich">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</p>
   </div>
 </div></section>
 </main>
