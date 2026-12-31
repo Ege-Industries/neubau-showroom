@@ -1,6 +1,7 @@
 // FELDKANTE: Seite, Wohnungsfinder, Liste, Grundriss in 3D, Räume und Anfrage.
 // Alles liest aus window.FELDKANTE (js/daten.js). Übergänge über kurzes Schwarz (Ebenen per Zoom + Schwarz).
-// Testzugang: window.FK (waehle, ansicht, oeffne, raum, schliesse, filter, anfrage, mailto).
+// Testzugang: window.FK (waehle, ansicht, oeffne, raum, schliesse, filter, anfrage, eingangZeigen).
+// Anfrage ist eine Vorführung: Es wird nichts gesendet oder gespeichert (kein mailto, kein fetch, kein tel:).
 (() => {
   'use strict';
   const D = window.FELDKANTE, P = D.projekt;
@@ -26,6 +27,7 @@
   const wohnung = nr => W.find(w => w.nr === nr || nrKurz(w) === String(nr).padStart(2, '0'));
   const freie = () => W.filter(w => w.status === 'frei');
   const chip = s => `<span class="chip ${s}"><i></i>${STATUS[s]}</span>`;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Eckdaten im Hero aus den Daten
   (() => {
@@ -137,7 +139,12 @@
   const legende = `<ul class="legende"><li class="frei"><i></i>frei</li><li class="reserviert"><i></i>reserviert</li><li class="verkauft"><i></i>verkauft</li></ul>`;
   function karteLeer() {
     karte.className = 'karte leer';
-    karte.innerHTML = `<p class="karte-hinweis">${gestapelt.matches ? 'Tippen Sie auf eine Wohnung am Haus.' : 'Wählen Sie eine Wohnung am Haus.'}</p>${legende}`;
+    if (gestapelt.matches) {   // Handy: gleich etwas Sinnvolles zeigen, die freien Wohnungen zum Antippen
+      karte.innerHTML = `<p class="karte-hinweis">Freie Wohnungen</p>
+        <div class="frei-chips">${freie().map(w => `<button data-wahl="${w.nr}" aria-label="${w.nr}, ${w.zimmer} Zimmer, ${euro(w.preis)}"><span><b>${w.nr}</b> · ${w.zimmer} Zi.</span><span class="fc-preis">${euro(w.preis)}</span></button>`).join('')}</div>${legende}`;
+    } else {
+      karte.innerHTML = `<p class="karte-hinweis">Wählen Sie eine Wohnung am Haus.</p>${legende}`;
+    }
   }
   function karteZeigen(w) {
     const t = typ(w.typ), frei = w.status === 'frei', plan = hatPlan(w);
@@ -494,19 +501,23 @@
   })();
 
   // =====================================================================
-  // Anfrage: Wohnung vorausgefüllt, Absenden als mailto an Neubaublick
+  // Anfrage als Vorführung: Wohnung vorausgefüllt; nach „Anfrage senden“ erscheint, was beim Vertrieb ankäme.
+  // Es wird nichts gesendet oder gespeichert: kein mailto, kein fetch, kein tel:-Link.
   // =====================================================================
-  const form = $('#formular'), auswahl = $('#formWohnung'), bezug = $('#formBezug'), fehler = $('#formFehler');
+  const form = $('#formular'), auswahl = $('#formWohnung'), bezug = $('#formBezug'), fehler = $('#formFehler'), eingang = $('#eingang');
   auswahl.insertAdjacentHTML('beforeend', W.map(w =>
     `<option value="${w.nr}"${w.status === 'verkauft' ? ' disabled' : ''}>${w.nr} · ${w.zimmer} Zi.${w.status === 'frei' ? '' : ' (' + STATUS[w.status] + ')'}</option>`).join(''));
+  const wohnungZeile = w => `${w.nr} · ${w.zimmer} Zimmer · ${etageLang(w)} · ${w.status === 'frei' ? euro(w.preis) : STATUS[w.status]}`;
   function bezugSetzen() {
     const w = wohnung(auswahl.value);
-    bezug.textContent = w ? `Ihre Anfrage zu ${w.nr} · ${w.zimmer} Zimmer · ${etageLang(w)}${w.status === 'frei' ? ' · ' + euro(w.preis) : ' · ' + STATUS[w.status]}` : 'Ihre Anfrage';
+    bezug.textContent = w ? 'Ihre Anfrage zu ' + wohnungZeile(w) : 'Ihre Anfrage';
   }
   auswahl.addEventListener('change', bezugSetzen);
 
+  function formularZeigen() { eingang.hidden = true; eingang.innerHTML = ''; form.hidden = false; $('#kontakt').classList.remove('mit-eingang'); }
   function anfrage(nr) {
     const w = wohnung(nr);
+    formularZeigen();
     if (w && w.status !== 'verkauft') auswahl.value = w.nr;
     bezugSetzen();
     $('#kontakt').scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'start' });
@@ -514,18 +525,6 @@
     setTimeout(() => form.elements.name.focus({ preventScroll: true }), ruhig ? 0 : 600);
   }
 
-  function mailto(daten) {
-    const nr = daten.wohnung || '';
-    const betreff = `Anfrage ${P.name}${nr ? ' ' + nr : ''} (Musterprojekt)`;
-    const w = wohnung(nr);
-    const text = [
-      `Anfrage zum Musterprojekt ${P.name}, ${P.adresse}`,
-      w ? `Wohnung: ${w.nr}, ${w.zimmer} Zimmer, ${qm(w.flaeche)}, ${etageLang(w)}, ${STATUS[w.status]}${w.status === 'frei' ? ', ' + euro(w.preis) : ''}` : 'Wohnung: noch offen',
-      '', `Name: ${daten.name}`, `Telefon: ${daten.tel}`, `E-Mail: ${daten.mail || '–'}`, '',
-      'Hinweis: Musterprojekt von Neubaublick, frei erfunden.',
-    ].join('\n');
-    return `mailto:${P.mail}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
-  }
   function pruefen() {
     const name = form.elements.name, tel = form.elements.tel, mail = form.elements.mail, probleme = [];
     name.setAttribute('aria-invalid', !name.value.trim()); if (!name.value.trim()) probleme.push('Name');
@@ -536,11 +535,37 @@
     fehler.textContent = probleme.length ? 'Bitte prüfen: ' + probleme.join(', ') + '.' : '';
     return !probleme.length;
   }
+
+  // Zeigt nur an, was beim Vertrieb ankäme. Alle Eingaben werden maskiert und nur auf dieser Seite angezeigt.
+  function eingangZeigen(d) {
+    const w = wohnung(d.wohnung || '');
+    const zeit = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    eingang.innerHTML = `
+      <p class="eingang-titel">So käme die Anfrage beim Vertrieb an</p>
+      <article class="eingang">
+        <p class="eingang-kopf"><span class="eingang-punkt" aria-hidden="true"></span><b>Neue Anfrage</b><small>heute, ${zeit} Uhr</small></p>
+        <p class="eingang-wohnung">${w ? esc(wohnungZeile(w)) : 'Wohnung noch offen'}</p>
+        <dl>
+          <div><dt>Name</dt><dd>${esc(d.name)}</dd></div>
+          <div><dt>Telefon</dt><dd>${esc(d.tel)}</dd></div>
+          ${d.mail ? `<div><dt>E-Mail</dt><dd>${esc(d.mail)}</dd></div>` : ''}
+          <div><dt>Wunsch</dt><dd>${esc(d.wunsch || 'Beratung')}${w && w.status === 'reserviert' ? ' · Warteliste' : ''}</dd></div>
+        </dl>
+        <p class="eingang-quelle">über die Projektseite FELDKANTE</p>
+      </article>
+      <p class="eingang-satz">So landet jede Anfrage bei Ihrem Vertrieb – mit Wohnung.</p>
+      <p class="eingang-klein">Musterprojekt: Es wurde nichts gesendet oder gespeichert.</p>
+      <div class="eingang-knoepfe"><button type="button" class="knopf knopf-rand" data-tat="aendern">Anfrage ändern</button>
+        <p class="eingang-nb">Eigene Projektseite so? <a href="${P.neubaublick}" target="_top">neubaublick.de</a></p></div>`;
+    form.hidden = true; eingang.hidden = false; $('#kontakt').classList.add('mit-eingang');
+  }
+  eingang.addEventListener('click', e => { if (e.target.closest('[data-tat="aendern"]')) { formularZeigen(); form.elements.name.focus(); } });
+
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (!pruefen()) return;
     const d = Object.fromEntries(new FormData(form));
-    location.href = mailto({ name: d.name.trim(), tel: d.tel.trim(), mail: (d.mail || '').trim(), wohnung: d.wohnung });
+    eingangZeigen({ name: d.name.trim(), tel: d.tel.trim(), mail: (d.mail || '').trim(), wohnung: d.wohnung, wunsch: d.wunsch });
   });
 
   // =====================================================================
@@ -567,6 +592,6 @@
     waehle: nr => waehle(nr), abwaehlen, ansicht: setzeAnsicht,
     oeffne: (nr, ziel) => oeffne(nr, ziel), raum: id => zuRaum(id), plan: zuPlan, schliesse,
     filter: f => { Object.assign(S.filter, f); $$('.filter-gruppe').forEach(g => $$('button', g).forEach(b => b.setAttribute('aria-pressed', b.dataset.wert === String(S.filter[g.dataset.filter] ?? '')))); $('#nurFrei').checked = !!S.filter.frei; filterAnwenden(); },
-    anfrage, mailto, pruefen,
+    anfrage, pruefen, eingangZeigen, formularZeigen,
   };
 })();

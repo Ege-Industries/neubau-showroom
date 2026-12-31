@@ -14,7 +14,7 @@ window.FELDKANTE = {
     bezug: 'Herbst 2028',
     stellplatz: 27500,
     preisstand: '31.12.2026',
-    mail: 'ege@neubaublick.de',
+    neubaublick: 'https://neubaublick.de/#anfrage',
   },
 
   status: { frei: 'frei', reserviert: 'reserviert', verkauft: 'verkauft' },

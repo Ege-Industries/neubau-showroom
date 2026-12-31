@@ -74,7 +74,7 @@
       </svg>
       <div class="umriss-schild" id="schild" aria-hidden="true"></div>
       <div class="finder-kopf">
-        <div>
+        <div class="finder-titel">
           <h2 id="finderTitel">Wohnung finden</h2>
           <p class="finder-hilfe" id="finderHilfe">Tippen Sie auf eine Wohnung am Haus.</p>
         </div>
@@ -289,23 +289,29 @@
       <h2 id="kontaktTitel">Sprechen Sie mit uns.</h2>
       <div class="team">
         <span class="team-zeichen" aria-hidden="true">FK</span>
-        <div><b>Vertriebsteam FELDKANTE</b><span>Fragen zu Wohnungen, Preisen und Finanzierung. Wir rufen innerhalb eines Werktags zurück.</span></div>
+        <div><b>Vertriebsteam FELDKANTE</b><span>Fragen zu Wohnungen, Preisen und Finanzierung.<span class="nur-gross"> Wir rufen innerhalb eines Werktags zurück.</span></span></div>
       </div>
-      <div class="besichtigung">
-        <b>Besichtigung</b>
-        <span>samstags 11–13 Uhr im Verkaufsbüro, Musterstraße 24</span>
-      </div>
+      <p class="besichtigung"><b>Beratung</b> samstags 11–13 Uhr im Verkaufsbüro, Musterstraße 24</p>
     </div>
+    <div class="anfrage-feld">
     <form class="formular" id="formular" novalidate>
       <p class="formular-bezug" id="formBezug">Ihre Anfrage</p>
       <label><span>Name</span><input name="name" autocomplete="name" required></label>
       <label><span>Telefon</span><input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
       <label><span>E-Mail <small>(kein Muss)</small></span><input name="mail" type="email" autocomplete="email"></label>
       <label><span>Wohnung</span><select name="wohnung" id="formWohnung"><option value="">noch offen</option></select></label>
+      <fieldset class="wunsch">
+        <legend>Wunsch</legend>
+        <label><input type="radio" name="wunsch" value="Beratung" checked><span>Beratung</span></label>
+        <label><input type="radio" name="wunsch" value="Rückruf"><span>Rückruf</span></label>
+        <label><input type="radio" name="wunsch" value="Unterlagen"><span>Unterlagen</span></label>
+      </fieldset>
       <p class="formular-fehler" id="formFehler" role="alert"></p>
-      <p class="formular-hinweis">Musterprojekt: Ihre Anfrage geht an Neubaublick.</p>
+      <p class="formular-hinweis">Musterprojekt: Es wird nichts gesendet oder gespeichert.</p>
       <button class="knopf knopf-gruen" type="submit">Anfrage senden</button>
     </form>
+    <div class="eingang-feld" id="eingang" hidden aria-live="polite"></div>
+    </div>
   </div>
 </section>
 
