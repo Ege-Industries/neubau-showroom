@@ -216,6 +216,7 @@ form{padding:22px;display:grid;gap:12px}
 form .knopf{margin-top:6px;width:100%}
 form .klein{font-size:13px;color:var(--leise)}
 .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#vsf[hidden],#mailhinweis[hidden]{display:none}
 .danach{display:none;padding:22px;border-top:1px solid var(--linie);background:var(--frei-g)}
 .danach.an{display:block}
 .danach b{display:block;font-size:18px}
@@ -458,18 +459,19 @@ footer{padding:30px 0 38px;border-top:1px solid var(--linie);font-size:14px;colo
       <label class="feld"><span>Projekt (Name oder Link) *</span><input name="projekt" maxlength="200" required autocomplete="off"></label>
       <div class="zwei">
         <label class="feld"><span>Ihr Name *</span><input name="name" required autocomplete="name"></label>
-        <label class="feld"><span>Firma</span><input name="firma" autocomplete="organization"></label>
+        <label class="feld"><span>Telefon *</span><input name="tel" type="tel" inputmode="tel" required autocomplete="tel"></label>
       </div>
       <div class="zwei">
-        <label class="feld"><span>E-Mail *</span><input name="mail" type="email" required autocomplete="email"></label>
-        <label class="feld"><span>Telefon (kein Muss)</span><input name="tel" type="tel" autocomplete="tel"></label>
+        <label class="feld"><span>Firma</span><input name="firma" autocomplete="organization"></label>
+        <label class="feld"><span>E-Mail (kein Muss)</span><input name="mail" type="email" autocomplete="email"></label>
       </div>
       <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="knopf" type="submit">Vorschau anfragen</button>
-      <span class="klein">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+      <span class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
     </form>
     <div class="danach" id="danach" role="status"><b>Fast geschafft.</b><span>Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
       <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="danach" id="danke" role="status"><b>Danke, ich rufe Sie an.</b></div>
   </div>
   <div class="a-mehr">
     <div class="sprechen">
@@ -561,36 +563,58 @@ footer{padding:30px 0 38px;border-top:1px solid var(--linie);font-size:14px;colo
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else if (sichtbar && !timer) weiter(); });
 })();
 
-/* ---------- Anfrage: kein Server, es öffnet sich eine fertige E-Mail ---------- */
+/* ---------- Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss) ----------
+   ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse. Leer = wie bisher fertige E-Mail.
+   Gesetzt = POST als JSON; „Danke, ich rufe Sie an.“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Fallenfeld gegen Spam. */
+const ANFRAGE_ZIEL = '';
 const MAIL = 'ege@neubaublick.de';
 const f = document.getElementById('vsf');
 let text = '', link = '';
-function baueMail(form) {
-  const d = {};
-  for (const n of ['projekt', 'name', 'firma', 'mail', 'tel']) d[n] = form.elements[n].value.trim();
-  const t = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail}\nTelefon: ${d.tel || '-'}\n\nViele Grüße\n${d.name}`;
+if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
+const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
+function daten(form) {
+  const el = form.elements;
+  return { projekt: el.projekt.value.trim(), name: el.name.value.trim(), tel: el.tel.value.trim(), firma: el.firma.value.trim(), mail: el.mail.value.trim(), seite: location.href, website: el.website.value };
+}
+function baueMail(d) {
+  const t = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
   const betreff = 'Kostenlose Vorschau: ' + d.projekt;
   return { text: t, betreff, link: `mailto:${MAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(t)}` };
 }
 function pruefe(form) {
-  for (const n of ['projekt', 'name', 'mail']) {
-    const x = form.elements[n];
-    if (!x.value.trim() || (n === 'mail' && !x.checkValidity())) { x.classList.add('fehlt'); x.focus(); return false; }
-  }
+  const el = form.elements;
+  const falsch = !el.projekt.value.trim() ? el.projekt
+    : !el.name.value.trim() ? el.name
+    : !telOk(el.tel.value.trim()) ? el.tel
+    : (el.mail.value.trim() && !el.mail.checkValidity()) ? el.mail : null;
+  if (falsch) { falsch.classList.add('fehlt'); falsch.focus(); return false; }
   return true;
+}
+function oeffneMail(l) { location.href = l; }
+function alsMail(d) {
+  ({ text, link } = baueMail(d));
+  document.getElementById('nochmal').href = link;
+  document.getElementById('danach').classList.add('an');
+  oeffneMail(link);
 }
 f.elements.projekt.addEventListener('input', e => {
   document.getElementById('betreff').textContent = 'Kostenlose Vorschau: ' + (e.target.value.trim() || '…');
 });
 f.addEventListener('input', e => e.target.classList.remove('fehlt'));
-f.addEventListener('submit', e => {
+f.addEventListener('submit', async e => {
   e.preventDefault();
-  if (f.elements.website.value) return;          // Honeypot
+  if (f.elements.website.value) return;          // Fallenfeld
   if (!pruefe(f)) return;
-  ({ text, link } = baueMail(f));
-  document.getElementById('nochmal').href = link;
-  document.getElementById('danach').classList.add('an');
-  location.href = link;
+  const d = daten(f);
+  if (ANFRAGE_ZIEL) {
+    const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { f.hidden = true; document.getElementById('danach').classList.remove('an'); document.getElementById('danke').classList.add('an'); return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  alsMail(d);
 });
 document.getElementById('kopie').addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; }

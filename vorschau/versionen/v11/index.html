@@ -154,6 +154,7 @@ input{font:inherit;font-size:17px;width:100%;min-height:52px;padding:0 16px;bord
 input:focus{outline:none;border-color:var(--tinte)}
 input.fehler{border-color:#B3261E}
 .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+form[hidden]{display:none}
 form .knopf{width:100%;margin-top:6px}
 form .klein{font-size:15px;color:var(--grau);text-align:center}
 .danach{margin-top:18px;padding:22px 24px;border-radius:14px;background:var(--creme)}
@@ -229,8 +230,7 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
   .siegel span{font-size:13px}
   .garantie h2{font-size:27px;margin-bottom:14px}
   summary{font-size:18px;padding:17px 40px 17px 0}
-  form{gap:14px 12px;padding:20px}
-  label.hb{grid-column:1/-1}
+  form{grid-template-columns:1fr;gap:14px;padding:20px}
   input{min-height:50px}
   .a-kopf,.a-form,.sprechen{grid-column:1;grid-row:auto}
   .a-form{margin-top:26px}
@@ -359,17 +359,18 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
   </div>
   <div class="a-form">
     <form id="vsf" novalidate>
-      <label class="breit"><span>Projekt <small>Name oder Link</small></span><input name="projekt" maxlength="200" required autocomplete="off"></label>
-      <label class="hb"><span>Ihr Name</span><input name="name" required autocomplete="name"></label>
-      <label class="hb"><span>E-Mail</span><input name="mail" type="email" required autocomplete="email"></label>
-      <label><span>Firma <small>kein Muss</small></span><input name="firma" autocomplete="organization"></label>
-      <label><span>Telefon <small>kein Muss</small></span><input name="tel" type="tel" autocomplete="tel"></label>
+      <label class="breit"><span>Projekt * <small>Name oder Link</small></span><input name="projekt" maxlength="200" required autocomplete="off"></label>
+      <label><span>Ihr Name *</span><input name="name" required autocomplete="name"></label>
+      <label><span>Telefon *</span><input name="tel" type="tel" inputmode="tel" required autocomplete="tel"></label>
+      <label><span>Firma</span><input name="firma" autocomplete="organization"></label>
+      <label><span>E-Mail <small>(kein Muss)</small></span><input name="mail" type="email" autocomplete="email"></label>
       <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="knopf" type="submit">Vorschau anfragen</button>
-      <p class="klein">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</p>
+      <p class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</p>
     </form>
     <div class="danach" id="danach" hidden><b>Fast geschafft.</b><p>Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</p>
       <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="danach" id="danke" hidden><b>Danke, ich rufe Sie an.</b></div>
   </div>
     <div class="sprechen">
       <span class="klein">Lieber erst sprechen?</span>
@@ -386,27 +387,46 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
 </div></footer>
 
 <script>
-// Anfrage: kein Server. Es öffnet sich eine fertige E-Mail. Honeypot gegen Spam, Ersatz zum Kopieren.
+// Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss, er will bei jeder Nummer sofort Bescheid bekommen).
+// ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse. Leer = wie bisher fertige E-Mail.
+// Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Honeypot gegen Spam.
+const ANFRAGE_ZIEL = '';
 var MAIL = 'ege@neubaublick.de';
 var f = document.getElementById('vsf'), text = '', link = '';
+if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
 function wert(n) { return (f.elements[n].value || '').trim(); }
-function baueMail() {
-  var d = { projekt: wert('projekt'), name: wert('name'), firma: wert('firma'), mail: wert('mail'), tel: wert('tel') };
-  var t = 'Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ' + d.projekt + '\nName: ' + d.name + '\nFirma: ' + (d.firma || '-') + '\nE-Mail: ' + d.mail + '\nTelefon: ' + (d.tel || '-') + '\n\nViele Grüße\n' + d.name;
+function telOk(v) { return /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6; }
+function rot(x) { x.classList.add('fehler'); x.focus(); }
+function daten() { return { projekt: wert('projekt'), name: wert('name'), tel: wert('tel'), firma: wert('firma'), mail: wert('mail'), seite: location.href, website: f.elements['website'].value }; }
+function baueMail(d) {
+  var t = 'Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ' + d.projekt + '\nName: ' + d.name + '\nTelefon: ' + d.tel + '\nFirma: ' + (d.firma || '-') + '\nE-Mail: ' + (d.mail || '-') + '\n\nViele Grüße\n' + d.name;
   return { text: t, link: 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Kostenlose Vorschau: ' + d.projekt) + '&body=' + encodeURIComponent(t) };
 }
-f.addEventListener('submit', function (e) {
-  e.preventDefault();
-  if (f.elements['website'].value) return;
-  var pflicht = ['projekt', 'name', 'mail'];
-  for (var i = 0; i < pflicht.length; i++) {
-    var x = f.elements[pflicht[i]];
-    if (!x.value.trim() || (pflicht[i] === 'mail' && !x.checkValidity())) { x.classList.add('fehler'); x.focus(); return; }
-  }
-  var m = baueMail(); text = m.text; link = m.link;
+function oeffneMail(l) { location.href = l; }
+function alsMail(d) {
+  var m = baueMail(d); text = m.text; link = m.link;
   document.getElementById('nochmal').href = link;
   document.getElementById('danach').hidden = false;
-  location.href = link;
+  oeffneMail(link);
+}
+f.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (f.elements['website'].value) return;
+  var el = f.elements;
+  if (!wert('projekt')) return rot(el['projekt']);
+  if (!wert('name')) return rot(el['name']);
+  if (!telOk(wert('tel'))) return rot(el['tel']);
+  if (wert('mail') && !el['mail'].checkValidity()) return rot(el['mail']);
+  var d = daten();
+  if (ANFRAGE_ZIEL) {
+    var knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      var r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { f.hidden = true; document.getElementById('danach').hidden = true; document.getElementById('danke').hidden = false; return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  alsMail(d);
 });
 f.addEventListener('input', function (e) { e.target.classList.remove('fehler'); });
 document.getElementById('kopie').addEventListener('click', function (e) {

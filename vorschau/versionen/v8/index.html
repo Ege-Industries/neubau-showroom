@@ -499,18 +499,19 @@ footer nav{display:flex;gap:22px}
       <form id="vsf" novalidate>
         <label class="ganz">Projekt *<input name="projekt" maxlength="200" placeholder="Name oder Link" required autocomplete="off"></label>
         <label>Ihr Name *<input name="name" required autocomplete="name"></label>
+        <label>Telefon *<input name="tel" type="tel" inputmode="tel" required autocomplete="tel"></label>
         <label>Firma<input name="firma" autocomplete="organization"></label>
-        <label>E-Mail *<input name="mail" type="email" required autocomplete="email"></label>
-        <label>Telefon<input name="tel" type="tel" placeholder="kein Muss" autocomplete="tel"></label>
+        <label>E-Mail (kein Muss)<input name="mail" type="email" autocomplete="email"></label>
         <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="knopf" type="submit">Vorschau anfragen</button>
-        <span class="hinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+        <span class="hinweis" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
       </form>
       <div class="danach" id="danach" aria-live="polite">
         <b>Fast geschafft.</b>
         <span>Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
         <div class="reihe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div>
       </div>
+      <div class="danach" id="danke" aria-live="polite"><b>Danke, ich rufe Sie an.</b></div>
     </div>
   </div>
 </section>
@@ -803,32 +804,56 @@ function ladeRest() {
 addEventListener('load', () => setTimeout(ladeRest, 1000));
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (gewaehlt) legeKarte(); }).observe(fenster);
 
-/* ---------- Anfrage: kein Server, es öffnet sich eine fertige E-Mail ---------- */
+/* ---------- Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss) ----------
+   ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse. Leer = wie bisher fertige E-Mail.
+   Gesetzt = POST als JSON; „Danke, ich rufe Sie an.“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Fallenfeld gegen Spam. */
+const ANFRAGE_ZIEL = '';
 const MAIL = 'ege@neubaublick.de';
 const f = $('vsf');
 let text = '', link = '';
+if (ANFRAGE_ZIEL) $('mailhinweis').hidden = true;
+const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
 function baueMail(d) {
-  const t = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail}\nTelefon: ${d.tel || '-'}\n\nViele Grüße\n${d.name}`;
+  const t = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
   return { text: t, link: `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(t)}` };
 }
 function leseForm() {
   const d = {};
-  ['projekt', 'name', 'firma', 'mail', 'tel', 'website'].forEach(n => { d[n] = f.elements[n].value.trim(); });
+  ['projekt', 'name', 'tel', 'firma', 'mail'].forEach(n => { d[n] = f.elements[n].value.trim(); });
+  d.website = f.elements.website.value;
   return d;
 }
-f.addEventListener('submit', ev => {
-  ev.preventDefault();
-  const d = leseForm();
-  if (d.website) return;                       // Honeypot
-  for (const n of ['projekt', 'name', 'mail']) {
-    const x = f.elements[n];
-    if (!x.value.trim() || (n === 'mail' && !x.checkValidity())) { x.classList.add('fehlt'); x.focus(); return; }
-  }
+function pruefe() {                            // erstes fehlerhaftes Feld oder null
+  const el = f.elements;
+  if (!el.projekt.value.trim()) return el.projekt;
+  if (!el.name.value.trim()) return el.name;
+  if (!telOk(el.tel.value.trim())) return el.tel;
+  if (el.mail.value.trim() && !el.mail.checkValidity()) return el.mail;
+  return null;
+}
+function oeffneMail(d) {
   ({ text, link } = baueMail(d));
   $('nochmal').href = link;
   $('formkarte').classList.add('fertig');
   $('danach').classList.add('an');
   location.href = link;
+}
+f.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const d = leseForm();
+  if (d.website) return;                       // Fallenfeld
+  const fehlt = pruefe();
+  if (fehlt) { fehlt.classList.add('fehlt'); fehlt.focus(); return; }
+  if (ANFRAGE_ZIEL) {
+    const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projekt: d.projekt, name: d.name, tel: d.tel, firma: d.firma, mail: d.mail, seite: location.href, website: d.website }) });
+      if (r.ok) { $('formkarte').classList.add('fertig'); $('danke').classList.add('an'); return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  oeffneMail(d);
 });
 f.addEventListener('input', ev => ev.target.classList.remove('fehlt'));
 $('kopie').addEventListener('click', async ev => {

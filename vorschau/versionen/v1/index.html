@@ -117,6 +117,7 @@ form.zwei .schritt2{display:grid}
 form.zwei #weiter{display:none}
 .danach{display:none;background:var(--grund);border-radius:16px;padding:22px;margin-top:14px}
 .danach.an{display:block}
+[hidden]{display:none!important}
 .danach b{display:block;font-size:18px;margin-bottom:6px}
 .danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .danach .knopf{padding:11px 16px;font-size:14px}
@@ -254,16 +255,17 @@ footer a:hover{color:var(--tinte)}
       <div class="schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" required autocomplete="off"><button class="knopf" type="button" id="weiter">Weiter</button></div>
       <div class="schritt2">
       <input id="f-name" name="name" placeholder="Ihr Name *" required autocomplete="name">
+      <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" required autocomplete="tel">
       <input id="f-firma" name="firma" placeholder="Firma" autocomplete="organization">
-      <input id="f-mail" name="mail" type="email" placeholder="E-Mail *" required autocomplete="email">
-      <input id="f-tel" name="tel" type="tel" placeholder="Telefon (kein Muss)" autocomplete="tel">
+      <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" autocomplete="email">
       <button class="knopf" type="submit">Vorschau anfragen</button>
       </div>
       <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <span class="klein">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+      <span class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
     </form>
     <div class="danach" id="danach"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
       <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
   </div>
 </div></section>
 </main>
@@ -280,21 +282,42 @@ document.getElementById('termin').href = BOOKING_URL;
 document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {} }));
 const kopf = document.getElementById('kopf');
 addEventListener('scroll', () => kopf.classList.toggle('unten', scrollY > 8), { passive: true });
-// Vorschau-Anfrage: kein Server, es öffnet sich eine fertige E-Mail (wie bisher); Honeypot gegen Spam, Ersatz zum Kopieren
+// Vorschau-Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss, er will bei jeder Nummer sofort Bescheid bekommen).
+// ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse (kommt aus Jarvis, sobald Ege den Dienst freigibt). Leer = wie bisher fertige E-Mail.
+// Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Honeypot gegen Spam.
+const ANFRAGE_ZIEL = '';
 const f = document.getElementById('vsf'); let text = '', link = '';
-document.getElementById('weiter').addEventListener('click', () => { if (!f.projekt.value.trim()) { f.projekt.focus(); f.projekt.style.borderColor = '#c0392b'; return; } f.classList.add('zwei'); f.elements.name.focus(); });
-f.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
-f.addEventListener('submit', e => {
-  e.preventDefault();
-  if (f.website.value) return;
-  if (!f.classList.contains('zwei')) { document.getElementById('weiter').click(); return; }
-  for (const n of ['projekt', 'name', 'mail']) { const x = f.elements[n]; if (!x.value.trim() || (n === 'mail' && !x.checkValidity())) { x.focus(); x.style.borderColor = '#c0392b'; return; } }
-  const d = Object.fromEntries(new FormData(f));
-  text = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail}\nTelefon: ${d.tel || '-'}\n\nViele Grüße\n${d.name}`;
+if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
+const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
+const rot = x => { x.focus(); x.style.borderColor = '#c0392b'; };
+document.getElementById('weiter').addEventListener('click', () => { if (!f.elements.projekt.value.trim()) { rot(f.elements.projekt); return; } f.classList.add('zwei'); f.elements.name.focus(); });
+f.elements.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
+function alsMail(d) {
+  text = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
   link = `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(text)}`;
   document.getElementById('nochmal').href = link;
   document.getElementById('danach').classList.add('an');
   location.href = link;
+}
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (f.elements.website.value) return;
+  if (!f.classList.contains('zwei')) { document.getElementById('weiter').click(); return; }
+  const el = f.elements;
+  if (!el.projekt.value.trim()) return rot(el.projekt);
+  if (!el.name.value.trim()) return rot(el.name);
+  if (!telOk(el.tel.value.trim())) return rot(el.tel);
+  if (el.mail.value.trim() && !el.mail.checkValidity()) return rot(el.mail);
+  const d = { projekt: el.projekt.value.trim(), name: el.name.value.trim(), tel: el.tel.value.trim(), firma: el.firma.value.trim(), mail: el.mail.value.trim(), seite: location.href, website: el.website.value };
+  if (ANFRAGE_ZIEL) {
+    const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { f.hidden = true; document.getElementById('danke').classList.add('an'); return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  alsMail(d);
 });
 f.addEventListener('input', e => { e.target.style.borderColor = ''; });
 document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
