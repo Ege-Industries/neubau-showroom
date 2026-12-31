@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vom Plan zum Raum | Neubaublick</title>
+<meta name="description" content="3D-Projektseiten für Bauträger: Aus dem Grundriss wird ein Raum, den Käufer betreten können. Kostenlose Vorschau in 48 Stunden.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f3eee6">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* =====================================================================================
+   Version 15 · Vom Plan zum Raum. Eine Schrift (Hanken Grotesk, lokal). Farben: Papier, Tinte, Planblau als Akzent.
+   Grundlage für alle Blöcke: Variablen, Schrift, .huelle, .knopf, h2. Jeder Abschnitt hat danach sein eigenes CSS.
+   ===================================================================================== */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/hanken-grotesk.woff2) format('woff2')}
+:root{--tinte:#24211d;--leise:#655e55;--linie:#e1d9cd;--grund:#f3eee6;--papier:#faf7f1;--flaeche:#ebe4d8;--akzent:#2c5a85;--akzent-dunkel:#22486c;--poche:#2a2622;--rand:clamp(18px,4vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+.huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--akzent);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:15px 26px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
+.knopf:hover{background:var(--akzent-dunkel)}
+h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;max-width:760px}
+[hidden]{display:none!important}
+
+/* ------------------------------------------------------------- Block: start (erster Bildschirm mit 3D) */
+[data-block="start"]{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1160px;background:var(--grund);display:flex;flex-direction:column;overflow:hidden}
+[data-block="start"] .kopf{flex:none;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--rand)}
+[data-block="start"] .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+[data-block="start"] .logo i{width:12px;height:12px;border-radius:2px;background:var(--akzent)}
+[data-block="start"] .zeile{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,.42fr) 1fr;gap:clamp(24px,3vw,48px);padding:0 var(--rand) clamp(16px,2.6vh,28px)}
+[data-block="start"] .text{align-self:center;padding-bottom:6vh}
+[data-block="start"] h1{font-size:clamp(46px,5.4vw,96px);line-height:.98;font-weight:650;letter-spacing:-.045em;color:var(--tinte)}
+[data-block="start"] .text .knopf{margin-top:clamp(26px,4vh,40px);font-size:17px;padding:16px 28px}
+[data-block="start"] .buehne{position:relative;min-height:0;border-radius:22px;overflow:hidden;background:var(--papier);box-shadow:inset 0 0 0 1px rgba(36,33,29,.06)}
+[data-block="start"] .poster,[data-block="start"] canvas,[data-block="start"] .endbild,[data-block="start"] .endbild img{position:absolute;inset:0;width:100%;height:100%}
+[data-block="start"] .poster{object-fit:cover}
+[data-block="start"] .endbild img{object-fit:cover;object-position:50% 50%}
+[data-block="start"] canvas{display:block;opacity:0;transition:opacity .6s ease}
+[data-block="start"].bereit canvas{opacity:1}
+[data-block="start"] .endbild{opacity:0;will-change:opacity}
+[data-block="start"] .schilder{position:absolute;inset:0;pointer-events:none}
+[data-block="start"] .raum{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;font-size:13px;line-height:1.2;font-weight:600;color:var(--tinte);white-space:nowrap;opacity:0}
+[data-block="start"] .raum small{display:block;font-size:12px;font-weight:450;color:var(--leise)}
+[data-block="start"] .titel{position:absolute;left:22px;top:18px;font-size:13px;font-weight:600;color:var(--tinte);letter-spacing:.01em}
+[data-block="start"] .titel span{font-weight:450;color:var(--leise)}
+[data-block="start"] .hinweis{position:absolute;left:22px;bottom:16px;font-size:12px;color:var(--leise)}
+[data-block="start"] .titel,[data-block="start"] .hinweis{transition:color .6s ease}
+[data-block="start"].foto .titel,[data-block="start"].foto .titel span,[data-block="start"].foto .hinweis{color:rgba(255,255,255,.86)}
+[data-block="start"] .ende{position:absolute;right:18px;bottom:14px;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+[data-block="start"].fertig .ende{opacity:1;transform:none;pointer-events:auto}
+[data-block="start"] .schild{background:rgba(255,255,255,.95);color:var(--tinte);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:550;white-space:nowrap}
+[data-block="start"] .nochmal{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(28,26,24,.55);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+[data-block="start"] .nochmal:hover{background:rgba(28,26,24,.8)}
+[data-block="start"] .nochmal svg{width:14px;height:14px}
+[data-block="start"].ruhig .nochmal{display:none}
+[data-block="start"] .verlauf{position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,rgba(20,18,16,.45),rgba(20,18,16,0));opacity:0;transition:opacity .6s ease;pointer-events:none}
+[data-block="start"].foto .verlauf{opacity:1}
+[data-block="start"] .oben{position:absolute;inset:0 0 auto 0;height:22%;background:linear-gradient(180deg,rgba(20,18,16,.35),rgba(20,18,16,0));opacity:0;transition:opacity .6s ease;pointer-events:none}
+[data-block="start"].foto .oben{opacity:1}
+@media (max-width:760px){
+  [data-block="start"]{min-height:620px}
+  [data-block="start"] .kopf{height:58px}
+  [data-block="start"] .zeile{display:flex;flex-direction:column;gap:14px;padding:0 16px calc(14px + env(safe-area-inset-bottom))}
+  [data-block="start"] .text{display:contents}
+  [data-block="start"] h1{order:1;font-size:clamp(36px,10.4vw,46px);padding:0 4px}
+  [data-block="start"] .buehne{order:2;flex:1;border-radius:18px}
+  [data-block="start"] .text .knopf{order:3;margin:0;display:flex;width:100%}
+  [data-block="start"] .titel{left:14px;top:12px;font-size:12px}
+  [data-block="start"] .hinweis{left:14px;bottom:12px;font-size:11px}
+  [data-block="start"] .raum{font-size:12px}
+  [data-block="start"] .raum small{font-size:11px}
+  [data-block="start"] .raum.klein{display:none}
+  [data-block="start"] .ende{right:10px;bottom:10px}
+  [data-block="start"].fertig .hinweis{opacity:0}
+  [data-block="start"] .schild{font-size:13px;padding:6px 11px}
+  [data-block="start"] .nochmal{font-size:13px;padding:5px 11px}
+}
+
+/* ------------------------------------------------------------- Block: beispiel (So sehen es Ihre Käufer) */
+[data-block="beispiel"]{padding:clamp(64px,9vw,120px) 0;background:var(--papier)}
+[data-block="beispiel"] .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="beispiel"] .schritt img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%;background:var(--flaeche)}
+[data-block="beispiel"] .schritt b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em;margin-top:16px}
+[data-block="beispiel"] .schritt span{display:block;color:var(--leise);font-size:16px;margin-top:4px}
+[data-block="beispiel"] .mehr{display:inline-flex;align-items:center;gap:8px;margin-top:36px;font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--akzent);padding-bottom:2px}
+[data-block="beispiel"] .klein{font-size:13px;color:var(--leise);margin-top:14px}
+@media (max-width:860px){[data-block="beispiel"] .drei{grid-template-columns:1fr;gap:18px;margin-top:28px}
+  [data-block="beispiel"] .schritt{display:grid;grid-template-columns:44% 1fr;gap:14px;align-items:center}
+  [data-block="beispiel"] .schritt img{grid-row:span 2;border-radius:12px}
+  [data-block="beispiel"] .schritt b{margin-top:0;font-size:17px;align-self:end}
+  [data-block="beispiel"] .schritt span{font-size:15px;align-self:start}
+  [data-block="beispiel"] .mehr{margin-top:26px}}
+
+/* ------------------------------------------------------------- Block: geld (Warum das Geld bringt) */
+[data-block="geld"]{padding:clamp(64px,9vw,120px) 0;background:var(--grund)}
+[data-block="geld"] .geld{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
+[data-block="geld"] .geld div{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="geld"] .geld b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em}
+[data-block="geld"] .geld span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
+@media (max-width:1100px){[data-block="geld"] .geld{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
+@media (max-width:860px){[data-block="geld"] .geld{grid-template-columns:1fr;gap:24px}}
+
+/* ------------------------------------------------------------- Block: ablauf (Erst sehen, dann entscheiden + Garantie) */
+[data-block="ablauf"]{padding:clamp(64px,9vw,120px) 0;background:var(--papier)}
+[data-block="ablauf"] .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="ablauf"] .zahl{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="ablauf"] .zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.04em}
+[data-block="ablauf"] .zahl span{display:block;color:var(--leise);margin-top:10px;max-width:280px}
+[data-block="ablauf"] .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;counter-reset:s}
+[data-block="ablauf"] .schritte div{padding:26px;background:var(--grund);border-radius:16px}
+[data-block="ablauf"] .schritte div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--akzent);color:#fff;font-weight:650;font-size:15px;margin-bottom:18px}
+[data-block="ablauf"] .schritte b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em}
+[data-block="ablauf"] .schritte span{display:block;color:var(--leise);margin-top:6px;font-size:16px}
+[data-block="ablauf"] .garantie{margin-top:56px;background:var(--grund);border:1.5px solid var(--tinte);border-radius:18px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+[data-block="ablauf"] .garantie i{width:44px;height:44px;border-radius:50%;background:var(--akzent);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+[data-block="ablauf"] .garantie b{display:block;font-size:20px;font-weight:650;letter-spacing:-.01em;margin-bottom:6px}
+[data-block="ablauf"] .garantie p{color:var(--leise)}
+@media (max-width:860px){[data-block="ablauf"] .schritte{grid-template-columns:1fr;gap:10px;margin-top:28px}
+  [data-block="ablauf"] .schritte div{padding:16px 18px;display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+  [data-block="ablauf"] .schritte div::before{grid-row:span 2;margin:0;align-self:center}
+  [data-block="ablauf"] .schritte span{margin-top:2px}
+  [data-block="ablauf"] .zahlen{grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  [data-block="ablauf"] .zahl{padding-top:12px}
+  [data-block="ablauf"] .zahl b{font-size:30px}
+  [data-block="ablauf"] .zahl span{font-size:13.5px;line-height:1.4;margin-top:6px}
+  [data-block="ablauf"] .garantie{margin-top:28px}[data-block="ablauf"] .garantie{grid-template-columns:1fr;gap:14px}}
+
+/* ------------------------------------------------------------- Block: fragen */
+[data-block="fragen"]{padding:clamp(64px,9vw,120px) 0;background:var(--grund)}
+[data-block="fragen"] .zeile{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
+[data-block="fragen"] details{border-bottom:1px solid var(--linie);padding:18px 0}
+[data-block="fragen"] details:first-child{border-top:1px solid var(--linie)}
+[data-block="fragen"] summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+[data-block="fragen"] summary::-webkit-details-marker{display:none}
+[data-block="fragen"] summary::after{content:'+';font-weight:400;font-size:22px;line-height:1;color:var(--akzent)}
+[data-block="fragen"] details[open] summary::after{content:'–'}
+[data-block="fragen"] p{color:var(--leise);margin-top:10px;max-width:640px}
+@media (max-width:860px){[data-block="fragen"] .zeile{grid-template-columns:1fr}}
+
+/* ------------------------------------------------------------- Block: anfrage (Formular wie v7) */
+[data-block="anfrage"]{padding:clamp(64px,9vw,120px) 0;background:var(--papier)}
+[data-block="anfrage"] .zeile{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
+[data-block="anfrage"] .unter{font-size:18px;color:var(--leise);max-width:560px;margin-top:14px}
+[data-block="anfrage"] .klein{font-size:14px;color:var(--leise)}
+[data-block="anfrage"] form{display:grid;gap:12px}
+[data-block="anfrage"] input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid var(--linie);border-radius:12px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s}
+[data-block="anfrage"] input::placeholder{color:var(--leise);opacity:1}
+[data-block="anfrage"] input:focus{border-color:var(--tinte)}
+[data-block="anfrage"] .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+[data-block="anfrage"] form .knopf{margin-top:6px;padding:17px}
+[data-block="anfrage"] .schritt1{display:grid;gap:12px}
+[data-block="anfrage"] .schritt2{display:none;gap:12px}
+[data-block="anfrage"] form.zwei .schritt2{display:grid}
+[data-block="anfrage"] form.zwei #weiter{display:none}
+[data-block="anfrage"] .danach{display:none;background:var(--grund);border-radius:14px;padding:22px;margin-top:14px}
+[data-block="anfrage"] .danach.an{display:block}
+[data-block="anfrage"] .danach b{display:block;font-size:18px;margin-bottom:6px}
+[data-block="anfrage"] .danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+[data-block="anfrage"] .danach .knopf{padding:11px 16px;font-size:14px}
+[data-block="anfrage"] .danach .knopf.leise{background:#e0d8cb;color:var(--tinte)}
+[data-block="anfrage"] .oder{margin-top:28px;padding-top:24px;border-top:1px solid var(--linie);display:grid;gap:10px}
+[data-block="anfrage"] .oder a{font-weight:600}
+@media (max-width:860px){[data-block="anfrage"] .zeile{grid-template-columns:1fr}}
+
+/* ------------------------------------------------------------- Block: fuss */
+[data-block="fuss"]{border-top:1px solid var(--linie);padding:32px 0 48px;font-size:14px;color:var(--leise);background:var(--grund)}
+[data-block="fuss"] .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+[data-block="fuss"] nav{display:flex;gap:20px;flex-wrap:wrap}
+[data-block="fuss"] a{text-decoration:none}
+[data-block="fuss"] a:hover{color:var(--tinte)}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+</head>
+<body>
+<main>
+
+<section data-block="start" id="start" aria-label="Start">
+  <div class="kopf"><a class="logo" href="./"><i></i>Neubaublick</a></div>
+  <div class="zeile">
+    <div class="text">
+      <h1>Vom Plan zum Raum.</h1>
+      <a class="knopf" href="#vorschau">Kostenlose Vorschau</a>
+    </div>
+    <div class="buehne" id="buehne">
+      <picture><source media="(max-width:760px)" srcset="img/start-hoch.jpg"><img class="poster" src="img/start-quer.jpg" alt="" fetchpriority="high"></picture>
+      <canvas id="szene" aria-hidden="true"></canvas>
+      <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg"><img src="img/wohnen-quer.jpg" srcset="img/wohnen-quer-1280.jpg 1280w, img/wohnen-quer.jpg 1920w" sizes="(max-width:760px) 100vw, 70vw" alt="Wohnen, Essen, Kochen von WE 08, Musterprojekt FELDKANTE"></picture>
+      <div class="oben"></div><div class="verlauf"></div>
+      <div class="schilder" id="schilder" aria-hidden="true"></div>
+      <div class="titel">WE 08 <span>· 3 Zimmer · 79,2 m²</span></div>
+      <span class="hinweis">Musterprojekt FELDKANTE, frei erfunden</span>
+      <div class="ende">
+        <span class="schild">Wohnen, Essen, Kochen · 32,4 m²</span>
+        <button class="nochmal" id="nochmal" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5v3h3"/></svg>Nochmal</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-block="beispiel" id="beispiel"><div class="huelle">
+  <h2>So sehen es Ihre Käufer.</h2>
+  <div class="drei">
+    <div class="schritt"><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div class="schritt"><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div class="schritt"><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+  </div>
+  <a class="mehr" href="../../hafenkrone/">Das ganze Beispiel sehen →</a>
+  <p class="klein">Musterprojekt FELDKANTE, frei erfunden.</p>
+</div></section>
+
+<section data-block="geld" id="geld"><div class="huelle">
+  <h2>Warum das Geld bringt.</h2>
+  <div class="geld">
+    <div><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></div>
+    <div><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></div>
+    <div><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></div>
+    <div><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></div>
+  </div>
+</div></section>
+
+<section data-block="ablauf" id="ablauf"><div class="huelle">
+  <h2>Erst sehen, dann entscheiden.</h2>
+  <div class="zahlen">
+    <div class="zahl"><b>48 h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
+    <div class="zahl"><b>4 Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
+    <div class="zahl"><b>0 €</b><span>wenn Ihnen die Vorschau nicht gefällt.</span></div>
+  </div>
+  <div class="schritte">
+    <div><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></div>
+    <div><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></div>
+    <div><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></div>
+  </div>
+  <div class="garantie"><i>✓</i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+</div></section>
+
+<section data-block="fragen" id="fragen"><div class="huelle zeile">
+  <h2>Häufige Fragen</h2>
+  <div class="faq">
+    <details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man tippt eine Wohnung an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details>
+    <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+    <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+    <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details>
+    <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+    <details><summary>Läuft das auch am Handy?</summary><p>Ja. Die Seite ist fürs Handy gebaut, mit Rundgang und Grundriss.</p></details>
+  </div>
+</div></section>
+
+<section data-block="anfrage" id="vorschau"><div class="huelle zeile">
+  <div>
+    <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
+    <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
+    <div class="oder">
+      <span class="klein">Lieber erst sprechen?</span>
+      <a href="#" id="termin" target="_blank" rel="noopener">Termin für 15 Minuten wählen →</a>
+      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+      <span class="klein">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</span>
+    </div>
+  </div>
+  <div>
+    <form id="vsf" novalidate>
+      <div class="schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" required autocomplete="off" aria-label="Name oder Link des Projekts"><button class="knopf" type="button" id="weiter">Weiter</button></div>
+      <div class="schritt2">
+        <input id="f-name" name="name" placeholder="Ihr Name *" required autocomplete="name" aria-label="Ihr Name">
+        <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" required autocomplete="tel" aria-label="Telefon">
+        <input id="f-firma" name="firma" placeholder="Firma" autocomplete="organization" aria-label="Firma">
+        <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" autocomplete="email" aria-label="E-Mail (kein Muss)">
+        <button class="knopf" type="submit">Vorschau anfragen</button>
+      </div>
+      <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <span class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+    </form>
+    <div class="danach" id="danach"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
+      <div class="knoepfe"><a class="knopf" id="nochmal-mail" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
+  </div>
+</div></section>
+
+</main>
+
+<footer data-block="fuss"><div class="huelle">
+  <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+  <nav><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
+</div></footer>
+
+<!-- Anfrage: genau wie v7 (Telefon Pflicht, E-Mail kein Muss, ANFRAGE_ZIEL, Rückfall fertige E-Mail, Fallenfeld) -->
+<script>
+const BOOKING_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW";
+const MAIL = 'ege@neubaublick.de';
+document.getElementById('termin').href = BOOKING_URL;
+const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
+const f = document.getElementById('vsf'); let text = '', link = '';
+if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
+const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
+const rot = x => { x.focus(); x.style.borderColor = '#c0392b'; };
+document.getElementById('weiter').addEventListener('click', () => { if (!f.elements.projekt.value.trim()) { rot(f.elements.projekt); return; } f.classList.add('zwei'); f.elements.name.focus(); });
+f.elements.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
+function oeffneMail(l) { location.href = l; }
+function alsMail(d) {
+  text = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
+  link = `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(text)}`;
+  document.getElementById('nochmal-mail').href = link;
+  document.getElementById('danach').classList.add('an');
+  oeffneMail(link);
+}
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (f.elements.website.value) return;
+  if (!f.classList.contains('zwei')) { document.getElementById('weiter').click(); return; }
+  const el = f.elements;
+  if (!el.projekt.value.trim()) return rot(el.projekt);
+  if (!el.name.value.trim()) return rot(el.name);
+  if (!telOk(el.tel.value.trim())) return rot(el.tel);
+  if (el.mail.value.trim() && !el.mail.checkValidity()) return rot(el.mail);
+  const d = { projekt: el.projekt.value.trim(), name: el.name.value.trim(), tel: el.tel.value.trim(), firma: el.firma.value.trim(), mail: el.mail.value.trim(), seite: location.href, website: el.website.value };
+  if (ANFRAGE_ZIEL) {
+    const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { f.hidden = true; document.getElementById('danke').classList.add('an'); return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  alsMail(d);
+});
+f.addEventListener('input', e => { e.target.style.borderColor = ''; });
+document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
+</script>
+
+<!-- =====================================================================================
+     3D: Grundriss von WE 08 (Maße aus raeume3d/skripte/bauen_wohnen.py, WOHNUNG) → Wände wachsen → Puppenhaus →
+     Kamera fährt ins Wohnzimmer bis an den Standpunkt des Fotos (Kamera „haupt“). Dort wird das Foto auf die
+     Raumflächen projiziert, das 3D-Bild ist deckungsgleich mit dem Foto, dann weiche Überblendung ins scharfe Foto.
+     Koordinaten: Blender x = Osten, y = Norden, z = oben → three (x, z, −y).
+     ===================================================================================== -->
+<script type="module">
+const Q = new URLSearchParams(location.search);
+const start = document.getElementById('start');
+const buehne = document.getElementById('buehne');
+const canvas = document.getElementById('szene');
+const endbild = document.getElementById('endbild');
+const schilderBox = document.getElementById('schilder');
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('ruhig') === '1';
+const istHoch = () => matchMedia('(max-width:760px)').matches;
+const fest = Q.has('t') ? Math.max(0, +Q.get('t')) : null;   // nur zum Prüfen: Zeitpunkt einfrieren
+
+function endzustandOhneBewegung() { start.classList.add('ruhig', 'fertig', 'foto'); endbild.style.opacity = '1'; canvas.remove(); window.__fertig = true; }
+if (ruhig) endzustandOhneBewegung(); else los().catch((e) => { console.warn('3D nicht verfügbar', e); endzustandOhneBewegung(); });
+
+// ---------------------------------------------------------------- Daten WE 08, Typ B (aus bauen_wohnen.py, WOHNUNG / KUECHE / MOEBEL)
+const H = 2.55;
+const RAEUME = {
+  wohnen: { name: 'Wohnen, Essen, Kochen', m2: '32,4', poly: [[0, 0], [7.6, 4.26]] },
+  diele: { name: 'Diele', m2: '8,3', poly: [[3.285, 4.435], [4.635, 10.55]], pos: [3.96, 6.6] },
+  schlafen: { name: 'Schlafen', m2: '14,6', poly: [[4.75, 4.435], [7.6, 9.559]], pos: [6.175, 5.6] },
+  zimmer2: { name: 'Zimmer 2', m2: '11,5', poly: [[0, 8.56], [3.17, 12.2]], pos: [1.585, 9.6] },
+  bad: { name: 'Bad', m2: '7,2', poly: [[4.75, 9.674], [7.6, 12.2]], pos: [5.6, 10.3] },
+  abstell: { name: 'Abst.', m2: '2,1', poly: [[3.285, 10.665], [4.635, 12.2]], klein: true },
+};
+RAEUME.wohnen.pos = [3.8, 2.6];
+const WAENDE = [
+  { id: 'S', a: [0, 0], b: [7.6, 0], d: 0.40, ext: [0.42, 0.42] }, { id: 'O', a: [7.6, 0], b: [7.6, 12.2], d: 0.40, ext: [0.42, 0.42] },
+  { id: 'NF', a: [7.6, 12.2], b: [0, 12.2], d: 0.40, ext: [0.42, 0.30] }, { id: 'N', a: [7.6, 4.26], b: [0, 4.26], d: 0.175, ext: [0.42, 0.42] },
+  { id: 'W', a: [0, 4.26], b: [0, 0], d: 0.24, ext: [0.175, 0.42] }, { id: 'W2', a: [0, 12.2], b: [0, 8.56], d: 0.24, ext: [0.40, 0.24] },
+  { id: 'Z2S', a: [0, 8.56], b: [3.17, 8.56], d: 0.24, ext: [0.24, 0.115] }, { id: 'KW1', a: [3.285, 8.32], b: [3.285, 4.435], d: 0.24, ext: [0.0, 0.175] },
+  { id: 'KW2', a: [3.285, 12.2], b: [3.285, 8.56], d: 0.115, ext: [0.40, 0.24] }, { id: 'KO', a: [4.635, 4.435], b: [4.635, 12.2], d: 0.115, ext: [0.175, 0.40] },
+  { id: 'SB', a: [7.6, 9.559], b: [4.75, 9.559], d: 0.115, ext: [0.40, 0.115] }, { id: 'AK', a: [4.635, 10.55], b: [3.285, 10.55], d: 0.115, ext: [0.115, 0.115] },
+];
+const OEFF = [
+  { wand: 'S', typ: 'fenster', pos: 0.85, b: 1.26, br: 0, h: 2.26 }, { wand: 'S', typ: 'fenster', pos: 3.20, b: 1.26, br: 0, h: 2.26 },
+  { wand: 'S', typ: 'fenster', pos: 5.20, b: 1.80, br: 0, h: 2.26 }, { wand: 'O', typ: 'fenster', pos: 0.95, b: 2.40, br: 0, h: 2.26 },
+  { wand: 'N', typ: 'tuer', pos: 3.165, b: 0.885, h: 2.01, blatt: 'links', anschlag: 'rechts' },
+  { wand: 'O', typ: 'fenster', pos: 6.20, b: 1.51, br: 0, h: 2.26 }, { wand: 'NF', typ: 'fenster', pos: 0.30, b: 1.01, br: 1.15, h: 1.11 },
+  { wand: 'NF', typ: 'fenster', pos: 5.39, b: 1.26, br: 0, h: 2.26 },
+  { wand: 'KW1', typ: 'tuer', pos: 1.11, b: 1.01, h: 2.135, blatt: 'links', anschlag: 'links' },
+  { wand: 'KO', typ: 'tuer', pos: 0.865, b: 0.885, h: 2.01, blatt: 'rechts', anschlag: 'links' },
+  { wand: 'KO', typ: 'tuer', pos: 5.285, b: 0.76, h: 2.01, blatt: 'rechts', anschlag: 'rechts' },
+  { wand: 'KW2', typ: 'tuer', pos: 2.565, b: 0.885, h: 2.01, blatt: 'rechts', anschlag: 'rechts' },
+  { wand: 'AK', typ: 'tuer', pos: 0.325, b: 0.76, h: 2.01, blatt: 'rechts', anschlag: 'links' },
+];
+const DIELEN = [[-0.24, -0.20, 7.81, 4.35], [3.23, 4.35, 4.69, 10.61], [4.69, 4.35, 7.81, 9.6165], [-0.12, 8.50, 3.23, 12.32], [3.23, 10.61, 4.69, 12.32], [3.04, 6.20, 3.23, 7.25]];
+const FLIESEN = [[4.69, 9.6165, 7.62, 12.22]];
+const BALKON = [[5.10, -1.90], [9.50, -1.90], [9.50, 3.45], [8.00, 3.45], [8.00, -0.40], [5.10, -0.40]];   // Kanten 3, 4 an der Fassade
+// Möbel als weiße Modellklötze: [x0, y0, x1, y1, z0, z1] (Lage nach KUECHE / MOEBEL)
+const MOEBEL = [
+  [0.00, 3.66, 2.10, 4.26, 0, 0.92], [2.10, 3.66, 3.30, 4.26, 0, 2.20], [0.00, 3.91, 2.10, 4.26, 1.48, 2.20],     // Küchenzeile, Hochschränke, Hängeschränke
+  [0.55, 1.70, 2.75, 2.60, 0, 0.92],                                                                         // Kochinsel
+  [6.405, 1.00, 7.355, 3.30, 0, 0.42], [7.00, 1.00, 7.355, 3.30, 0.42, 0.80], [6.405, 1.00, 7.355, 1.18, 0.42, 0.62], [6.405, 3.12, 7.355, 3.30, 0.42, 0.62], // Sofa
+  [5.15, 3.84, 6.95, 4.26, 0, 0.72],                                                                          // Sideboard
+  [5.30, 7.45, 7.10, 9.50, 0, 0.50], [5.30, 9.34, 7.10, 9.50, 0.50, 1.05],                                    // Bett + Kopfteil
+  [0.00, 9.10, 0.90, 11.10, 0, 0.45], [1.20, 11.62, 2.50, 12.20, 0, 0.75],                                    // Zimmer 2: Liege, Schreibtisch
+  [6.85, 10.40, 7.60, 12.10, 0, 0.56], [4.75, 11.65, 5.75, 12.20, 0, 0.85], [6.10, 11.75, 6.55, 12.20, 0, 0.42], // Bad: Wanne, Waschtisch, WC
+  [3.285, 8.60, 3.70, 10.40, 0, 2.10],                                                                        // Diele: Garderobe
+];
+const RUND = [[4.55, 1.62, 0.525, 0.75], [5.82, 2.10, 0.425, 0.40]];   // Esstisch, Couchtisch: [x, y, r, h]
+const TEPPICH = [5.25, 0.80, 7.35, 3.50];
+const STUEHLE = [[4.55, 0.87], [4.55, 2.37], [3.80, 1.62], [5.30, 1.62]];
+const SESSEL = [5.50, 0.88, -35];
+// Foto-Kamera „haupt“: pos (3,00 | 3,40 | 1,50), Blick −38°, 20 mm, Sensor 36 mm, Lens-Shift −0,07
+const FOTO_POS = [3.00, 3.40, 1.50], FOTO_BLICK = -38, FOTO = { l: -0.9, r: 0.9, t: 0.50625 - 0.126, b: -0.50625 - 0.126 };
+const HOCH_X = [656 / 1920, 1264 / 1920];   // Handy-Bild = Ausschnitt x 656…1264 (gemessen)
+
+async function los() {
+  const THREE = await import('three');
+  const V = (x, y, z = 0) => new THREE.Vector3(x, z, -y);            // Blender (x, y, z) → three
+  const glatt = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const sanft = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const sanft5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const mix = (a, b, k) => a + (b - a) * k;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('foto') });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  const scene = new THREE.Scene();
+  const PAPIER = new THREE.Color('#faf7f1'); scene.background = PAPIER;
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200); camera.rotation.order = 'YXZ';
+
+  // ---------------------------------------------------------------- Projektion (gemeinsame Uniforms für alle Materialien)
+  const projektor = new THREE.Object3D(); projektor.rotation.order = 'YXZ';
+  projektor.position.copy(V(FOTO_POS[0], FOTO_POS[1], FOTO_POS[2])); projektor.rotation.set(0, FOTO_BLICK * Math.PI / 180 - Math.PI / 2, 0); projektor.updateMatrixWorld();
+  const PU = { uProjMix: { value: 0 }, uProj: { value: new THREE.Matrix4() }, uBild: { value: null }, uProjPos: { value: projektor.position.clone() },
+    uRaumMin: { value: new THREE.Vector3(-0.30, -0.05, -4.47) }, uRaumMax: { value: new THREE.Vector3(7.85, 2.62, 0.26) }, uHolz: { value: 0 }, uPapier: { value: PAPIER.clone() } };
+  function mitProjektion(m, holz) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, PU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vWP; varying vec3 vWN; uniform float uProjMix; uniform mat4 uProj; uniform sampler2D uBild; uniform vec3 uProjPos; uniform vec3 uRaumMin; uniform vec3 uRaumMax; uniform float uHolz; uniform vec3 uPapier;`)
+        .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+        if (uProjMix > 0.0) {
+          vec4 p = uProj * vec4(vWP, 1.0); vec2 uv = p.xy / max(p.w, 1e-3) * 0.5 + 0.5;
+          float drin = step(uRaumMin.x, vWP.x) * step(vWP.x, uRaumMax.x) * step(uRaumMin.y, vWP.y) * step(vWP.y, uRaumMax.y) * step(uRaumMin.z, vWP.z) * step(vWP.z, uRaumMax.z);
+          float sicht = step(0.0, p.w) * step(-0.05, dot(normalize(vWN), normalize(uProjPos - vWP)));
+          vec2 r = min(uv, 1.0 - uv); float rand = smoothstep(-0.09, 0.03, min(r.x, r.y));
+          vec3 foto = texture2D(uBild, clamp(uv, 0.002, 0.998)).rgb;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, foto, uProjMix * drin * sicht * rand);
+        }`);
+      if (holz) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+          vec4 sampledDiffuseColor = texture2D( map, vMapUv ); diffuseColor.rgb = mix(uPapier, diffuseColor.rgb * sampledDiffuseColor.rgb, uHolz);
+        #endif`);
+    };
+    m.customProgramCacheKey = () => 'v15-proj' + (holz ? '-holz' : '');
+    return m;
+  }
+  const L = (o) => mitProjektion(new THREE.MeshLambertMaterial(o));
+  const MAT = {
+    wand: L({ color: '#f3f0ea' }), oben: L({ color: '#2a2622' }), glas: L({ color: '#c3d1d6' }), moebel: L({ color: '#e9e4db' }),
+    holz: L({ color: '#a87a54' }), teppich: L({ color: '#ddd5c9' }), tuer: L({ color: '#ece6dc' }), decke: L({ color: '#f6f3ee', side: THREE.FrontSide, transparent: true, opacity: 0, depthWrite: false }),
+    boden: mitProjektion(new THREE.MeshLambertMaterial({ color: '#ffffff' }), true), fliese: mitProjektion(new THREE.MeshLambertMaterial({ color: '#ffffff' }), true),
+    balkon: mitProjektion(new THREE.MeshLambertMaterial({ color: '#ffffff' }), true),
+  };
+  const lader = new THREE.TextureLoader();
+  const ladeTex = (url, srgb = true) => new Promise((res) => lader.load(url, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)));
+
+  // ---------------------------------------------------------------- Geometrie sammeln (wenige Draw-Calls: je Material ein Mesh)
+  class Sammler { constructor() { this.p = []; this.n = []; this.uv = []; }
+    viereck(a, b, c, d, nrm, uvs) { const P = [a, b, c, a, c, d]; const U = uvs ? [uvs[0], uvs[1], uvs[2], uvs[0], uvs[2], uvs[3]] : null;
+      for (let i = 0; i < 6; i++) { this.p.push(P[i].x, P[i].y, P[i].z); this.n.push(nrm.x, nrm.y, nrm.z); if (U) this.uv.push(U[i][0], U[i][1]); else this.uv.push(0, 0); } }
+    geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); return g; } }
+  const N = { o: new THREE.Vector3(1, 0, 0), w: new THREE.Vector3(-1, 0, 0), s: new THREE.Vector3(0, 0, 1), n: new THREE.Vector3(0, 0, -1), t: new THREE.Vector3(0, 1, 0), u: new THREE.Vector3(0, -1, 0) };
+  // achsenparalleler Quader in Blender-Koordinaten; seiten → Sammler für Seiten, deckel → Sammler für die Oberseite
+  function quader(x0, y0, x1, y1, z0, z1, seiten, deckel, ohneBoden = true) {
+    const A = V(x0, y0, z0), B = V(x1, y0, z0), C = V(x1, y1, z0), D = V(x0, y1, z0), A2 = V(x0, y0, z1), B2 = V(x1, y0, z1), C2 = V(x1, y1, z1), D2 = V(x0, y1, z1);
+    seiten.viereck(A, B, B2, A2, N.s); seiten.viereck(B, C, C2, B2, N.o); seiten.viereck(C, D, D2, C2, N.n); seiten.viereck(D, A, A2, D2, N.w);
+    (deckel || seiten).viereck(A2, B2, C2, D2, N.t); if (!ohneBoden) seiten.viereck(D, C, B, A, N.u);
+  }
+  const S = { wand: new Sammler(), oben: new Sammler(), glas: new Sammler(), moebel: new Sammler(), holz: new Sammler(), teppich: new Sammler(), tuer: new Sammler(), boden: new Sammler(), fliese: new Sammler(), balkon: new Sammler(), decke: new Sammler() };
+  const wandNach = Object.fromEntries(WAENDE.map(w => [w.id, w]));
+  // Wände in Stücke zwischen den Öffnungen teilen
+  for (const w of WAENDE) {
+    const [ax, ay] = w.a, [bx, by] = w.b; const Lw = Math.hypot(bx - ax, by - ay); const dx = (bx - ax) / Lw, dy = (by - ay) / Lw; const nx = dy, ny = -dx;
+    const stueck = (u0, u1, z0, z1, zielS = S.wand, zielD = S.oben, t0 = 0, t1 = w.d) => {
+      const xs = [ax + dx * u0 + nx * t0, ax + dx * u1 + nx * t0, ax + dx * u0 + nx * t1, ax + dx * u1 + nx * t1], ys = [ay + dy * u0 + ny * t0, ay + dy * u1 + ny * t0, ay + dy * u0 + ny * t1, ay + dy * u1 + ny * t1];
+      quader(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), z0, z1, zielS, zielD); };
+    const oe = OEFF.filter(o => o.wand === w.id).sort((a, b) => a.pos - b.pos);
+    let u = -w.ext[0];
+    for (const o of oe) {
+      stueck(u, o.pos, 0, H);
+      const z0 = o.br || 0, z1 = z0 + o.h;
+      if (z0 > 0) stueck(o.pos, o.pos + o.b, 0, z0);
+      if (z1 < H) stueck(o.pos, o.pos + o.b, z1, H);
+      if (o.typ === 'fenster') stueck(o.pos, o.pos + o.b, z0, z1, S.glas, S.glas, w.d * 0.5 - 0.025, w.d * 0.5 + 0.025);
+      u = o.pos + o.b;
+    }
+    stueck(u, Lw + w.ext[1], 0, H);
+  }
+  // Türblätter (90° offen) und Schwenkbögen (nur im Plan)
+  const boegen = new THREE.Group();
+  const bogenMat = new THREE.MeshBasicMaterial({ color: '#8b8278', transparent: true, opacity: 1, depthWrite: false });
+  for (const o of OEFF.filter(o => o.typ === 'tuer')) {
+    const w = wandNach[o.wand]; const [ax, ay] = w.a, [bx, by] = w.b; const Lw = Math.hypot(bx - ax, by - ay); const dx = (bx - ax) / Lw, dy = (by - ay) / Lw;
+    const seite = o.blatt === 'rechts' ? 1 : -1; const nx = dy * seite, ny = -dx * seite;
+    const tOff = o.blatt === 'rechts' ? w.d : 0;                    // Seite der Wand, auf der das Blatt liegt
+    const uh = o.anschlag === 'rechts' ? o.pos + o.b : o.pos;       // Band
+    const hx = ax + dx * uh + dy * tOff, hy = ay + dy * uh - dx * tOff;
+    const len = o.b - 0.04, ex = hx + nx * len, ey = hy + ny * len;
+    const sx = o.anschlag === 'rechts' ? -dx : dx, sy = o.anschlag === 'rechts' ? -dy : dy;     // Richtung zum offenen Rand
+    const bx2 = hx + sx * 0.04, by2 = hy + sy * 0.04;
+    quader(Math.min(hx, ex, bx2), Math.min(hy, ey, by2), Math.max(hx, ex, bx2) + (Math.abs(nx) < 0.5 ? 0 : 0), Math.max(hy, ey, by2), 0, o.h - 0.02, S.tuer, S.tuer);
+    // Bogen vom geschlossenen zum offenen Blatt
+    const a0 = Math.atan2(sy, sx), a1 = Math.atan2(ny, nx); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const ring = new THREE.RingGeometry(len - 0.012, len + 0.012, 24, 1, 0, Math.abs(da));
+    const m = new THREE.Mesh(ring, bogenMat); m.rotation.x = -Math.PI / 2; m.position.copy(V(hx, hy, 0.012));
+    m.rotation.z = (da >= 0 ? a0 : a0 + da); boegen.add(m);
+  }
+  // Böden
+  const UVM = 1 / 1.6;
+  const flaeche = (ziel, x0, y0, x1, y1, z) => ziel.viereck(V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z), N.t, [[x0 * UVM, y0 * UVM], [x1 * UVM, y0 * UVM], [x1 * UVM, y1 * UVM], [x0 * UVM, y1 * UVM]]);
+  for (const [x0, y0, x1, y1] of DIELEN) flaeche(S.boden, x0, y0, x1, y1, 0);
+  for (const [x0, y0, x1, y1] of FLIESEN) flaeche(S.fliese, x0, y0, x1, y1, 0.001);
+  flaeche(S.balkon, 5.10, -1.90, 9.50, -0.40, -0.02); flaeche(S.balkon, 8.00, -0.40, 9.50, 3.45, -0.02);
+  // Balkonbrüstung (Lärche), Kanten 0, 1, 2, 5
+  for (const k of [0, 1, 2, 5]) { const [ax, ay] = BALKON[k], [bx, by] = BALKON[(k + 1) % BALKON.length]; const t = 0.06;
+    const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
+    const inX = ax === bx ? (ax > 8.5 ? -t : t) : 0, inY = ay === by ? (ay < -1 ? t : -t) : 0;
+    quader(Math.min(x0, x0 + inX), Math.min(y0, y0 + inY), Math.max(x1, x1 + inX), Math.max(y1, y1 + inY), -0.02, 1.0, S.holz, S.oben); }
+  // Möbel
+  const moebelS = new Sammler();
+  for (const [x0, y0, x1, y1, z0, z1] of MOEBEL) quader(x0, y0, x1, y1, z0, z1, moebelS);
+  for (const [x, y] of STUEHLE) quader(x - 0.21, y - 0.21, x + 0.21, y + 0.21, 0, 0.46, moebelS);
+  { const [x, y, rot] = SESSEL; const g = new THREE.BoxGeometry(0.78, 0.74, 0.78); g.translate(0, 0.37, 0); g.rotateY(rot * Math.PI / 180); g.translate(x, 0, -y); const p = g.toNonIndexed(); const a = p.attributes.position, n = p.attributes.normal;
+    for (let i = 0; i < a.count; i++) { moebelS.p.push(a.getX(i), a.getY(i), a.getZ(i)); moebelS.n.push(n.getX(i), n.getY(i), n.getZ(i)); moebelS.uv.push(0, 0); } }
+  const rundeGeos = RUND.map(([x, y, r, h]) => { const g = new THREE.CylinderGeometry(r, r, 0.04, 40); g.translate(x, h - 0.02, -y); const f = new THREE.CylinderGeometry(0.06, 0.08, h - 0.04, 12); f.translate(x, (h - 0.04) / 2, -y); return [g, f]; }).flat();
+  flaeche(S.teppich, TEPPICH[0], TEPPICH[1], TEPPICH[2], TEPPICH[3], 0.006);
+  // Decke über dem Wohnzimmer (nur von unten sichtbar)
+  S.decke.viereck(V(0, 0, H), V(0, 4.26, H), V(7.6, 4.26, H), V(7.6, 0, H), N.u);
+
+  // Meshes
+  const welt = new THREE.Group(); scene.add(welt);
+  const waende = new THREE.Group(); welt.add(waende);              // wächst in die Höhe (scale.y)
+  const moebel = new THREE.Group(); welt.add(moebel);
+  const mesh = (sammler, mat, ziel) => { const m = new THREE.Mesh(sammler.geo(), mat); ziel.add(m); return m; };
+  mesh(S.wand, MAT.wand, waende); mesh(S.oben, MAT.oben, waende); mesh(S.glas, MAT.glas, waende); mesh(S.tuer, MAT.tuer, waende); mesh(S.holz, MAT.holz, waende);
+  mesh(S.boden, MAT.boden, welt); mesh(S.fliese, MAT.fliese, welt); mesh(S.balkon, MAT.balkon, welt); mesh(S.teppich, MAT.teppich, moebel);
+  mesh(moebelS, MAT.moebel, moebel);
+  { const g = new THREE.BufferGeometry(); const teile = rundeGeos.map(x => x.toNonIndexed()); const P = [], Nn = [], U = [];
+    for (const t of teile) { P.push(...t.attributes.position.array); Nn.push(...t.attributes.normal.array); U.push(...new Float32Array(t.attributes.position.count * 2)); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    moebel.add(new THREE.Mesh(g, MAT.moebel)); }
+  const decke = mesh(S.decke, MAT.decke, welt);
+  welt.add(boegen);
+  // weicher Schatten unter der Wohnung (Textur, erscheint mit den Wänden)
+  const schatten = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.filter = 'blur(14px)'; x.fillStyle = '#000'; x.fillRect(40, 30, 176, 196); const t = new THREE.CanvasTexture(c);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 17.5), new THREE.MeshBasicMaterial({ color: '#3b3128', alphaMap: t, transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.copy(V(4.4, 5.2, -0.03)); m.renderOrder = -1; welt.add(m); return m; })();
+
+  // Licht
+  scene.add(new THREE.HemisphereLight('#ffffff', '#e9dfd0', 2.35));
+  const sonne = new THREE.DirectionalLight('#fff3e2', 1.25); sonne.position.copy(V(-5, -8, 14)); scene.add(sonne);
+
+  // ---------------------------------------------------------------- Raumnamen
+  const schilder = Object.entries(RAEUME).map(([k, r]) => { const el = document.createElement('div'); el.className = 'raum' + (r.klein ? ' klein' : ''); el.innerHTML = `${r.name}<small>${r.m2} m²</small>`; schilderBox.appendChild(el);
+    const [[x0, y0], [x1, y1]] = r.poly; const p = r.pos || [(x0 + x1) / 2, (y0 + y1) / 2]; return { el, p: V(p[0], p[1], 0.05), k }; });
+
+  // ---------------------------------------------------------------- Kamera
+  const MITTE = V(4.6, 5.25, 0);
+  const D = (h, p) => new THREE.Vector3(Math.cos(p) * Math.cos(h), -Math.sin(p), -Math.cos(p) * Math.sin(h));
+  const rad = (g) => g * Math.PI / 180;
+  const FOTO_H = rad(FOTO_BLICK), ZIEL = V(FOTO_POS[0], FOTO_POS[1], FOTO_POS[2]);
+  const BLICKZIEL = ZIEL.clone().addScaledVector(new THREE.Vector3(Math.cos(FOTO_H), 0, -Math.sin(FOTO_H)), 9);
+  const bildRahmen = (hoch) => hoch ? { l: FOTO.l + (FOTO.r - FOTO.l) * HOCH_X[0], r: FOTO.l + (FOTO.r - FOTO.l) * HOCH_X[1], t: FOTO.t, b: FOTO.b } : { ...FOTO };
+  function deckend(R, a) { const w = R.r - R.l, h = R.t - R.b, cx = (R.l + R.r) / 2, cy = (R.t + R.b) / 2;
+    if (a > w / h) { const hh = w / a; return { l: R.l, r: R.r, t: cy + hh / 2, b: cy - hh / 2 }; } const ww = h * a; return { l: cx - ww / 2, r: cx + ww / 2, t: R.t, b: R.b }; }
+  let A = 1, hoch = false, F0 = null, F1 = null, plan = null;
+  // Plan-Ansicht: von oben, Bildschirm-oben = Osten (Desktop) bzw. Süden (Handy); Abstand so, dass die Wohnung ganz hineinpasst
+  function planAnsicht() {
+    const h = hoch ? rad(-90) : 0;   // Blickrichtung (Heading) = Bildschirm-oben
+    const tv = 0.27;                 // tan(halber vertikaler Winkel) ≈ 30°
+    const breit = hoch ? 9.9 : 14.6, tief = hoch ? 14.6 : 9.9;                 // Ausdehnung quer / längs zum Bildschirm
+    const rand = hoch ? 1.16 : 1.22;
+    const r = Math.max((tief * rand) / 2 / tv, (breit * rand) / 2 / (tv * A));
+    const mitte = MITTE.clone().add(hoch ? new THREE.Vector3(0, 0, 0.2) : new THREE.Vector3(0.25, 0, 0));
+    return { h, p: rad(90), r, ziel: mitte, F: { l: -tv * A, r: tv * A, t: tv, b: -tv } };
+  }
+  function puppenAnsicht() {
+    const h = hoch ? rad(-78) : rad(-14), p = rad(hoch ? 54 : 47);
+    const tv = 0.30; const r = (hoch ? 31 : 24.5) * Math.max(1, (hoch ? 0.72 : 1.32) / A);
+    return { h, p, r, ziel: MITTE.clone().add(hoch ? V(0.0, 0.6, 0) : V(0.1, -0.5, 0)), F: { l: -tv * A, r: tv * A, t: tv, b: -tv } };
+  }
+  const bez = (P, t) => { const u = 1 - t; return new THREE.Vector3().addScaledVector(P[0], u * u * u).addScaledVector(P[1], 3 * u * u * t).addScaledVector(P[2], 3 * u * t * t).addScaledVector(P[3], t * t * t); };
+  const lerpF = (a, b, k) => ({ l: mix(a.l, b.l, k), r: mix(a.r, b.r, k), t: mix(a.t, b.t, k), b: mix(a.b, b.b, k) });
+  const winkelMix = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
+
+  // Zeitplan (Sekunden)
+  const ZP = { plan: 1.3, wachsen: 2.4, puppe: 0.5, flug: 4.6, blende: 0.9 };
+  const T1 = ZP.plan, T2 = T1 + ZP.wachsen, T3 = T2 + ZP.puppe, T4 = T3 + ZP.flug, DAUER = T4 + ZP.blende + 0.2;
+  let P0v = null, Pv = null, flugBahn = null;
+  function setzeKamera(pos, h, p, F) {
+    camera.position.copy(pos); camera.rotation.set(-p, h - Math.PI / 2, 0); camera.updateMatrixWorld();
+    const n = 0.05; camera.projectionMatrix.makePerspective(F.l * n, F.r * n, F.t * n, F.b * n, n, 200); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  }
+  const posAus = (v) => v.ziel.clone().addScaledVector(D(v.h, v.p), -v.r);
+
+  function zeige(t) {
+    // Wände wachsen, Boden wird Holz, Bögen verschwinden
+    const kW = sanft(glatt(T1, T1 + ZP.wachsen * 0.8, t));
+    waende.scale.y = Math.max(0.004, kW);
+    const kM = sanft5(glatt(T1 + ZP.wachsen * 0.35, T2 + 0.1, t)); moebel.scale.y = Math.max(0.001, kM); moebel.visible = kM > 0.002;
+    PU.uHolz.value = glatt(T1 + 0.2, T1 + ZP.wachsen * 0.75, t);
+    bogenMat.opacity = 1 - glatt(T1, T1 + 0.6, t); boegen.visible = bogenMat.opacity > 0.01;
+    schatten.material.opacity = 0.42 * glatt(T1 + 0.4, T2, t);
+    MAT.oben.color.set('#2a2622').lerp(new THREE.Color('#3d3833'), glatt(T1 + 0.6, T2, t));
+    // Kamera
+    let pos, h, p, F;
+    if (t <= T1) { pos = posAus(plan); h = plan.h; p = plan.p; F = plan.F; }
+    else if (t <= T3) { const k = sanft(glatt(T1, T3, t)); const v = { h: winkelMix(plan.h, Pv.h, k), p: mix(plan.p, Pv.p, k), r: mix(plan.r, Pv.r, k), ziel: plan.ziel.clone().lerp(Pv.ziel, k) };
+      pos = posAus(v); h = v.h; p = v.p; F = lerpF(plan.F, Pv.F, k); }
+    else { const u = Math.min(1, (t - T3) / ZP.flug); const e = sanft(u);
+      pos = bez(flugBahn, e); F = lerpF(Pv.F, F1, sanft(glatt(0.35, 1.0, e)));
+      // Blick: vom Wohnungsmittelpunkt allmählich auf einen Punkt weit vor der Fotokamera (am Ende waagerecht, −38°)
+      const ziel = Pv.ziel.clone().lerp(BLICKZIEL, sanft(glatt(0.1, 0.92, e)));
+      camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(ziel); camera.updateMatrixWorld();
+      const n = 0.05; camera.projectionMatrix.makePerspective(F.l * n, F.r * n, F.t * n, F.b * n, n, 200); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
+    if (t <= T3) setzeKamera(pos, h, p, F);
+    // Foto auf die Raumflächen projizieren, dann ins echte Bild überblenden
+    const eFlug = glatt(T3, T4, t);
+    PU.uProjMix.value = sanft(glatt(0.56, 0.95, sanft(Math.min(1, Math.max(0, (t - T3) / ZP.flug)))));
+    // Modellmöbel sinken weg, während das Foto erscheint (sonst Kanten in der Projektion, solange die Kamera noch nicht am Ziel ist)
+    const weg = sanft(glatt(0.12, 0.6, PU.uProjMix.value)); moebel.scale.y = Math.max(0.001, kM * (1 - weg)); moebel.visible = kM * (1 - weg) > 0.002;
+    MAT.decke.opacity = glatt(H - 0.02, H - 0.42, camera.position.y); decke.visible = MAT.decke.opacity > 0.002;
+    const blende = glatt(T4 - 0.15, T4 + ZP.blende, t);
+    endbild.style.opacity = blende.toFixed(4);
+    canvas.style.visibility = blende >= 1 ? 'hidden' : 'visible';
+    start.classList.toggle('foto', blende > 0.5);
+    start.classList.toggle('fertig', t >= T4 + 0.5);
+    // Raumnamen
+    const kS = 1 - glatt(T1 + 0.9, T2 - 0.2, t);
+    const W = canvas.clientWidth, Hh = canvas.clientHeight; const v = new THREE.Vector3();
+    for (const s of schilder) { if (kS <= 0.001) { s.el.style.opacity = '0'; continue; }
+      v.copy(s.p); v.y = 0.05 + 2.2 * kW * (s.k === 'wohnen' ? 0.4 : 0.6); v.project(camera);
+      s.el.style.transform = `translate(${((v.x * 0.5 + 0.5) * W).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * Hh).toFixed(1)}px) translate(-50%,-50%)`; s.el.style.opacity = kS.toFixed(3); }
+    void eFlug;
+    return blende < 1;
+  }
+
+  function groesse() {
+    const w = canvas.clientWidth || buehne.clientWidth, h = canvas.clientHeight || buehne.clientHeight;
+    renderer.setSize(w, h, false); A = w / h; hoch = istHoch(); if (hoch) brauchHoch(); else brauchQuer();
+    plan = planAnsicht(); Pv = puppenAnsicht(); F1 = deckend(bildRahmen(hoch), A);
+    const P0 = posAus(Pv); const Dp = D(Pv.h, Pv.p);
+    // Flugbahn: aus der Puppenhaus-Sicht hoch über das Wohnzimmer, dann senkrecht hinunter vor die Küchenzeile (bleibt südlich der Hochschränke)
+    flugBahn = [P0, P0.clone().addScaledVector(Dp, Pv.r * 0.42).add(new THREE.Vector3(0, 1.2, 0)), V(FOTO_POS[0] - 0.25, FOTO_POS[1] + 0.05, 3.6), ZIEL.clone()];
+    setzeProjektion();
+    zeige(zeit);
+  }
+  const uProjM = new THREE.Matrix4();
+  function setzeProjektion() {
+    const nimmHoch = hoch ? !!texturen.hoch : !texturen.quer;      // Rahmen passend zur Textur, die wirklich da ist
+    const R = bildRahmen(nimmHoch), n = 0.05;
+    const P = new THREE.Matrix4().makePerspective(R.l * n, R.r * n, R.t * n, R.b * n, n, 60);
+    PU.uProj.value.multiplyMatrices(P, new THREE.Matrix4().copy(projektor.matrixWorld).invert());
+    PU.uBild.value = nimmHoch ? texturen.hoch : texturen.quer; void uProjM;
+  }
+
+  // ---------------------------------------------------------------- Laden
+  const texturen = {}; let brauchHoch = () => {}, brauchQuer = () => {};
+  const startHoch = istHoch();
+  const [eiche, tq, th] = await Promise.all([ladeTex('img/eiche.jpg'), startHoch ? null : ladeTex('img/projektion-quer.jpg'), startHoch ? ladeTex('img/projektion-hoch.jpg') : null]);
+  texturen.quer = tq; texturen.hoch = th;
+  let hochLaedt = !!th, querLaedt = !!tq;
+  brauchQuer = () => { if (querLaedt) return; querLaedt = true; ladeTex('img/projektion-quer.jpg').then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; } texturen.quer = t; setzeProjektion(); }); };
+  brauchHoch = () => { if (hochLaedt) return; hochLaedt = true; ladeTex('img/projektion-hoch.jpg').then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; } texturen.hoch = t; if (hoch) setzeProjektion(); }); };
+  for (const t of [tq, th]) if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; }
+  if (eiche) { eiche.wrapS = eiche.wrapT = THREE.RepeatWrapping; eiche.anisotropy = 8; MAT.boden.map = eiche; MAT.boden.color.set('#e9ddcc'); MAT.boden.needsUpdate = true; }
+  const fl = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#e4e3df'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#cfcdc8'; x.fillRect(0, 31, 64, 2); x.fillRect(31, 0, 2, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.7, 2.7); return t; })();
+  MAT.fliese.map = fl; MAT.fliese.needsUpdate = true;
+  const pl = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#d5d2cc'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#c2beb7'; x.fillRect(0, 31, 64, 2); x.fillRect(31, 0, 2, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.3, 1.3); return t; })();
+  MAT.balkon.map = pl; MAT.balkon.needsUpdate = true;
+
+  let zeit = fest ?? 0, laeuft = false, sichtbar = true, imBild = true, letzte = 0;
+  groesse(); addEventListener('resize', groesse);
+  renderer.compile(scene, camera);
+  function render() { renderer.render(scene, camera); const i = renderer.info.render; window.__stats = { drawCalls: i.calls, dreiecke: i.triangles, programme: renderer.info.programs.length, texturen: renderer.info.memory.textures }; }
+  let fpsN = 0, fpsT = 0; window.__fps = 0;
+  function schleife(j) {
+    if (!laeuft) return;
+    const dt = Math.min(0.05, Math.max(0, (j - letzte) / 1000)); letzte = j;
+    if (fest === null) zeit += dt;
+    if (zeige(zeit)) render();
+    fpsN++; if (j - fpsT > 1000) { window.__fps = Math.round(fpsN * 1000 / (j - fpsT)); fpsN = 0; fpsT = j; }
+    if (fest === null && zeit >= DAUER) { laeuft = false; return; }
+    requestAnimationFrame(schleife);
+  }
+  function weiter() { if (laeuft || !sichtbar || !imBild) return; if (fest === null && zeit >= DAUER) return; laeuft = true; letzte = performance.now(); requestAnimationFrame(schleife); }
+  function halt() { laeuft = false; }
+  document.addEventListener('visibilitychange', () => { sichtbar = document.visibilityState === 'visible'; sichtbar ? weiter() : halt(); });
+  new IntersectionObserver((es) => { imBild = es[0].isIntersecting; imBild ? weiter() : halt(); }, { threshold: 0.02 }).observe(buehne);
+  document.getElementById('nochmal').addEventListener('click', () => {
+    endbild.style.transition = 'opacity .7s ease'; zeit = 0; zeige(0); render(); weiter(); setTimeout(() => { endbild.style.transition = ''; }, 800);
+  });
+  zeige(zeit); render(); render();
+  requestAnimationFrame(() => { start.classList.add('bereit'); setTimeout(() => { weiter(); window.__fertig = true; }, fest !== null ? 50 : 650); });
+  window.__v15 = { THREE, renderer, scene, camera, zeige, render, setzeZeit: (t) => { zeit = t; zeige(t); render(); }, ZP, DAUER };
+}
+</script>
+</body>
+</html>

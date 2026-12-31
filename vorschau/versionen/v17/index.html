@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ihre Käufer stehen schon im Wohnzimmer | Neubaublick</title>
+<meta name="description" content="3D-Projektseiten für Bauträger: Käufer wählen ihre Wohnung am Haus und gehen durch die Räume. Kostenlose Vorschau in 48 Stunden.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#171f31">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* =====================================================================================
+   Version 17 · Hineinfliegen. Eine Schrift (Geist, lokal). Farben: Abendblau, warmes Weiß, Kupfer als Akzent.
+   Grundlage für alle Blöcke: Variablen, Schrift, .huelle, .knopf, h2. Jeder Abschnitt hat danach sein eigenes CSS.
+   ===================================================================================== */
+@font-face{font-family:'Geist';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/geist.woff2) format('woff2')}
+:root{--nacht:#171f31;--tinte:#1e2331;--leise:#5d6372;--linie:#e3ddd3;--grund:#f7f4ef;--flaeche:#efe9e0;--akzent:#a64f28;--akzent-dunkel:#8c4120;--rand:clamp(18px,4.6vw,72px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+.huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--akzent);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:15px 26px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
+.knopf:hover{background:var(--akzent-dunkel)}
+h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;max-width:760px}
+[hidden]{display:none!important}
+
+/* ------------------------------------------------------------- Block: start (erster Bildschirm mit 3D) */
+[data-block="start"]{position:relative;height:100vh;height:100svh;min-height:540px;max-height:1240px;overflow:hidden;background:#1a2336;color:#fff}
+[data-block="start"] .buehne{position:absolute;inset:0;overflow:hidden;background:#1a2336}
+[data-block="start"] .poster,[data-block="start"] .poster img,[data-block="start"] canvas,[data-block="start"] .endbild,[data-block="start"] .endbild img{position:absolute;inset:0;width:100%;height:100%}
+[data-block="start"] .poster img,[data-block="start"] .endbild img{object-fit:cover;object-position:50% 50%}
+[data-block="start"] canvas{opacity:0;transition:opacity .6s ease;display:block}
+[data-block="start"].bereit canvas{opacity:1}
+[data-block="start"] .endbild{opacity:0;will-change:opacity,transform;transform-origin:50% 50%}
+[data-block="start"] .schleier{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(12,16,27,.74) 0%,rgba(12,16,27,.38) 26%,rgba(12,16,27,0) 50%),linear-gradient(180deg,rgba(12,16,27,.42) 0%,rgba(12,16,27,0) 16%)}
+[data-block="start"] .kopf{position:absolute;z-index:3;left:var(--rand);right:var(--rand);top:0;height:76px;display:flex;align-items:center;justify-content:space-between}
+[data-block="start"] .logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:#fff}
+[data-block="start"] .logo i{width:11px;height:11px;border-radius:50%;background:#e9a067}
+[data-block="start"] .hinweis{font-size:13px;color:rgba(255,255,255,.72)}
+[data-block="start"] .satz{position:absolute;z-index:3;left:var(--rand);bottom:clamp(36px,7vh,84px);max-width:min(58%,900px)}
+[data-block="start"] h1{font-size:clamp(40px,4.5vw,82px);line-height:1.02;font-weight:650;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+[data-block="start"] .satz .knopf{margin-top:clamp(22px,3.4vh,34px);font-size:17px;padding:16px 28px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+[data-block="start"] .ende{position:absolute;z-index:3;right:var(--rand);bottom:clamp(36px,7vh,84px);display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+[data-block="start"].fertig .ende{opacity:1;transform:none;pointer-events:auto}
+[data-block="start"] .schild{background:rgba(255,255,255,.94);color:var(--tinte);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:550;white-space:nowrap}
+[data-block="start"] .schild b{font-weight:650}
+[data-block="start"] .schild i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fae66;margin:0 6px 1px 2px;vertical-align:middle}
+[data-block="start"] .nochmal{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(20,26,40,.55);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+[data-block="start"] .nochmal:hover{background:rgba(20,26,40,.8)}
+[data-block="start"] .nochmal svg{width:14px;height:14px}
+[data-block="start"].ruhig .nochmal{display:none}
+@media (max-width:760px){
+  [data-block="start"]{min-height:600px}
+  [data-block="start"] .kopf{height:62px}
+  [data-block="start"] .hinweis{font-size:11.5px;max-width:150px;text-align:right;line-height:1.3}
+  [data-block="start"] .satz{left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));max-width:none}
+  [data-block="start"] h1{font-size:clamp(33px,9vw,40px)}
+  [data-block="start"] .satz .knopf{display:flex;width:100%;margin-top:20px}
+  [data-block="start"] .schleier{background:linear-gradient(0deg,rgba(12,16,27,.82) 0%,rgba(12,16,27,.5) 30%,rgba(12,16,27,0) 52%),linear-gradient(180deg,rgba(12,16,27,.45) 0%,rgba(12,16,27,0) 14%)}
+  [data-block="start"] .ende{left:20px;right:auto;top:66px;bottom:auto}
+  [data-block="start"] .schild{font-size:13px;padding:7px 12px}
+  [data-block="start"] .schild .lang{display:none}
+  [data-block="start"] .nochmal{font-size:13px;padding:6px 12px}
+}
+
+/* ------------------------------------------------------------- Block: beispiel (So sehen es Ihre Käufer) */
+[data-block="beispiel"]{padding:clamp(64px,9vw,120px) 0;background:var(--grund)}
+[data-block="beispiel"] .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="beispiel"] .schritt img{border-radius:18px;aspect-ratio:4/3;object-fit:cover;width:100%;background:var(--flaeche)}
+[data-block="beispiel"] .schritt b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em;margin-top:16px}
+[data-block="beispiel"] .schritt span{display:block;color:var(--leise);font-size:16px;margin-top:4px}
+[data-block="beispiel"] .mehr{display:inline-flex;align-items:center;gap:8px;margin-top:36px;font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--akzent);padding-bottom:2px}
+[data-block="beispiel"] .klein{font-size:13px;color:var(--leise);margin-top:14px}
+@media (max-width:860px){[data-block="beispiel"] .drei{grid-template-columns:1fr;gap:18px;margin-top:28px}
+  [data-block="beispiel"] .schritt{display:grid;grid-template-columns:44% 1fr;gap:14px;align-items:center}
+  [data-block="beispiel"] .schritt img{grid-row:span 2;border-radius:12px}
+  [data-block="beispiel"] .schritt b{margin-top:0;font-size:17px;align-self:end}
+  [data-block="beispiel"] .schritt span{font-size:15px;align-self:start}
+  [data-block="beispiel"] .mehr{margin-top:26px}}
+
+/* ------------------------------------------------------------- Block: geld (Warum das Geld bringt) */
+[data-block="geld"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+[data-block="geld"] .geld{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
+[data-block="geld"] .geld div{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="geld"] .geld b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em}
+[data-block="geld"] .geld span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
+@media (max-width:1100px){[data-block="geld"] .geld{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
+@media (max-width:860px){[data-block="geld"] .geld{grid-template-columns:1fr;gap:24px}}
+
+/* ------------------------------------------------------------- Block: ablauf (Erst sehen, dann entscheiden + Garantie) */
+[data-block="ablauf"]{padding:clamp(64px,9vw,120px) 0;background:var(--grund)}
+[data-block="ablauf"] .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="ablauf"] .zahl{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="ablauf"] .zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.04em}
+[data-block="ablauf"] .zahl span{display:block;color:var(--leise);margin-top:10px;max-width:280px}
+[data-block="ablauf"] .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;counter-reset:s}
+[data-block="ablauf"] .schritte div{padding:26px;background:var(--flaeche);border-radius:18px}
+[data-block="ablauf"] .schritte div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--nacht);color:#fff;font-weight:650;font-size:15px;margin-bottom:18px}
+[data-block="ablauf"] .schritte b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em}
+[data-block="ablauf"] .schritte span{display:block;color:var(--leise);margin-top:6px;font-size:16px}
+[data-block="ablauf"] .garantie{margin-top:56px;background:var(--nacht);color:#fff;border-radius:20px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+[data-block="ablauf"] .garantie i{width:44px;height:44px;border-radius:50%;background:var(--akzent);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+[data-block="ablauf"] .garantie b{display:block;font-size:20px;font-weight:650;letter-spacing:-.01em;margin-bottom:6px}
+[data-block="ablauf"] .garantie p{color:rgba(255,255,255,.78)}
+@media (max-width:860px){[data-block="ablauf"] .schritte{grid-template-columns:1fr;gap:10px;margin-top:28px}
+  [data-block="ablauf"] .schritte div{padding:16px 18px;display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+  [data-block="ablauf"] .schritte div::before{grid-row:span 2;margin:0;align-self:center}
+  [data-block="ablauf"] .schritte span{margin-top:2px}
+  [data-block="ablauf"] .zahlen{grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  [data-block="ablauf"] .zahl{padding-top:12px}
+  [data-block="ablauf"] .zahl b{font-size:30px}
+  [data-block="ablauf"] .zahl span{font-size:13.5px;line-height:1.4;margin-top:6px}
+  [data-block="ablauf"] .garantie{margin-top:28px}[data-block="ablauf"] .garantie{grid-template-columns:1fr;gap:14px}}
+
+/* ------------------------------------------------------------- Block: fragen */
+[data-block="fragen"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+[data-block="fragen"] .zeile{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
+[data-block="fragen"] details{border-bottom:1px solid var(--linie);padding:18px 0}
+[data-block="fragen"] details:first-child{border-top:1px solid var(--linie)}
+[data-block="fragen"] summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+[data-block="fragen"] summary::-webkit-details-marker{display:none}
+[data-block="fragen"] summary::after{content:'+';font-weight:400;font-size:22px;line-height:1;color:var(--akzent)}
+[data-block="fragen"] details[open] summary::after{content:'–'}
+[data-block="fragen"] p{color:var(--leise);margin-top:10px;max-width:640px}
+@media (max-width:860px){[data-block="fragen"] .zeile{grid-template-columns:1fr}}
+
+/* ------------------------------------------------------------- Block: anfrage (Formular wie v7) */
+[data-block="anfrage"]{padding:clamp(64px,9vw,120px) 0;background:var(--grund)}
+[data-block="anfrage"] .zeile{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
+[data-block="anfrage"] .unter{font-size:18px;color:var(--leise);max-width:560px;margin-top:14px}
+[data-block="anfrage"] .klein{font-size:14px;color:var(--leise)}
+[data-block="anfrage"] form{display:grid;gap:12px}
+[data-block="anfrage"] input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid var(--linie);border-radius:14px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s}
+[data-block="anfrage"] input::placeholder{color:var(--leise);opacity:1}
+[data-block="anfrage"] input:focus{border-color:var(--tinte)}
+[data-block="anfrage"] .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+[data-block="anfrage"] form .knopf{margin-top:6px;padding:17px}
+[data-block="anfrage"] .schritt1{display:grid;gap:12px}
+[data-block="anfrage"] .schritt2{display:none;gap:12px}
+[data-block="anfrage"] form.zwei .schritt2{display:grid}
+[data-block="anfrage"] form.zwei #weiter{display:none}
+[data-block="anfrage"] .danach{display:none;background:var(--flaeche);border-radius:16px;padding:22px;margin-top:14px}
+[data-block="anfrage"] .danach.an{display:block}
+[data-block="anfrage"] .danach b{display:block;font-size:18px;margin-bottom:6px}
+[data-block="anfrage"] .danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+[data-block="anfrage"] .danach .knopf{padding:11px 16px;font-size:14px}
+[data-block="anfrage"] .danach .knopf.leise{background:#e4ddd2;color:var(--tinte)}
+[data-block="anfrage"] .oder{margin-top:28px;padding-top:24px;border-top:1px solid var(--linie);display:grid;gap:10px}
+[data-block="anfrage"] .oder a{font-weight:600}
+@media (max-width:860px){[data-block="anfrage"] .zeile{grid-template-columns:1fr}}
+
+/* ------------------------------------------------------------- Block: fuss */
+[data-block="fuss"]{border-top:1px solid var(--linie);padding:32px 0 48px;font-size:14px;color:var(--leise);background:var(--grund)}
+[data-block="fuss"] .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+[data-block="fuss"] nav{display:flex;gap:20px;flex-wrap:wrap}
+[data-block="fuss"] a{text-decoration:none}
+[data-block="fuss"] a:hover{color:var(--tinte)}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+</head>
+<body>
+<main>
+
+<section data-block="start" id="start" aria-label="Start">
+  <div class="buehne" aria-hidden="true">
+    <picture class="poster"><source media="(max-width:760px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="" fetchpriority="high"></picture>
+    <canvas id="szene"></canvas>
+    <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg"><img src="img/wohnen-quer.jpg" srcset="img/wohnen-quer-1280.jpg 1280w, img/wohnen-quer.jpg 1920w" sizes="100vw" alt=""></picture>
+    <div class="schleier"></div>
+  </div>
+  <div class="kopf"><a class="logo" href="./"><i></i>Neubaublick</a><span class="hinweis">Musterprojekt FELDKANTE, frei erfunden</span></div>
+  <div class="satz">
+    <h1>Ihre Käufer stehen schon im Wohnzimmer.</h1>
+    <a class="knopf" href="#vorschau">Kostenlose Vorschau</a>
+  </div>
+  <div class="ende">
+    <span class="schild"><b>WE 08</b> · Wohnen<span class="lang">, Essen, Kochen</span> <i></i>frei</span>
+    <button class="nochmal" id="nochmal" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5v3h3"/></svg>Nochmal</button>
+  </div>
+  <p class="sr" hidden>Die Kamera fährt von der Straße auf das Wohnzimmerfenster von WE 08 zu und durch die Scheibe ins fertige Wohnzimmer. Musterprojekt FELDKANTE, frei erfunden.</p>
+</section>
+
+<section data-block="beispiel" id="beispiel"><div class="huelle">
+  <h2>So sehen es Ihre Käufer.</h2>
+  <div class="drei">
+    <div class="schritt"><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div class="schritt"><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div class="schritt"><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+  </div>
+  <a class="mehr" href="../../hafenkrone/">Das ganze Beispiel sehen →</a>
+  <p class="klein">Musterprojekt FELDKANTE, frei erfunden.</p>
+</div></section>
+
+<section data-block="geld" id="geld"><div class="huelle">
+  <h2>Warum das Geld bringt.</h2>
+  <div class="geld">
+    <div><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></div>
+    <div><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></div>
+    <div><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></div>
+    <div><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></div>
+  </div>
+</div></section>
+
+<section data-block="ablauf" id="ablauf"><div class="huelle">
+  <h2>Erst sehen, dann entscheiden.</h2>
+  <div class="zahlen">
+    <div class="zahl"><b>48 h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
+    <div class="zahl"><b>4 Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
+    <div class="zahl"><b>0 €</b><span>wenn Ihnen die Vorschau nicht gefällt.</span></div>
+  </div>
+  <div class="schritte">
+    <div><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></div>
+    <div><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></div>
+    <div><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></div>
+  </div>
+  <div class="garantie"><i>✓</i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+</div></section>
+
+<section data-block="fragen" id="fragen"><div class="huelle zeile">
+  <h2>Häufige Fragen</h2>
+  <div class="faq">
+    <details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man tippt eine Wohnung an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details>
+    <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+    <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+    <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details>
+    <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+    <details><summary>Läuft das auch am Handy?</summary><p>Ja. Die Seite ist fürs Handy gebaut, mit Rundgang und Grundriss.</p></details>
+  </div>
+</div></section>
+
+<section data-block="anfrage" id="vorschau"><div class="huelle zeile">
+  <div>
+    <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
+    <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
+    <div class="oder">
+      <span class="klein">Lieber erst sprechen?</span>
+      <a href="#" id="termin" target="_blank" rel="noopener">Termin für 15 Minuten wählen →</a>
+      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+      <span class="klein">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</span>
+    </div>
+  </div>
+  <div>
+    <form id="vsf" novalidate>
+      <div class="schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" required autocomplete="off" aria-label="Name oder Link des Projekts"><button class="knopf" type="button" id="weiter">Weiter</button></div>
+      <div class="schritt2">
+        <input id="f-name" name="name" placeholder="Ihr Name *" required autocomplete="name" aria-label="Ihr Name">
+        <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" required autocomplete="tel" aria-label="Telefon">
+        <input id="f-firma" name="firma" placeholder="Firma" autocomplete="organization" aria-label="Firma">
+        <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" autocomplete="email" aria-label="E-Mail (kein Muss)">
+        <button class="knopf" type="submit">Vorschau anfragen</button>
+      </div>
+      <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <span class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+    </form>
+    <div class="danach" id="danach"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
+      <div class="knoepfe"><a class="knopf" id="nochmal-mail" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
+  </div>
+</div></section>
+
+</main>
+
+<footer data-block="fuss"><div class="huelle">
+  <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+  <nav><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
+</div></footer>
+
+<!-- Anfrage: genau wie v7 (Telefon Pflicht, E-Mail kein Muss, ANFRAGE_ZIEL, Rückfall fertige E-Mail, Fallenfeld) -->
+<script>
+const BOOKING_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW";
+const MAIL = 'ege@neubaublick.de';
+document.getElementById('termin').href = BOOKING_URL;
+const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
+const f = document.getElementById('vsf'); let text = '', link = '';
+if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
+const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
+const rot = x => { x.focus(); x.style.borderColor = '#c0392b'; };
+document.getElementById('weiter').addEventListener('click', () => { if (!f.elements.projekt.value.trim()) { rot(f.elements.projekt); return; } f.classList.add('zwei'); f.elements.name.focus(); });
+f.elements.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
+function oeffneMail(l) { location.href = l; }
+function alsMail(d) {
+  text = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
+  link = `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(text)}`;
+  document.getElementById('nochmal-mail').href = link;
+  document.getElementById('danach').classList.add('an');
+  oeffneMail(link);
+}
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (f.elements.website.value) return;
+  if (!f.classList.contains('zwei')) { document.getElementById('weiter').click(); return; }
+  const el = f.elements;
+  if (!el.projekt.value.trim()) return rot(el.projekt);
+  if (!el.name.value.trim()) return rot(el.name);
+  if (!telOk(el.tel.value.trim())) return rot(el.tel);
+  if (el.mail.value.trim() && !el.mail.checkValidity()) return rot(el.mail);
+  const d = { projekt: el.projekt.value.trim(), name: el.name.value.trim(), tel: el.tel.value.trim(), firma: el.firma.value.trim(), mail: el.mail.value.trim(), seite: location.href, website: el.website.value };
+  if (ANFRAGE_ZIEL) {
+    const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+    try {
+      const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { f.hidden = true; document.getElementById('danke').classList.add('an'); return; }
+    } catch (x) {}
+    knopf.disabled = false;
+  }
+  alsMail(d);
+});
+f.addEventListener('input', e => { e.target.style.borderColor = ''; });
+document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
+</script>
+
+<!-- =====================================================================================
+     3D: Von der Straße durchs Wohnzimmerfenster von WE 08 ins echte Zimmerbild.
+     Trick: Hinter der Scheibe liegt ein einfacher Raumkasten. Auf ihn wird das Zimmerbild von genau der Stelle
+     projiziert, an der die Kamera am Ende steht (Kamera-Projektion). Unterwegs sieht man durchs Fenster einen Raum
+     mit Tiefe; am Ziel ist das 3D-Bild deckungsgleich mit dem Foto, dann wird ins scharfe Foto überblendet.
+     Das Fenster wirkt als Portal (Stencil): der Raum ist nur durch die Scheibe sichtbar.
+     ===================================================================================== -->
+<script type="module">
+const Q = new URLSearchParams(location.search);
+const start = document.getElementById('start');
+const canvas = document.getElementById('szene');
+const endbild = document.getElementById('endbild');
+const nochmalKnopf = document.getElementById('nochmal');
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('ruhig') === '1';
+const istHoch = () => matchMedia('(max-width:760px)').matches;
+const fest = Q.has('t') ? Math.max(0, +Q.get('t')) : null;     // nur zum Prüfen: Zeitpunkt einfrieren
+window.__v17 = {};
+
+function endzustandOhneBewegung() {
+  start.classList.add('ruhig', 'fertig'); endbild.style.opacity = '1'; endbild.style.transform = 'none'; canvas.remove(); window.__fertig = true;
+}
+if (ruhig) endzustandOhneBewegung(); else los().catch((e) => { console.warn('3D nicht verfügbar', e); endzustandOhneBewegung(); });
+
+async function los() {
+  const THREE = await import('three');
+  const { erstelleHaus, erstelleGrundstueck, richteRendererEin, KAMERAS } = await import('../gemeinsam3d/feldkante3d.js');
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const glatt = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const sanft = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;          // ease-in-out (kubisch)
+
+  // ---------------------------------------------------------------- Renderer, Szene
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('foto') });
+  richteRendererEin(renderer, { belichtung: 1.15 });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 900);
+  camera.matrixAutoUpdate = true;
+
+  // Abendhimmel: Kuppel mit Farbverlauf, warmes Licht im Westen hinter dem Haus
+  const himmelGeo = new THREE.SphereGeometry(520, 48, 24);
+  { const p = himmelGeo.attributes.position, c = new Float32Array(p.count * 3), oben = new THREE.Color('#1e2f55'), mitte = new THREE.Color('#566c9c'), hor = new THREE.Color('#b9a6a8'), glut = new THREE.Color('#e3a77f'), t = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const h = Math.max(0, y / 520);
+      t.copy(hor).lerp(mitte, Math.pow(Math.min(1, h / 0.32), 0.8)); t.lerp(oben, glatt(0.25, 0.95, h));
+      const west = Math.max(0, (-x * 0.86 + z * 0.5) / 520); t.lerp(glut, 0.55 * Math.pow(west, 3) * (1 - glatt(0.0, 0.22, h)));
+      if (y < 0) t.copy(hor).multiplyScalar(0.55); c[i * 3] = t.r; c[i * 3 + 1] = t.g; c[i * 3 + 2] = t.b; }
+    himmelGeo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+  const himmel = new THREE.Mesh(himmelGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }));
+  himmel.renderOrder = -10; scene.add(himmel);
+  scene.fog = new THREE.Fog('#77809b', 90, 470);
+  renderer.setClearColor('#2a3553');
+
+  const haus = erstelleHaus({ stil: 'echt' });
+  const grund = erstelleGrundstueck({ stil: 'echt' });
+  const ABEND = Q.has('abend') ? +Q.get('abend') : 0.6;
+  haus.setzeAbend(ABEND); haus.setzeSonne(...(Q.has('sonne') ? Q.get('sonne').split(',').map(Number) : [300, 7]));
+  scene.add(grund.gruppe, haus.gruppe);
+  // Straße mit Gehweg im Norden (die Kamera steht am Anfang auf dem Gehweg)
+  const strasse = new THREE.Group();
+  const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(220, 7.5), new THREE.MeshStandardMaterial({ color: '#2b2d31', roughness: 0.92 }));
+  asphalt.rotation.x = -Math.PI / 2; asphalt.position.set(10, 0.03, -37.4);
+  const gehweg = new THREE.Mesh(new THREE.BoxGeometry(220, 0.12, 2.6), new THREE.MeshStandardMaterial({ color: '#3e3d3a', roughness: 0.95 }));
+  gehweg.position.set(10, 0.07, -32.4);
+  const linie = new THREE.Mesh(new THREE.PlaneGeometry(220, 0.12), new THREE.MeshBasicMaterial({ color: '#8d8a83' }));
+  linie.rotation.x = -Math.PI / 2; linie.position.set(10, 0.035, -37.4);
+  strasse.add(asphalt); scene.add(strasse); void gehweg;
+
+  // ---------------------------------------------------------------- Fenster von WE 08 (Ostfassade, 1. OG, Wohnzimmer)
+  // Maße aus dem Modul: Ostfenster 'ft' bei u = 1,20 m (1,26 m breit), Glas in 0,23 m Tiefe → x = 14,77
+  const GLAS_X = 14.77, GLAS = { z0: 4.172, z1: 5.168, y0: 3.412, y1: 5.518 };
+  const ZIEL = V3(14.6, 4.80, 4.67);              // Endpunkt = Standpunkt des Fotos (1,50 m über dem Boden, Blick nach Westen)
+  const ZIEL_BLICK = V3(-1, 0, 0);
+
+  // Foto-Rahmen (Blender-Kamera „haupt“: 20 mm, Sensor 36 mm, Lens-Shift −0,07) in tan-Einheiten
+  const FOTO = { l: -0.9, r: 0.9, t: 0.50625 - 0.126, b: -0.50625 - 0.126 };
+  const HOCH_X = [656 / 1920, 1264 / 1920];       // Handy-Bild = Ausschnitt x 656…1264 des 1920er Bildes (gemessen)
+  const bildRahmen = (hoch) => hoch ? { l: FOTO.l + (FOTO.r - FOTO.l) * HOCH_X[0], r: FOTO.l + (FOTO.r - FOTO.l) * HOCH_X[1], t: FOTO.t, b: FOTO.b } : { ...FOTO };
+  // Ausschnitt wie object-fit: cover, mittig
+  function deckend(R, a) {
+    const w = R.r - R.l, h = R.t - R.b, cx = (R.l + R.r) / 2, cy = (R.t + R.b) / 2;
+    if (a > w / h) { const hh = w / a; return { l: R.l, r: R.r, t: cy + hh / 2, b: cy - hh / 2 }; }
+    const ww = h * a; return { l: cx - ww / 2, r: cx + ww / 2, t: R.t, b: R.b };
+  }
+
+  // Projektor = Endkamera
+  const projektor = new THREE.PerspectiveCamera();
+  projektor.position.copy(ZIEL); projektor.lookAt(ZIEL.clone().add(ZIEL_BLICK)); projektor.updateMatrixWorld();
+  const uProj = { value: new THREE.Matrix4() };
+  const lader = new THREE.TextureLoader();
+  const texturen = {}; let brauchHoch = () => {}, brauchQuer = () => {};
+  const ladeTex = (url) => new Promise((res) => lader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; res(t); }, undefined, () => res(null)));
+  const uBild = { value: null };
+  function setzeProjektion(hochGewuenscht) {
+    const hoch = hochGewuenscht ? !!texturen.hoch : !texturen.quer;     // Rahmen passend zur Textur, die wirklich da ist
+    const R = bildRahmen(hoch), n = 0.05;
+    const P = new THREE.Matrix4().makePerspective(R.l * n, R.r * n, R.t * n, R.b * n, n, 50);
+    uProj.value.multiplyMatrices(P, projektor.matrixWorldInverse);
+    uBild.value = texturen[hoch ? 'hoch' : 'quer'];
+    // Randfarben (Mittelwerte der Bildränder: unten, oben, links, rechts), gemessen mit ffmpeg
+    const R4 = hoch ? ['#432b20', '#ceb5a2', '#7e6962', '#938281'] : ['#543c31', '#b99d86', '#b3937c', '#5f87a3'];
+    innenMat.uniforms.uRand.value.forEach((c, i) => c.set(R4[i]));
+  }
+
+  // Raumkasten hinter dem Fenster (innen sichtbar), Kamera-Projektion des Zimmerbilds
+  const innenMat = new THREE.ShaderMaterial({
+    uniforms: { uBild, uProj, uRand: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()] } },
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D uBild; uniform mat4 uProj; uniform vec3 uRand[4]; varying vec3 vW;
+      void main(){ vec4 p = uProj * vec4(vW, 1.0); vec2 uv = p.xy / max(p.w, 1e-3) * 0.5 + 0.5;
+        vec3 c = texture2D(uBild, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+        // außerhalb des Fotos (nahe am Fenster): ruhige Randfarbe statt gezogener Pixel
+        vec2 d = vec2(max(-uv.x, uv.x - 1.0), max(-uv.y, uv.y - 1.0));
+        vec3 seite = d.x > d.y ? (uv.x < 0.5 ? uRand[2] : uRand[3]) : (uv.y < 0.5 ? uRand[0] : uRand[1]);
+        c = mix(c, seite, smoothstep(0.0, 0.1, max(d.x, d.y)));
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.BackSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp,
+  });
+  const innenTiefe = 5.6, innenX0 = ZIEL.x - innenTiefe, innenX1 = GLAS_X + 1.6, innenB = 6.4;
+  const innen = new THREE.Mesh(new THREE.BoxGeometry(innenX1 - innenX0, 2.55, innenB), innenMat);
+  innen.position.set((innenX0 + innenX1) / 2, 3.30 + 1.275, ZIEL.z); innen.renderOrder = 12; innen.frustumCulled = false; scene.add(innen);
+
+  // Portal: Maske auf der Scheibe (setzt Stencil), dann Tiefe dort auf „weit weg“ zurücksetzen
+  const scheibe = new THREE.PlaneGeometry(GLAS.z1 - GLAS.z0, GLAS.y1 - GLAS.y0); scheibe.rotateY(Math.PI / 2);
+  const maske = new THREE.Mesh(scheibe, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+  maske.position.set(GLAS_X + 0.012, (GLAS.y0 + GLAS.y1) / 2, (GLAS.z0 + GLAS.z1) / 2); maske.renderOrder = 10; scene.add(maske);
+  const tiefe = new THREE.Mesh(scheibe, new THREE.ShaderMaterial({
+    vertexShader: `void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w * 0.99999; gl_Position = p; }`,
+    fragmentShader: `void main(){ gl_FragColor = vec4(0.0); }`,
+    colorWrite: false, depthWrite: true, depthFunc: THREE.AlwaysDepth, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp }));
+  tiefe.position.copy(maske.position); tiefe.renderOrder = 11; scene.add(tiefe);
+  // leichter Glanz auf der Scheibe (Spiegelung des Abendhimmels), verschwindet kurz vor dem Durchfliegen
+  const glanzTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(190,205,235,0.55)'); g.addColorStop(0.45, 'rgba(150,170,210,0.18)'); g.addColorStop(1, 'rgba(120,140,180,0.05)');
+    x.fillStyle = g; x.fillRect(0, 0, 4, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const glanz = new THREE.Mesh(scheibe, new THREE.MeshBasicMaterial({ map: glanzTex, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, fog: false }));
+  glanz.position.set(GLAS_X + 0.014, maske.position.y, maske.position.z); glanz.renderOrder = 13; scene.add(glanz);
+  const aussenTeile = [himmel, haus.gruppe, grund.gruppe, strasse, maske, tiefe, glanz];
+  function innenModus(an) { for (const o of aussenTeile) o.visible = !an; innenMat.stencilWrite = !an; }
+
+  // ---------------------------------------------------------------- Kamerafahrt
+  // Desktop: Start wie v1-quer.jpg (Straße, Nordost). Handy: etwas weiter weg, Haus im Hochformat.
+  const S = KAMERAS.strasse;
+  const W8 = V3(GLAS_X, 4.8, ZIEL.z);
+  let fahrt = function (hoch) {
+    if (!hoch) return {
+      P: [V3(56, 1.8, -34), V3(47, 3.6, -10), V3(28.0, 4.8, ZIEL.z), ZIEL.clone()],
+      T0: V3(8, 6, 12), T1: V3(ZIEL.x - 14, 4.8, ZIEL.z),
+      F0: (a) => { const w = 0.5, s = -0.01; return { l: -w, r: w, t: w / a + s, b: -w / a + s }; },
+    };
+    return {
+      P: [V3(32, 1.8, -38), V3(41, 3.4, -15), V3(26.0, 4.8, ZIEL.z), ZIEL.clone()],
+      T0: V3(4, 6, 0), T1: V3(ZIEL.x - 14, 4.8, ZIEL.z),
+      F0: (a) => { const h = 0.72, s = -0.14; return { l: -h * a, r: h * a, t: h + s, b: -h + s }; },
+    };
+  };
+  const zahl3 = (k) => Q.has(k) ? V3(...Q.get(k).split(',').map(Number)) : null;
+  const fahrtRoh = fahrt;
+  fahrt = (h) => { const d = fahrtRoh(h); if (zahl3('p0')) d.P[0] = zahl3('p0'); if (zahl3('p1')) d.P[1] = zahl3('p1'); if (zahl3('t0')) d.T0 = zahl3('t0');
+    if (Q.has('f0')) { const [hw, sh] = Q.get('f0').split(',').map(Number); d.F0 = (a) => a >= 1 ? { l: -hw, r: hw, t: hw / a + sh, b: -hw / a + sh } : { l: -hw * a, r: hw * a, t: hw + sh, b: -hw + sh }; } return d; };
+  const bez = (P, t, out) => { const u = 1 - t; return out.set(0, 0, 0).addScaledVector(P[0], u * u * u).addScaledVector(P[1], 3 * u * u * t).addScaledVector(P[2], 3 * u * t * t).addScaledVector(P[3], t * t * t); };
+
+  // Zeitplan (Sekunden)
+  const ZP = { halt: 1.2, flug: 8.6, blende: 0.9, zoom: 9.0 };
+  const DAUER = ZP.halt + ZP.flug + ZP.zoom;
+  let A = 1, fahrtDaten = fahrt(false), hoch = false, F1 = null, F0 = null;
+  const tmpP = V3(0, 0, 0), tmpT = V3(0, 0, 0);
+  let projGesetzt = null;
+
+  function groesse() {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    renderer.setSize(w, h, false); A = w / h; hoch = istHoch(); fahrtDaten = fahrt(hoch);
+    F0 = fahrtDaten.F0(A); F1 = deckend(bildRahmen(hoch), A);
+    if (hoch) brauchHoch(); else brauchQuer();
+    if (projGesetzt !== hoch && (texturen.quer || texturen.hoch)) { setzeProjektion(hoch); projGesetzt = hoch; }
+    zeige(zeit, true);
+  }
+
+  // Darstellung zum Zeitpunkt t
+  let letzterInnen = null;
+  function zeige(t, erzwingen) {
+    const u = Math.min(1, Math.max(0, (t - ZP.halt) / ZP.flug));
+    const e = sanft(u);
+    bez(fahrtDaten.P, e, tmpP);
+    tmpT.copy(fahrtDaten.T0).lerp(fahrtDaten.T1, glatt(0.0, 0.82, e));
+    camera.position.copy(tmpP); camera.up.set(0, 1, 0); camera.lookAt(tmpT); camera.updateMatrixWorld();
+    const k = glatt(0.5, 1.0, e);
+    const F = { l: F0.l + (F1.l - F0.l) * k, r: F0.r + (F1.r - F0.r) * k, t: F0.t + (F1.t - F0.t) * k, b: F0.b + (F1.b - F0.b) * k };
+    const abstand = camera.position.x - GLAS_X;
+    const drin = u > 0.5 && abstand < 0.5 && Math.abs(camera.position.z - ZIEL.z) < 0.45;
+    if (drin !== letzterInnen) { innenModus(drin); letzterInnen = drin; }
+    const n = drin ? 0.05 : Math.min(0.5, Math.max(0.08, (abstand - 0.2) * 0.25));
+    glanz.material.opacity = 0.5 * glatt(0.8, 3.0, camera.position.distanceTo(W8));
+    camera.projectionMatrix.makePerspective(F.l * n, F.r * n, F.t * n, F.b * n, n, 900);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    // Überblendung ins echte Bild, danach langsames Weiterzoomen
+    const tb = t - (ZP.halt + ZP.flug - 0.35);
+    const blende = glatt(0, ZP.blende, tb);
+    const tz = Math.max(0, t - (ZP.halt + ZP.flug - 0.35)) / ZP.zoom;
+    const zoom = 1 + 0.055 * (1 - Math.pow(1 - Math.min(1, tz), 2.2));
+    endbild.style.opacity = blende.toFixed(4);
+    if (blende > 0) endbild.style.transform = `scale(${zoom.toFixed(5)})`;
+    canvas.style.visibility = blende >= 1 ? 'hidden' : 'visible';
+    start.classList.toggle('fertig', t >= ZP.halt + ZP.flug + 0.4);
+    return blende < 1;
+  }
+
+  // ---------------------------------------------------------------- Laden
+  // Projektionsbild nur in der Fassung laden, die das Gerät zeigt (Hochformat fürs Handy)
+  const startHoch = istHoch();
+  const [tq, th] = await Promise.all([startHoch ? null : ladeTex('img/projektion-quer.jpg'), startHoch ? ladeTex('img/projektion-hoch.jpg') : null]);
+  texturen.quer = tq; texturen.hoch = th;
+  let hochLaedt = !!th, querLaedt = !!tq;
+  brauchHoch = () => { if (hochLaedt) return; hochLaedt = true; ladeTex('img/projektion-hoch.jpg').then((t) => { texturen.hoch = t; setzeProjektion(hoch); projGesetzt = hoch; }); };
+  brauchQuer = () => { if (querLaedt) return; querLaedt = true; ladeTex('img/projektion-quer.jpg').then((t) => { texturen.quer = t; setzeProjektion(hoch); projGesetzt = hoch; }); };
+  await Promise.all([haus.bereit, grund.bereit]);
+
+  let zeit = fest ?? 0, laeuft = false, sichtbar = true, imBild = true, letzte = 0, gerendert = 0;
+  groesse(); addEventListener('resize', groesse);
+  renderer.compile(scene, camera);
+
+  function render() {
+    renderer.render(scene, camera); gerendert++;
+    const i = renderer.info.render; window.__stats = { drawCalls: i.calls, dreiecke: i.triangles, programme: renderer.info.programs.length, texturen: renderer.info.memory.textures, geometrien: renderer.info.memory.geometries };
+  }
+  function schleife(jetzt) {
+    if (!laeuft) return;
+    const dt = Math.min(0.05, Math.max(0, (jetzt - letzte) / 1000)); letzte = jetzt;
+    if (fest === null) zeit += dt;
+    const brauche3D = zeige(zeit);
+    if (brauche3D) render();
+    zaehleFps(jetzt);
+    if (fest === null && zeit >= DAUER) { laeuft = false; return; }
+    requestAnimationFrame(schleife);
+  }
+  let fpsN = 0, fpsT = 0; window.__fps = 0;
+  function zaehleFps(j) { fpsN++; if (j - fpsT > 1000) { window.__fps = Math.round(fpsN * 1000 / (j - fpsT)); fpsN = 0; fpsT = j; } }
+  function weiter() { if (laeuft || !sichtbar || !imBild) return; if (fest === null && zeit >= DAUER) return; laeuft = true; letzte = performance.now(); requestAnimationFrame(schleife); }
+  function halt() { laeuft = false; }
+  document.addEventListener('visibilitychange', () => { sichtbar = document.visibilityState === 'visible'; sichtbar ? weiter() : halt(); });
+  new IntersectionObserver((es) => { imBild = es[0].isIntersecting; imBild ? weiter() : halt(); }, { threshold: 0.02 }).observe(start);
+  nochmalKnopf.addEventListener('click', () => {
+    endbild.style.transition = 'opacity .7s ease'; zeit = 0; zeige(0); render(); weiter();
+    setTimeout(() => { endbild.style.transition = ''; }, 800);
+  });
+
+  // erstes Bild zeichnen, dann Standbild weich ablösen und die Fahrt starten
+  zeige(zeit); render(); render();
+  requestAnimationFrame(() => { start.classList.add('bereit'); setTimeout(() => { weiter(); window.__fertig = true; }, fest !== null ? 50 : 650); });
+  window.__v17 = { THREE, renderer, scene, camera, haus, zeige, render, setzeZeit: (t) => { zeit = t; zeige(t); render(); }, ZP, DAUER, innen, maske };
+}
+</script>
+</body>
+</html>
