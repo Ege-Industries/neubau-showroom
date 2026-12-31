@@ -923,7 +923,7 @@ export function erstelleGrundstueck(opt = {}) {
       krone: std({ color: '#f4f2ec', roughness: 0.95 }), laub: std({ visible: false }), strasse: std({ color: '#d6d2ca', roughness: 1 }), ferne: std({ color: '#eeece6', roughness: 1 }),
       nachbarn: std({ color: '#efede8', roughness: 1 }),
     }; else M = {
-      rasen: std({ color: lin(0.26, 0.50, 0.13), map: texturLaden('rasen.webp', true, manager), roughness: 1 }),
+      rasen: std({ color: lin(0.26, 0.50, 0.13), map: texturLaden('rasen.webp', true, manager), roughness: 1, vertexColors: true }),
       feld: std({ color: lin(0.075, 0.115, 0.032), roughness: 1 }),
       weg: std({ color: lin(0.85, 0.84, 0.82), map: texturLaden('pflaster.webp', true, manager), roughness: 0.95 }),
       hecke: std({ color: '#ffffff', vertexColors: true, map: texturLaden('hecke.webp', true, manager), roughness: 1 }),
@@ -940,11 +940,14 @@ export function erstelleGrundstueck(opt = {}) {
   const gruppe = new THREE.Group(); gruppe.name = 'Grundstück'; const meshes = [];
   const add = (geo, rolle) => { const m = new THREE.Mesh(geo, satz(stil)[rolle]); m.userData.rolle = rolle; m.name = rolle; gruppe.add(m); meshes.push(m); return m; };
   const rnd = zufallsquelle(31);
-  // Rasen (Scheibe) + Feld (großer Ring) – UV in Metern
-  const rasen = new THREE.CircleGeometry(R, 72); rasen.rotateX(-Math.PI / 2);
-  { const p = rasen.attributes.position, uv = rasen.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, -p.getZ(i) / 4); }
-  add(rasen, 'rasen');
-  const feld = new THREE.RingGeometry(R, 420, 72, 1); feld.rotateX(-Math.PI / 2); feld.translate(0, -0.02, 0); add(feld, 'feld');
+  // Boden: EINE Scheibe (r 420 m) auf Höhe 0 – Rasen geht über Vertex-Farben weich ins Feld über (keine Kante, keine Lücke)
+  { const RINGE = [0, 6, 12, 18, 24, 30, R - 8, R - 4, R, R + 4, R + 8, R + 14, 70, 100, 140, 190, 260, 340, 420].filter((r, i, a) => i === 0 || r > a[i - 1]);
+    const SEG = 96, bs = new Sammler({ farben: true }); const FELD = [1.25, 1.12, 0.86];
+    for (let k = 0; k < RINGE.length; k++) { const r = RINGE[k]; const f = THREE.MathUtils.smoothstep(r, R - 8, R + 14);
+      bs.farbe = [1 + (FELD[0] - 1) * f, 1 + (FELD[1] - 1) * f, 1 + (FELD[2] - 1) * f];
+      for (let j = 0; j <= SEG; j++) { const a = j / SEG * Math.PI * 2; const x = Math.cos(a) * r, z = -Math.sin(a) * r; bs.v(x, 0, z, 0, 1, 0, x / 4, -z / 4); } }
+    for (let k = 0; k < RINGE.length - 1; k++) for (let j = 0; j < SEG; j++) { const a = k * (SEG + 1) + j, b = a + SEG + 1; bs.i.push(a, b, b + 1, a, b + 1, a + 1); }
+    add(bs.geometrie(), 'rasen'); }
   // Vorplatz + geschwungener Weg (aus dem Blender-Modell), Gartenwege
   const w = new Sammler();
   quader(w, 11.0, HY + 0.15, 0.0, 20.2, 17.2, 0.02, { ohne: 'b', uv: [0.5, 0.5] });

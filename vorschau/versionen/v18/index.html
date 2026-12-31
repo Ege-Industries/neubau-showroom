@@ -163,7 +163,7 @@ function los() {
   const tex = new THREE.TextureLoader().load(new URL('img/tisch.webp', location.href).href, t => { texRand.image = t.image; texRand.needsUpdate = true; holzFertig(); }, undefined, () => holzFertig());
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const texRand = new THREE.Texture(); texRand.colorSpace = THREE.SRGBColorSpace; texRand.wrapS = texRand.wrapT = THREE.RepeatWrapping; texRand.repeat.set(5, 0.04);
-  const RT = 26, DT = 2.2;
+  const RT = 28.5, DT = 2.2;   // Tisch-Radius: Platte (Halbdiagonale 22,7 m) liegt in jedem Drehwinkel mit mind. 5,8 m Holzrand darauf
   const tisch = new THREE.Mesh(new THREE.CylinderGeometry(RT, RT, DT, 120, 1),
     [new THREE.MeshStandardMaterial({ color: '#efdcc2', map: texRand, roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: '#ffffff', map: tex, roughness: 0.55 }), new THREE.MeshBasicMaterial({ color: '#8a6a48' })]);
   tisch.position.y = -DT / 2; tisch.rotation.y = 0.5; scene.add(tisch);
@@ -175,7 +175,7 @@ function los() {
 
   // ---------------------------------------------------------------- Modell: Grundplatte, Haus, Bäumchen, Wege (alles dreht sich zusammen)
   const modell = new THREE.Group(); scene.add(modell);
-  const PL = { x: 40, z: 27, h: 0.8 };
+  const PL = { x: 38, z: 25, h: 0.8 };
   const kante = new THREE.MeshStandardMaterial({ color: '#dcccb0', roughness: 0.85 });            // Birkensperrholz-Kante
   const platte = new THREE.MeshStandardMaterial({ color: '#f4f2ed', roughness: 0.95 });
   const box = new THREE.Mesh(new THREE.BoxGeometry(PL.x, PL.h, PL.z), [kante, kante, platte, kante, kante, kante]);
@@ -183,26 +183,26 @@ function los() {
   // weicher Schatten der Platte auf dem Tisch (gebacken, Canvas)
   const sc = document.createElement('canvas'); sc.width = 256; sc.height = 192; const cx = sc.getContext('2d');
   cx.fillStyle = '#000'; cx.fillRect(0, 0, 256, 192);
-  cx.filter = 'blur(12px)'; cx.fillStyle = '#fff'; cx.globalAlpha = 0.5; cx.fillRect(44, 40, 168, 112); cx.filter = 'blur(3px)'; cx.globalAlpha = 0.75; cx.fillRect(52, 48, 152, 96);
+  cx.filter = 'blur(8px)'; cx.fillStyle = '#fff'; cx.globalAlpha = 0.5; cx.fillRect(48, 44, 160, 104); cx.filter = 'blur(3px)'; cx.globalAlpha = 0.75; cx.fillRect(52, 48, 152, 96);
   const schatten = new THREE.Mesh(new THREE.PlaneGeometry(PL.x * 256 / 152, PL.z * 192 / 96), new THREE.MeshBasicMaterial({ color: '#3a2a18', alphaMap: new THREE.CanvasTexture(sc), transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
   schatten.rotation.x = -Math.PI / 2; schatten.position.y = 0.02; schatten.renderOrder = -1; modell.add(schatten);
   // Wege (etwas grauere Streifen)
   const wegGeos = [];
   const streifen = (x0, z0, x1, z1) => { const g = new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0)); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, PL.h + 0.012, (z0 + z1) / 2); wegGeos.push(g); };
-  streifen(-4.2, -12.0, 4.2, -6.7);              // Vorplatz Nord (Eingang)
-  streifen(-20, -13.5, 20, -12.0);               // Gehweg an der Straße
-  for (const x of [-10.4, -2.7, 2.7, 12.2]) streifen(x - 0.5, 9.7, x + 0.5, 12.5);   // Gartenwege Süd
+  streifen(-4.2, -11.1, 4.2, -6.7);              // Vorplatz Nord (Eingang)
+  streifen(-19, -12.5, 19, -11.1);               // Gehweg an der Straße
+  for (const x of [-10.4, -2.7, 2.7, 12.2]) streifen(x - 0.5, 9.7, x + 0.5, 11.5);   // Gartenwege Süd
   modell.add(new THREE.Mesh(mergeGeometries(wegGeos), new THREE.MeshStandardMaterial({ color: '#e2ded6', roughness: 1 })));
   // Hecken (niedrige weiße Klötzchen) an den Gärten
   const heckeGeos = [];
   const klotz = (x0, z0, x1, z1, h = 0.8) => { const g = new THREE.BoxGeometry(x1 - x0, h, z1 - z0); g.translate((x0 + x1) / 2, PL.h + h / 2, (z0 + z1) / 2); heckeGeos.push(g); };
-  for (const [a, b] of [[-19.3, -11.1], [-9.7, -3.4], [-2.0, 1.9], [3.5, 11.4], [13.0, 19.3]]) klotz(a, 12.5, b, 13.0);
-  for (const x of [-6.2, 0, 6.2]) klotz(x - 0.22, 9.7, x + 0.22, 12.5, 0.7);
-  klotz(-19.3, 1.5, -18.8, 13.0); klotz(18.8, 1.5, 19.3, 13.0);
+  for (const [a, b] of [[-18.4, -11.1], [-9.7, -3.4], [-2.0, 1.9], [3.5, 11.4], [13.0, 18.4]]) klotz(a, 11.5, b, 12.0);
+  for (const x of [-6.2, 0, 6.2]) klotz(x - 0.22, 9.7, x + 0.22, 11.5, 0.7);
+  klotz(-18.4, 1.5, -17.9, 12.0); klotz(17.9, 1.5, 18.4, 12.0);
   modell.add(new THREE.Mesh(mergeGeometries(heckeGeos), new THREE.MeshStandardMaterial({ color: '#ece8e0', roughness: 0.95 })));
   // Bäumchen: Holzstab + weiße Kugel (wie im Architekturmodell), je Art EIN Draw-Call; nicht vor der Gartenseite
   const kronen = [], staebe = [];
-  for (const [x, z, r] of [[-17.2, -9.6, 1.9], [-11.5, -10.6, 1.5], [16.4, -9.8, 1.8], [10.8, -10.7, 1.4], [-18.2, 4.2, 1.6]]) {
+  for (const [x, z, r] of [[-16.6, -9.2, 1.8], [-11.2, -9.9, 1.4], [16.0, -9.3, 1.7], [10.6, -10.0, 1.3], [-17.0, 4.2, 1.5]]) {
     const k = new THREE.IcosahedronGeometry(r, 2); k.translate(x, PL.h + 2.2 + r, z); kronen.push(k);
     const st = new THREE.CylinderGeometry(0.14, 0.18, 2.4 + r * 0.6, 6); st.translate(x, PL.h + (2.4 + r * 0.6) / 2, z); staebe.push(st);
   }
@@ -237,7 +237,7 @@ function los() {
   function groesse() {
     const r = buehne.getBoundingClientRect(); W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     renderer.setSize(W, H, false);
-    ECKEN = ecken(istHandy() ? 24.6 : RT);   // am Handy darf der Tisch seitlich aus dem Bild laufen, das Modell bleibt ganz drin
+    ECKEN = ecken(RT + 0.4);   // ganzer Tisch im Bild (auch am Handy): Platte liegt in jedem Drehwinkel mit Holzrand darauf
     if (istHandy()) aus = { l: 4, t: 2, w: W - 8, h: H - 2 - 92 };
     else {
       const t = document.querySelector('.start .titel').getBoundingClientRect().bottom - r.top + Math.max(8, H * 0.012);

@@ -46,11 +46,10 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 [data-block="start"] .schilder{position:absolute;inset:0;pointer-events:none}
 [data-block="start"] .raum{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;font-size:13px;line-height:1.2;font-weight:600;color:var(--tinte);white-space:nowrap;opacity:0}
 [data-block="start"] .raum small{display:block;font-size:12px;font-weight:450;color:var(--leise)}
-[data-block="start"] .titel{position:absolute;left:22px;top:18px;font-size:13px;font-weight:600;color:var(--tinte);letter-spacing:.01em}
-[data-block="start"] .titel span{font-weight:450;color:var(--leise)}
-[data-block="start"] .hinweis{position:absolute;left:22px;bottom:16px;font-size:12px;color:var(--leise)}
-[data-block="start"] .titel,[data-block="start"] .hinweis{transition:color .6s ease}
-[data-block="start"].foto .titel,[data-block="start"].foto .titel span,[data-block="start"].foto .hinweis{color:rgba(255,255,255,.86)}
+/* Schild oben links: immer helles Papier mit dunkler Schrift, damit es auf Plan und Foto lesbar bleibt */
+[data-block="start"] .titel{position:absolute;z-index:2;left:16px;top:14px;background:rgba(250,247,241,.95);border-radius:10px;padding:7px 11px 8px;font-size:13px;line-height:1.3;font-weight:500;color:var(--tinte);box-shadow:0 1px 3px rgba(36,33,29,.12)}
+[data-block="start"] .titel b{font-weight:700}
+[data-block="start"] .titel small{display:block;font-size:11.5px;font-weight:450;color:var(--leise);margin-top:1px}
 [data-block="start"] .ende{position:absolute;right:18px;bottom:14px;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
 [data-block="start"].fertig .ende{opacity:1;transform:none;pointer-events:auto}
 [data-block="start"] .schild{background:rgba(255,255,255,.95);color:var(--tinte);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:550;white-space:nowrap}
@@ -70,13 +69,12 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
   [data-block="start"] h1{order:1;font-size:clamp(36px,10.4vw,46px);padding:0 4px}
   [data-block="start"] .buehne{order:2;flex:1;border-radius:18px}
   [data-block="start"] .text .knopf{order:3;margin:0;display:flex;width:100%}
-  [data-block="start"] .titel{left:14px;top:12px;font-size:12px}
-  [data-block="start"] .hinweis{left:14px;bottom:12px;font-size:11px}
+  [data-block="start"] .titel{left:10px;top:10px;font-size:12px;padding:6px 10px 7px}
+  [data-block="start"] .titel small{font-size:11px}
   [data-block="start"] .raum{font-size:12px}
   [data-block="start"] .raum small{font-size:11px}
   [data-block="start"] .raum.klein{display:none}
   [data-block="start"] .ende{right:10px;bottom:10px}
-  [data-block="start"].fertig .hinweis{opacity:0}
   [data-block="start"] .schild{font-size:13px;padding:6px 11px}
   [data-block="start"] .nochmal{font-size:13px;padding:5px 11px}
 }
@@ -192,8 +190,7 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
       <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg"><img src="img/wohnen-quer.jpg" srcset="img/wohnen-quer-1280.jpg 1280w, img/wohnen-quer.jpg 1920w" sizes="(max-width:760px) 100vw, 70vw" alt="Wohnen, Essen, Kochen von WE 08, Musterprojekt FELDKANTE"></picture>
       <div class="oben"></div><div class="verlauf"></div>
       <div class="schilder" id="schilder" aria-hidden="true"></div>
-      <div class="titel">WE 08 <span>· 3 Zimmer · 79,2 m²</span></div>
-      <span class="hinweis">Musterprojekt FELDKANTE, frei erfunden</span>
+      <div class="titel"><b>WE 08</b> · 3 Zimmer · 79,2 m²<small>Musterprojekt FELDKANTE, frei erfunden</small></div>
       <div class="ende">
         <span class="schild">Wohnen, Essen, Kochen · 32,4 m²</span>
         <button class="nochmal" id="nochmal" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5v3h3"/></svg>Nochmal</button>
@@ -573,9 +570,9 @@ async function los() {
     const h = hoch ? rad(-90) : 0;   // Blickrichtung (Heading) = Bildschirm-oben
     const tv = 0.27;                 // tan(halber vertikaler Winkel) ≈ 30°
     const breit = hoch ? 9.9 : 14.6, tief = hoch ? 14.6 : 9.9;                 // Ausdehnung quer / längs zum Bildschirm
-    const rand = hoch ? 1.16 : 1.22;
+    const rand = hoch ? 1.27 : 1.22;
     const r = Math.max((tief * rand) / 2 / tv, (breit * rand) / 2 / (tv * A));
-    const mitte = MITTE.clone().add(hoch ? new THREE.Vector3(0, 0, 0.2) : new THREE.Vector3(0.25, 0, 0));
+    const mitte = MITTE.clone().add(hoch ? new THREE.Vector3(0, 0, 0.75) : new THREE.Vector3(0.55, 0, 0));   // etwas nach unten, Platz für das Schild oben links
     return { h, p: rad(90), r, ziel: mitte, F: { l: -tv * A, r: tv * A, t: tv, b: -tv } };
   }
   function puppenAnsicht() {

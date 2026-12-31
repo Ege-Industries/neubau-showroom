@@ -24,6 +24,7 @@ try {
 } catch (e) { ohne3d(); throw e; }
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ohne3d(); });
 richteRendererEin(renderer);
+renderer.debug.checkShaderErrors = Q.has('debug');   // keine synchronen Shader-Rückfragen beim ersten Bild (schneller); ?debug = an
 const leinwand = renderer.domElement;
 leinwand.setAttribute('aria-hidden', 'true');
 buehne.appendChild(leinwand);
@@ -69,21 +70,70 @@ function bodenBauen(nah, fern) {
   }
   for (let r = 0; r < RAD.length - 1; r++) for (let k = 0; k < N; k++) { const a = r * N + k, b = r * N + (k + 1) % N, c2 = (r + 1) * N + k, d = (r + 1) * N + (k + 1) % N; idx.push(a, b, c2, b, d, c2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.name = 'boden'; return m;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.name = 'boden'; return m;   // gleicher Shader wie die Dachpflanzen
+}
+// ------------------------------------------------------------------ Bäume im Stil des Moduls (unregelmäßige Krone aus verformten Teilkronen,
+// Blatttextur und Rinde des Moduls). Alles in EIN Kronen- und EIN Stamm-Mesh, mit den Materialien des Moduls → keine zusätzlichen Shader.
+const TOENE = [[1.55, 1.65, 1.25], [1.35, 1.6, 1.05], [1.7, 1.7, 1.15], [1.25, 1.5, 1.2], [1.6, 1.55, 1.0]];
+const DUNST_C = new THREE.Color('#aebfc9');
+function rausch3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const h = (a, b, c) => { const q = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return q - Math.floor(q); };
+  const u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf), e = zf * zf * (3 - 2 * zf), l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(h(xi, yi, zi), h(xi + 1, yi, zi), u), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), w), l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), w), e);
+}
+const fbm = (x, y, z) => rausch3(x, y, z) * 0.65 + rausch3(x * 2.3 + 7.1, y * 2.3 + 3.3, z * 2.3 - 5.7) * 0.35;
+const kl = (q, a, b) => Math.min(b, Math.max(a, q));
+const dunstig = (c, k) => (k > 0 ? [c[0] + (DUNST_C.r * 0.36 - c[0]) * k, c[1] + (DUNST_C.g * 0.36 - c[1]) * k, c[2] + (DUNST_C.b * 0.36 - c[2]) * k] : c);
+const sammler = () => ({ p: [], n: [], uv: [], c: [], i: [], anz: 0, v(px, py, pz, nx, ny, nz, u, w, f) { this.p.push(px, py, pz); this.n.push(nx, ny, nz); this.uv.push(u, w); this.c.push(f[0], f[1], f[2]); this.anz++; } });
+function teilKrone(s, c, r, segU, segV, kc, R, t, dunst, seed) {
+  const i0 = s.anz, tu = Math.max(1, Math.round(2 * Math.PI * r / 1.1)), tv = Math.max(1, Math.round(Math.PI * r / 1.1));
+  for (let iy = 0; iy <= segV; iy++) { const th = iy / segV * Math.PI;
+    for (let ix = 0; ix <= segU; ix++) { const ph = ix / segU * Math.PI * 2, dx = Math.sin(th) * Math.cos(ph), dy = Math.cos(th), dz = Math.sin(th) * Math.sin(ph);
+      const n = fbm(dx * 1.8 + seed, dy * 1.8 + seed * 0.37, dz * 1.8 - seed), rr = r * (1 + 0.48 * (n - 0.5));
+      const px = c[0] + dx * rr, py = c[1] + (dy < 0 ? dy * 0.8 : dy * 1.12) * rr, pz = c[2] + dz * rr;
+      let nx = (px - kc[0]) / R * 0.6 + dx * 0.4, ny = (py - kc[1]) / R * 0.6 + dy * 0.4, nz = (pz - kc[2]) / R * 0.6 + dz * 0.4; const nl = Math.hypot(nx, ny, nz) || 1;
+      const ao = 0.48 + 0.62 * kl((py - (kc[1] - R)) / (1.8 * R), 0, 1), innen = 0.68 + 0.32 * kl(Math.hypot(px - kc[0], py - kc[1], pz - kc[2]) / R, 0, 1), k = ao * innen * (0.88 + 0.24 * n);
+      s.v(px, py, pz, nx / nl, ny / nl, nz / nl, ix / segU * tu, iy / segV * tv, dunstig([t[0] * k, t[1] * k, t[2] * k], dunst)); } }
+  for (let iy = 0; iy < segV; iy++) for (let ix = 0; ix < segU; ix++) { const a = i0 + iy * (segU + 1) + ix, b = a + segU + 1; s.i.push(a, a + 1, b, a + 1, b + 1, b); }
+}
+function stamm(s, p0, p1, r0, r1, seg, f) {
+  const i0 = s.anz, L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+  for (let k = 0; k <= seg; k++) { const a = k / seg * Math.PI * 2, nx = Math.cos(a), nz = Math.sin(a);
+    s.v(p0[0] + nx * r0, p0[1], p0[2] + nz * r0, nx, 0, nz, k / seg * 2, 0, f); s.v(p1[0] + nx * r1, p1[1], p1[2] + nz * r1, nx, 0, nz, k / seg * 2, L / 1.2, f); }
+  for (let k = 0; k < seg; k++) { const A = i0 + k * 2, B = A + 1, C = A + 2, D = A + 3; s.i.push(A, D, C, A, B, D); }
+}
+// liste: [x, z, Radius, Höhe, Dunst 0…1, Teilkronen, segU, segV]; liefert je Baum fertige Daten (einmal gerechnet, schnell zusammenzufügen)
+function baeumeRechnen(liste, seed) {
+  let s0 = seed; const rnd = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647; };
+  return liste.map(([x, z, R, H, dunst = 0, nt = 4, segU = 9, segV = 6], bi) => {
+    const K = sammler(), S = sammler(), t = TOENE[bi % TOENE.length], kc = [x, H - R * 1.0, z], r0 = 0.08 + R * 0.045;
+    stamm(S, [x, -0.05, z], [x + (rnd() - 0.5) * R * 0.12, kc[1], z + (rnd() - 0.5) * R * 0.12], r0 * 1.15, r0 * 0.5, 6, dunstig([1, 0.95, 0.9], dunst));
+    const subs = [[kc[0], kc[1], kc[2], R * 0.7]];   // volle, eher hohe Krone (Laubbaum), nicht schirmförmig
+    for (let i = 1; i < nt; i++) { const a = i / (nt - 1) * Math.PI * 2 + (rnd() - 0.5) * 1.1, e = rnd() * 1.25 - 0.45, d = R * (0.4 + rnd() * 0.2);
+      subs.push([kc[0] + Math.cos(a) * Math.cos(e) * d, kc[1] + Math.sin(e) * d * 1.05, kc[2] + Math.sin(a) * Math.cos(e) * d, R * (0.45 + rnd() * 0.16)]); }
+    for (const [cx, cy, cz, r] of subs) teilKrone(K, [cx, cy, cz], r, segU, segV, kc, R, t, dunst, rnd() * 50);
+    return { K, S, spitze: new THREE.Vector3(x, H, z), fuss: new THREE.Vector3(x, 0, z) };
+  });
+}
+function zusammen(teile) {
+  const p = [], n = [], uv = [], c = [], idx = []; let off = 0;
+  for (const s of teile) { p.push(...s.p); n.push(...s.n); uv.push(...s.uv); c.push(...s.c); for (const i of s.i) idx.push(i + off); off += s.anz; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); return g;
 }
 function baumreihe() {
-  // weiche Baumkronen weit hinten (am Abend Silhouetten vor dem Himmel) + zwei Bäume hinter den Hausecken
+  // Baumreihen weit hinten, unregelmäßig wie die Bäume des Moduls (Blatttextur + Rinde des Moduls), am Abend Silhouetten; hinter dem Haus frei
   let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const liste = [];
-  for (let i = 0; i < 110; i++) { const x = -420 + rnd() * 840, z = -150 - rnd() * 200; const r = 4 + rnd() * 3.5; if (Math.abs(x - (0.6 + 0.172 * (1 - z))) < 0.27 * (75 - z)) continue; liste.push([x, z, r, r * (2.0 + rnd() * 0.5)]); }
-  for (let i = 0; i < 22; i++) { const sx = rnd() < 0.5 ? -1 : 1, x = sx * (190 + rnd() * 230), z = -130 + rnd() * 80; const r = 4 + rnd() * 3; liste.push([x, z, r, r * 2.1]); }
-  // glatte Kronen aus 1–2 Kugeln mit leicht verschiedener Farbe (nicht eckig); am Abend Silhouetten
-  const geo = new THREE.SphereGeometry(1, 16, 11), teile = [];
-  for (const [x, z, r, h] of liste) { teile.push([x, h - r * 0.75, z, r, r * 0.95]); teile.push([x + (rnd() - 0.5) * r * 0.9, h - r * 0.3, z + (rnd() - 0.5) * r * 0.6, r * 0.68, r * 0.66]); }
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), teile.length);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), ca = new THREE.Color('#62824f'), cb = new THREE.Color('#7f9c5f');
-  teile.forEach(([x, y, z, r, ry], i) => { mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(r, ry, r))); mesh.setColorAt(i, c.copy(ca).lerp(cb, rnd())); });
-  mesh.name = 'baeume'; return mesh;
+  for (let i = 0; i < 110; i++) { const x = -420 + rnd() * 840, z = -150 - rnd() * 200; const r = 4 + rnd() * 3.5; if (Math.abs(x - (0.6 + 0.172 * (1 - z))) < 0.27 * (75 - z)) continue;
+    liste.push([x, z, r, r * (2.2 + rnd() * 0.4), 0.35 * THREE.MathUtils.smoothstep(Math.hypot(x, z), 120, 320), 4, 9, 6]); }
+  for (let i = 0; i < 22; i++) { const sx = rnd() < 0.5 ? -1 : 1, x = sx * (190 + rnd() * 230), z = -130 + rnd() * 80; const r = 4 + rnd() * 3; liste.push([x, z, r, r * 2.35, 0.35, 4, 9, 6]); }
+  const daten = baeumeRechnen(liste, 23);
+  const g = new THREE.Group(); g.name = 'baeume';
+  const kroneMat = (teil('krone') || teil('hecke')).material, stammMat = (teil('stamm') || teil('hecke')).material;   // Materialien des Moduls → kein neuer Shader
+  g.add(new THREE.Mesh(zusammen(daten.map((d) => d.K)), kroneMat), new THREE.Mesh(zusammen(daten.map((d) => d.S)), stammMat));
+  return g;
 }
 { const aus = (r) => { const m = teil(r); if (m) m.visible = false; };      // robust, falls das Modul Teile umbenennt
   aus('rasen'); aus('feld'); aus('krone'); aus('stamm'); aus('laub'); aus('strasse'); aus('nachbarn');   // Bäume des Moduls stünden hier hinter dem Satz bzw. vor dem Haus
@@ -94,7 +144,7 @@ function baumreihe() {
 const WOHN = [...haus.wohnungen.values()];
 const FREI = WOHN.filter((w) => w.status === 'frei');
 zaehler.querySelector('span').textContent = `${FREI.length} von ${WOHN.length} frei`;
-const GLAS = [];
+const GLAS = [], GLAS_TH = [];
 for (const w of WOHN) {
   const mesh = w.gruppe.children.find((c) => c.userData.rolle === 'glas'); if (!mesh) continue;
   const u = { uLicht: { value: 0 }, uAus: { value: 0.2 }, uAn: { value: 2.3 } };
@@ -113,6 +163,17 @@ for (const w of WOHN) {
   mat.customProgramCacheKey = () => 'v16-glas';
   mesh.material = mat; GLAS.push({ w, u, mat });
 }
+{ // übriges Glas (Treppenhaus) auf denselben Shader wie die Wohnungsfenster; geht am Abend gestaffelt an
+  const schon = new Set(GLAS.map((g) => g.mat)); const u = { uLicht: { value: 0 }, uAus: { value: 0.2 }, uAn: { value: 1.6 } }; let mat = null;
+  haus.gruppe.traverse((o) => { if (o.userData?.rolle !== 'glas' || schon.has(o.material)) return;
+    if (!mat) { mat = o.material.clone(); mat.onBeforeCompile = GLAS[0].mat.onBeforeCompile; mat.customProgramCacheKey = () => 'v16-glas'; GLAS_TH.push({ u, mat });
+      const alt = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { alt(sh); Object.assign(sh.uniforms, u); }; }
+    o.material = mat; }); }
+// Weniger Shader-Varianten: Glasgeländer in einem Durchgang, Dachpflanzen weich (= Boden-Shader), Raffstore ohne Spiegelung (= Platten-Shader)
+haus.gruppe.traverse((o) => { const m = o.material; if (!m || !o.userData) return;
+  if (o.userData.rolle === 'glasgel' && !m.forceSinglePass) { m.forceSinglePass = true; m.needsUpdate = true; }
+  if (o.userData.rolle === 'pflanze' && m.flatShading) { m.flatShading = false; m.needsUpdate = true; }
+  if (o.userData.rolle === 'raff' && m.envMap) { m.envMap = null; m.needsUpdate = true; } });
 const WARM = new THREE.Color('#ffb562');
 for (const w of FREI) { w.overlay.material.color.copy(WARM); }
 
@@ -141,6 +202,7 @@ function setzeZeit(t, ohneUi = false) {
   renderer.toneMappingExposure = zwischen(t, 'bel');
   const nacht = ls(0.2, 1, t), licht = ls(0.42, 0.95, t);
   for (const g of GLAS) { g.u.uAus.value = THREE.MathUtils.lerp(0.2, 0.025, nacht); g.u.uLicht.value = g.w.status === 'frei' ? licht : 0; g.mat.envMapIntensity = THREE.MathUtils.lerp(1, 0.3, nacht); }
+  for (const g of GLAS_TH) { g.u.uAus.value = THREE.MathUtils.lerp(0.2, 0.03, nacht); g.u.uLicht.value = ls(0.35, 0.8, t); g.mat.envMapIntensity = THREE.MathUtils.lerp(1, 0.3, nacht); }
   const glanz = 0.12 * ls(0.55, 1, t);
   for (const w of FREI) { w.overlay.visible = glanz > 0.003; w.overlay.material.opacity = glanz; }
   if (ohneUi) return;
@@ -253,12 +315,18 @@ new ResizeObserver(groesse).observe(buehne);
 setzeZeit(ENDE ? 1 : 0); groesse();
 document.fonts?.ready.then(() => { rahmen(); if (bereit && !laeuft) zeichne(); });   // Satzhöhe steht erst mit der Schrift fest
 
-// ------------------------------------------------------------------ Start: Texturen → Shader (Abend- und Tag-Zustand) → einblenden → Selbstlauf
-Promise.all([haus.bereit, grund.bereit]).then(async () => {
+// ------------------------------------------------------------------ Start (schnell zum ersten 3D-Bild):
+// 1) Shader sofort übersetzen, während die Texturen noch laden (Abend-Zustand, damit alle Varianten dabei sind).
+// 2) Texturen da → Abend-Zustand einmal in ein 8×8-Feld zeichnen: Texturen hochgeladen, GPU-Pipelines angelegt (kein Ruckler, wenn die Fenster angehen).
+// 3) Tag zeichnen, einblenden, Regler läuft im selben Bild los.
+function abendFuerVorbereitung() { T = -1; setzeZeit(1, true); for (const w of FREI) w.overlay.visible = true; setzeKamera(R.L.phi); camera.updateMatrixWorld(); }
+abendFuerVorbereitung();
+const shaderFertig = (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).catch(() => {}).then(() => { window.__zeiten.shader = Math.round(performance.now()); });
+T = -1; setzeZeit(ENDE ? 1 : 0, true);
+Promise.all([haus.bereit, grund.bereit, shaderFertig]).then(() => {
   window.__zeiten.texturen = Math.round(performance.now());
-  T = -1; setzeZeit(1, true); for (const w of FREI) w.overlay.visible = true; setzeKamera(R.L.phi);   // Abend-Zustand nur zum Vorbereiten der Shader
-  try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch {}
-  window.__zeiten.shader = Math.round(performance.now());
+  abendFuerVorbereitung();
+  renderer.setViewport(0, 0, 8, 8); renderer.render(scene, camera); renderer.setViewport(0, 0, R.w, R.h);
   T = -1; setzeZeit(ENDE ? 1 : 0);
   bereit = true; zeichne();
   requestAnimationFrame(() => {

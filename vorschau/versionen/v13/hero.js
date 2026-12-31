@@ -24,6 +24,7 @@ try {
 renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ohne3d(); });
 richteRendererEin(renderer);
 renderer.toneMappingExposure = 1.06;
+renderer.debug.checkShaderErrors = Q.has('debug');   // keine synchronen Shader-Rückfragen beim ersten Bild (schneller); ?debug = an
 const leinwand = renderer.domElement;
 leinwand.setAttribute('aria-hidden', 'true');
 buehne.appendChild(leinwand);
@@ -59,6 +60,8 @@ scene.add(grund.gruppe, haus.gruppe);
 // Boden ruhiger: Rasen ums Haus, der weich in ein helles Feld bis zum Horizont übergeht (FELDKANTE = Haus an der Feldkante).
 // Ersetzt Rasenscheibe + dunklen Feldring des Moduls (deren Kante sah wie ein Planet aus). Hellere Hecken, keine Low-Poly-Bäume.
 const teil = (r) => grund.gruppe.children.find((m) => m.userData.rolle === r);
+// EIN Material für alle Flächen mit Farbe je Ecke (Boden, Gärten, Straße, Nachbarhäuser) = ein Shader
+const BODEN_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
 function bodenBauen(nah, fern) {
   // Ein Mesh, ohne Textur: Ringe (Ellipse längs zum Haus), Farbe je Ecke von „nah“ (Gärten) zu „fern“ (helles Feld)
   const RAD = [0, 6, 12, 18, 24, 30, 38, 48, 62, 85, 130, 220, 420, 900], N = 96, pos = [], col = [], idx = [];
@@ -69,50 +72,87 @@ function bodenBauen(nah, fern) {
   }
   for (let r = 0; r < RAD.length - 1; r++) for (let k = 0; k < N; k++) { const a = r * N + k, b = r * N + (k + 1) % N, c2 = (r + 1) * N + k, d = (r + 1) * N + (k + 1) % N; idx.push(a, b, c2, b, d, c2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, dithering: true })); m.name = 'boden'; return m;
+  const m = new THREE.Mesh(g, BODEN_MAT); m.name = 'boden'; return m;
 }
 { const aus = (r) => { const m = teil(r); if (m) m.visible = false; };      // robust, falls das Modul Teile umbenennt
   aus('rasen'); aus('feld'); aus('krone'); aus('stamm'); aus('laub'); aus('strasse'); aus('nachbarn');   // Bäume des Moduls stünden hier hinter dem Satz bzw. vor dem Haus
   grund.gruppe.add(bodenBauen(new THREE.Color('#9db27c'), new THREE.Color('#cdcba8')));
   const h = teil('hecke'); if (h && !h.material.map && h.material.color.r < 0.06) h.material.color.set('#4f7a3c'); }   // nur die alten, sehr dunklen Hecken aufhellen
 
-// ------------------------------------------------------------------ Umgebung: Gartenrasen, Gehweg + Straße, helle Nachbarhäuser, runde Bäume
-let _s = 7; const zufall = () => { _s = (_s * 16807) % 2147483647; return _s / 2147483647; };
-const BAEUME = [];      // [{ teile: [[mesh, index, matrix]], spitze: Vector3 }] – zum Freihalten der Textfläche
-function baeumeBauen(liste, mitStamm) {
-  // liste: [x, z, radius, hoehe]; Krone aus 1–2 glatten Kugeln (nicht eckig), Farbe leicht verschieden
-  const kugel = new THREE.SphereGeometry(1, 16, 11), teile = [];
-  liste.forEach(([x, z, r, h], b) => { teile.push([b, x, h - r * 0.75, z, r, r * 0.95, r]); if (r > 2) teile.push([b, x + (zufall() - 0.5) * r * 0.8, h - r * 0.35, z + (zufall() - 0.5) * r * 0.8, r * 0.7, r * 0.68, r * 0.7]); });
-  const kronen = new THREE.InstancedMesh(kugel, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), teile.length);
-  const q = new THREE.Quaternion(), c = new THREE.Color(), a = new THREE.Color('#6f9157'), b = new THREE.Color('#8aa765');
-  const eintrag = liste.map(([x, z, r, h]) => { const e = { teile: [], spitze: new THREE.Vector3(x, h, z), fuss: new THREE.Vector3(x, 0, z) }; BAEUME.push(e); return e; });
-  teile.forEach(([bi, x, y, z, sx, sy, sz], i) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)); kronen.setMatrixAt(i, m); kronen.setColorAt(i, c.copy(a).lerp(b, zufall())); eintrag[bi].teile.push([kronen, i, m]); });
-  const g = new THREE.Group(); g.add(kronen);
-  if (mitStamm) { const st = new THREE.CylinderGeometry(0.12, 0.18, 1, 7); st.translate(0, 0.5, 0);
-    const staemme = new THREE.InstancedMesh(st, new THREE.MeshStandardMaterial({ color: '#6b5a48', roughness: 1 }), liste.length);
-    liste.forEach(([x, z, r, h], i) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(1, h - r * 1.2, 1)); staemme.setMatrixAt(i, m); eintrag[i].teile.push([staemme, i, m]); }); g.add(staemme); }
-  return g;
+// ------------------------------------------------------------------ Bäume im Stil des Moduls (unregelmäßige Krone aus verformten Teilkronen,
+// Blatttextur und Rinde des Moduls). Alles in EIN Kronen- und EIN Stamm-Mesh, mit den Materialien des Moduls → keine zusätzlichen Shader.
+const TOENE = [[1.55, 1.65, 1.25], [1.35, 1.6, 1.05], [1.7, 1.7, 1.15], [1.25, 1.5, 1.2], [1.6, 1.55, 1.0]];
+const DUNST_C = new THREE.Color('#aebfc9');
+function rausch3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const h = (a, b, c) => { const q = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return q - Math.floor(q); };
+  const u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf), e = zf * zf * (3 - 2 * zf), l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(h(xi, yi, zi), h(xi + 1, yi, zi), u), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), w), l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), w), e);
 }
-// Bäume, die (im Querformat) hinter dem Satz/Knopf landen würden, ausblenden – der Text steht immer auf ruhigem Grund
-const NULL_M = new THREE.Matrix4().makeScale(0, 0, 0), bv = new THREE.Vector3();
+const fbm = (x, y, z) => rausch3(x, y, z) * 0.65 + rausch3(x * 2.3 + 7.1, y * 2.3 + 3.3, z * 2.3 - 5.7) * 0.35;
+const kl = (q, a, b) => Math.min(b, Math.max(a, q));
+const dunstig = (c, k) => (k > 0 ? [c[0] + (DUNST_C.r * 0.36 - c[0]) * k, c[1] + (DUNST_C.g * 0.36 - c[1]) * k, c[2] + (DUNST_C.b * 0.36 - c[2]) * k] : c);
+const sammler = () => ({ p: [], n: [], uv: [], c: [], i: [], anz: 0, v(px, py, pz, nx, ny, nz, u, w, f) { this.p.push(px, py, pz); this.n.push(nx, ny, nz); this.uv.push(u, w); this.c.push(f[0], f[1], f[2]); this.anz++; } });
+function teilKrone(s, c, r, segU, segV, kc, R, t, dunst, seed) {
+  const i0 = s.anz, tu = Math.max(1, Math.round(2 * Math.PI * r / 1.1)), tv = Math.max(1, Math.round(Math.PI * r / 1.1));
+  for (let iy = 0; iy <= segV; iy++) { const th = iy / segV * Math.PI;
+    for (let ix = 0; ix <= segU; ix++) { const ph = ix / segU * Math.PI * 2, dx = Math.sin(th) * Math.cos(ph), dy = Math.cos(th), dz = Math.sin(th) * Math.sin(ph);
+      const n = fbm(dx * 1.8 + seed, dy * 1.8 + seed * 0.37, dz * 1.8 - seed), rr = r * (1 + 0.48 * (n - 0.5));
+      const px = c[0] + dx * rr, py = c[1] + (dy < 0 ? dy * 0.8 : dy * 1.12) * rr, pz = c[2] + dz * rr;
+      let nx = (px - kc[0]) / R * 0.6 + dx * 0.4, ny = (py - kc[1]) / R * 0.6 + dy * 0.4, nz = (pz - kc[2]) / R * 0.6 + dz * 0.4; const nl = Math.hypot(nx, ny, nz) || 1;
+      const ao = 0.48 + 0.62 * kl((py - (kc[1] - R)) / (1.8 * R), 0, 1), innen = 0.68 + 0.32 * kl(Math.hypot(px - kc[0], py - kc[1], pz - kc[2]) / R, 0, 1), k = ao * innen * (0.88 + 0.24 * n);
+      s.v(px, py, pz, nx / nl, ny / nl, nz / nl, ix / segU * tu, iy / segV * tv, dunstig([t[0] * k, t[1] * k, t[2] * k], dunst)); } }
+  for (let iy = 0; iy < segV; iy++) for (let ix = 0; ix < segU; ix++) { const a = i0 + iy * (segU + 1) + ix, b = a + segU + 1; s.i.push(a, a + 1, b, a + 1, b + 1, b); }
+}
+function stamm(s, p0, p1, r0, r1, seg, f) {
+  const i0 = s.anz, L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+  for (let k = 0; k <= seg; k++) { const a = k / seg * Math.PI * 2, nx = Math.cos(a), nz = Math.sin(a);
+    s.v(p0[0] + nx * r0, p0[1], p0[2] + nz * r0, nx, 0, nz, k / seg * 2, 0, f); s.v(p1[0] + nx * r1, p1[1], p1[2] + nz * r1, nx, 0, nz, k / seg * 2, L / 1.2, f); }
+  for (let k = 0; k < seg; k++) { const A = i0 + k * 2, B = A + 1, C = A + 2, D = A + 3; s.i.push(A, D, C, A, B, D); }
+}
+// liste: [x, z, Radius, Höhe, Dunst 0…1, Teilkronen, segU, segV]; liefert je Baum fertige Daten (einmal gerechnet, schnell zusammenzufügen)
+function baeumeRechnen(liste, seed) {
+  let s0 = seed; const rnd = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647; };
+  return liste.map(([x, z, R, H, dunst = 0, nt = 4, segU = 9, segV = 6], bi) => {
+    const K = sammler(), S = sammler(), t = TOENE[bi % TOENE.length], kc = [x, H - R * 1.0, z], r0 = 0.08 + R * 0.045;
+    stamm(S, [x, -0.05, z], [x + (rnd() - 0.5) * R * 0.12, kc[1], z + (rnd() - 0.5) * R * 0.12], r0 * 1.15, r0 * 0.5, 6, dunstig([1, 0.95, 0.9], dunst));
+    const subs = [[kc[0], kc[1], kc[2], R * 0.7]];   // volle, eher hohe Krone (Laubbaum), nicht schirmförmig
+    for (let i = 1; i < nt; i++) { const a = i / (nt - 1) * Math.PI * 2 + (rnd() - 0.5) * 1.1, e = rnd() * 1.25 - 0.45, d = R * (0.4 + rnd() * 0.2);
+      subs.push([kc[0] + Math.cos(a) * Math.cos(e) * d, kc[1] + Math.sin(e) * d * 1.05, kc[2] + Math.sin(a) * Math.cos(e) * d, R * (0.45 + rnd() * 0.16)]); }
+    for (const [cx, cy, cz, r] of subs) teilKrone(K, [cx, cy, cz], r, segU, segV, kc, R, t, dunst, rnd() * 50);
+    return { K, S, spitze: new THREE.Vector3(x, H, z), fuss: new THREE.Vector3(x, 0, z) };
+  });
+}
+function zusammen(teile) {
+  const p = [], n = [], uv = [], c = [], idx = []; let off = 0;
+  for (const s of teile) { p.push(...s.p); n.push(...s.n); uv.push(...s.uv); c.push(...s.c); for (const i of s.i) idx.push(i + off); off += s.anz; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); return g;
+}
+
+// ------------------------------------------------------------------ Umgebung: Gartenrasen, Gehweg + Straße, helle Nachbarhäuser, Bäume
+let _s = 7; const zufall = () => { _s = (_s * 16807) % 2147483647; return _s / 2147483647; };
+const kroneMat = (teil('krone') || teil('hecke')).material, stammMat = (teil('stamm') || teil('hecke')).material;   // Materialien des Moduls
+const baumKronen = new THREE.Mesh(new THREE.BufferGeometry(), kroneMat), baumStaemme = new THREE.Mesh(new THREE.BufferGeometry(), stammMat);
+baumKronen.frustumCulled = baumStaemme.frustumCulled = false;
+let BAUM_DATEN = [], baumSchluessel = '';
+const bv = new THREE.Vector3();
+// Bäume, die (im Querformat) hinter dem Satz/Knopf landen würden, weglassen – der Text steht immer auf ruhigem Grund
 function textFreiHalten() {
   const kasten = R.L === LAYOUT.quer ? block.querySelector('.text').getBoundingClientRect() : null, r0 = block.getBoundingClientRect();
-  const geaendert = new Set();
-  for (const e of BAEUME) {
-    let weg = false;
-    if (kasten) { bv.copy(e.spitze).project(camera); const x = (bv.x + 1) / 2 * R.w, y1 = (1 - bv.y) / 2 * R.h; bv.copy(e.fuss).project(camera); const y2 = (1 - bv.y) / 2 * R.h;
-      weg = x < kasten.right - r0.left + 60 && y2 > kasten.top - r0.top - 30 && y1 < kasten.bottom - r0.top + 30; }
-    for (const [mesh, i, m] of e.teile) { mesh.setMatrixAt(i, weg ? NULL_M : m); geaendert.add(mesh); }
-  }
-  for (const mesh of geaendert) mesh.instanceMatrix.needsUpdate = true;
+  const sichtbar = BAUM_DATEN.map((e) => { if (!kasten) return true; bv.copy(e.spitze).project(camera); const x = (bv.x + 1) / 2 * R.w, y1 = (1 - bv.y) / 2 * R.h;
+    bv.copy(e.fuss).project(camera); const y2 = (1 - bv.y) / 2 * R.h; return !(x < kasten.right - r0.left + 60 && y2 > kasten.top - r0.top - 30 && y1 < kasten.bottom - r0.top + 30); });
+  const schluessel = sichtbar.map((b) => (b ? 1 : 0)).join(''); if (schluessel === baumSchluessel) return; baumSchluessel = schluessel;
+  const auswahl = BAUM_DATEN.filter((e, i) => sichtbar[i]);
+  baumKronen.geometry.dispose(); baumStaemme.geometry.dispose();
+  baumKronen.geometry = zusammen(auswahl.map((e) => e.K)); baumStaemme.geometry = zusammen(auswahl.map((e) => e.S));
 }
 function umgebungBauen() {
   const g = new THREE.Group(); g.name = 'umgebung';
-  // flache Flächen in EINEM Mesh (Farbe je Ecke): Gartenrasen, Gehwege, Straße, Mittellinie. Die Straße läuft nach Westen
-  // (hinter dem Satz) weich ins Feld aus, damit der Text ruhig steht.
-  const pos = [], col = [], idx = [], c = new THREE.Color(), c2 = new THREE.Color(), feldC = new THREE.Color('#cdcba8');
-  const flaeche = (x0, z0, x1, z1, y, farbe, aus0 = 0, aus1 = 0) => { const i = pos.length / 3; pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
-    c.set(farbe).lerp(feldC, aus0); c2.set(farbe).lerp(feldC, aus1); for (const k of [c, c2, c2, c]) col.push(k.r, k.g, k.b); idx.push(i, i + 2, i + 1, i, i + 3, i + 2); };
+  // flache Flächen + Nachbarhäuser in EINEM Mesh (Farbe je Ecke). Die Straße läuft nach Westen (hinter dem Satz) weich ins Feld aus.
+  const pos = [], nor = [], col = [], idx = [], c = new THREE.Color(), c2 = new THREE.Color(), feldC = new THREE.Color('#cdcba8');
+  const viereck = (P, n, f0, f1 = f0) => { const i = pos.length / 3; for (let k = 0; k < 4; k++) { pos.push(...P[k]); nor.push(...n); const f = k === 0 || k === 3 ? f0 : f1; col.push(f.r, f.g, f.b); } idx.push(i, i + 2, i + 1, i, i + 3, i + 2); };
+  const flaeche = (x0, z0, x1, z1, y, farbe, aus0 = 0, aus1 = 0) => viereck([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], c.set(farbe).lerp(feldC, aus0).clone(), c2.set(farbe).lerp(feldC, aus1).clone());
   const ausblenden = (x) => THREE.MathUtils.smoothstep(-x, 25, 115);
   flaeche(-20.3, 0.2, 20.3, 15.4, 0.012, '#86aa62');                               // Gärten (innerhalb der Hecken)
   for (let x = -160; x < 420; x += 20) { const a0 = ausblenden(x), a1 = ausblenden(x + 20);
@@ -120,34 +160,40 @@ function umgebungBauen() {
     flaeche(x, -36.2, x + 20, -29.0, 0.03, '#a6a6a1', a0, a1);                     // Straße
     flaeche(x, -38.6, x + 20, -36.2, 0.05, '#dcd6ca', a0, a1); }                   // Gehweg gegenüber
   for (let x = -30; x < 420; x += 9) flaeche(x, -32.7, x + 4.5, -32.5, 0.06, '#f4f2ec');   // Mittellinie
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, dithering: true })));
-  // helle Nachbarhäuser wie Klötze aus einem Architekturmodell: [x, z, Breite, Tiefe, Traufhöhe, Dachhöhe]
-  const HAEUSER = [[-30, -57, 13, 10, 6, 3.4], [-3, -59, 16, 11, 8.5, 0], [24, -56, 12, 10, 6, 3.2], [50, -58, 14, 10, 6.5, 3.4], [78, -56, 12, 10, 6, 3.2], [106, -59, 16, 11, 8.5, 0],
-    [12, -81, 14, 10, 6.5, 3.4], [42, -79, 12, 10, 6, 3.2], [72, -81, 15, 11, 8, 0]];
-  const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
-  const prisma = new THREE.BufferGeometry(); prisma.setAttribute('position', new THREE.Float32BufferAttribute([
-    -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 1, 0, -0.5, 0, 0.5, 0.5, 1, 0, -0.5, 1, 0,          // Dachfläche Süd
-    0.5, 0, -0.5, -0.5, 0, -0.5, -0.5, 1, 0, 0.5, 0, -0.5, -0.5, 1, 0, 0.5, 1, 0,      // Dachfläche Nord
-    -0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0, 0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 1, 0], 3));   // Giebel
-  prisma.computeVertexNormals();
-  const koerper = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: '#f2eee7', roughness: 0.95 }), HAEUSER.length);
-  const mitDach = HAEUSER.filter((h) => h[5] > 0); const daecher = new THREE.InstancedMesh(prisma, new THREE.MeshStandardMaterial({ color: '#d9d2c7', roughness: 0.9, side: THREE.DoubleSide }), mitDach.length);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-  HAEUSER.forEach(([x, z, w, d, h], i) => koerper.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(w, h, d))));
-  mitDach.forEach(([x, z, w, d, h, dh], i) => daecher.setMatrixAt(i, m.compose(new THREE.Vector3(x, h, z), q, new THREE.Vector3(w + 0.6, dh, d + 0.6))));
-  g.add(koerper, daecher);
-  // Straßenbäume (mit Stamm) und Baumreihen weit hinten
-  const strasse = []; for (let x = 44; x <= 140; x += 16) strasse.push([x + (zufall() - 0.5) * 2, -25.2, 1.7 + zufall() * 0.4, 5.6 + zufall() * 0.8]);
-  g.add(baeumeBauen(strasse, true));
-  const fern = [];
-  for (let i = 0; i < 72; i++) { const x = -420 + zufall() * 500, z = -95 - zufall() * 210, r = 3.4 + zufall() * 2.6; fern.push([x, z, r, r * 2.1]); }
-  for (let i = 0; i < 20; i++) { const x = -380 + zufall() * 230, z = -90 + zufall() * 160, r = 3.4 + zufall() * 2.4; fern.push([x, z, r, r * 2.1]); }
-  g.add(baeumeBauen(fern, false));
+  // helle Nachbarhäuser wie Klötze eines Architekturmodells: [x, z, Breite, Tiefe, Traufhöhe, Dachhöhe]
+  const wand = new THREE.Color('#f2eee7'), dach = new THREE.Color('#d9d2c7');
+  for (const [x, z, w, d, h, dh] of [[-30, -57, 13, 10, 6, 3.4], [-3, -59, 16, 11, 8.5, 0], [24, -56, 12, 10, 6, 3.2], [50, -58, 14, 10, 6.5, 3.4], [78, -56, 12, 10, 6, 3.2], [106, -59, 16, 11, 8.5, 0],
+    [12, -81, 14, 10, 6.5, 3.4], [42, -79, 12, 10, 6, 3.2], [72, -81, 15, 11, 8, 0]]) {
+    const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
+    viereck([[x0, 0, z1], [x1, 0, z1], [x1, h, z1], [x0, h, z1]], [0, 0, 1], wand); viereck([[x1, 0, z0], [x0, 0, z0], [x0, h, z0], [x1, h, z0]], [0, 0, -1], wand);
+    viereck([[x0, 0, z0], [x0, 0, z1], [x0, h, z1], [x0, h, z0]], [-1, 0, 0], wand); viereck([[x1, 0, z1], [x1, 0, z0], [x1, h, z0], [x1, h, z1]], [1, 0, 0], wand);
+    if (dh > 0) { const L = Math.hypot(d / 2, dh), ue = 0.3;
+      viereck([[x0 - ue, h, z1 + ue], [x1 + ue, h, z1 + ue], [x1 + ue, h + dh, z], [x0 - ue, h + dh, z]], [0, d / 2 / L, dh / L], dach);
+      viereck([[x1 + ue, h, z0 - ue], [x0 - ue, h, z0 - ue], [x0 - ue, h + dh, z], [x1 + ue, h + dh, z]], [0, d / 2 / L, -dh / L], dach);
+      viereck([[x0, h, z0], [x0, h, z1], [x0, h + dh, z], [x0, h + dh, z]], [-1, 0, 0], wand); viereck([[x1, h, z1], [x1, h, z0], [x1, h + dh, z], [x1, h + dh, z]], [1, 0, 0], wand);
+    } else viereck([[x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0]], [0, 1, 0], dach);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+  // eigenes Material nur wegen polygonOffset (kein Define) → derselbe Shader wie der Boden
+  g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
+  // Bäume: Straßenbäume (größer, 6 Teilkronen) + Baumreihen in der Ferne (Luftperspektive), unregelmäßig wie die Bäume des Moduls
+  const liste = [];
+  for (let x = 44; x <= 140; x += 16) liste.push([x + (zufall() - 0.5) * 2, -25.2, 2.0 + zufall() * 0.5, 6.2 + zufall() * 0.9, 0.1, 6, 11, 7]);
+  for (let i = 0; i < 72; i++) { const x = -420 + zufall() * 500, z = -95 - zufall() * 210, r = 3.4 + zufall() * 2.6, d = Math.hypot(x, z); liste.push([x, z, r, r * 2.35, 0.5 * THREE.MathUtils.smoothstep(d, 60, 260), 4, 9, 6]); }
+  for (let i = 0; i < 20; i++) { const x = -380 + zufall() * 230, z = -90 + zufall() * 160, r = 3.4 + zufall() * 2.4, d = Math.hypot(x, z); liste.push([x, z, r, r * 2.35, 0.5 * THREE.MathUtils.smoothstep(d, 60, 260), 4, 9, 6]); }
+  BAUM_DATEN = baeumeRechnen(liste, 11);
+  g.add(baumKronen, baumStaemme);
   return g;
 }
 scene.add(umgebungBauen());
+
 haus.setzeSonne(206, 36); haus.sonne.intensity = 2.7; haus.hemi.intensity = 1.15;
+// Weniger Shader-Varianten: Glasgeländer in einem Durchgang (statt zwei), Dachpflanzen weich schattiert (= gleicher Shader wie der Boden)
+haus.gruppe.traverse((o) => { const m = o.material; if (!m || !o.userData) return;
+  if (o.userData.rolle === 'glasgel' && !m.forceSinglePass) { m.forceSinglePass = true; m.needsUpdate = true; }
+  if (o.userData.rolle === 'pflanze' && m.flatShading) { m.flatShading = false; m.needsUpdate = true; }
+  if (o.userData.rolle === 'raff' && m.envMap) { m.envMap = null; m.needsUpdate = true; } });   // Raffstore-Lamellen ohne Himmelsspiegelung = Shader der Bodenplatten
 const G = haus.geschosse;                         // [EG, 1. OG, 2. OG, Staffelgeschoss]
 const BASIS = [0, 3.05, 6.05];                    // Unterkante der Geschossbänder (aus dem Modul)
 const kontakt = haus.gruppe.getObjectByName('kontaktschatten');
@@ -169,20 +215,19 @@ const absteckung = (() => {
   const X = 15, Z = 6.5, U = 2.6;
   band(-X - U, Z, X + U, Z, 0.16); band(-X - U, -Z, X + U, -Z, 0.16); band(-X, -Z - U, -X, Z + U, 0.16); band(X, -Z - U, X, Z + U, 0.16);
   band(-8, -Z, -8, 2.9, 0.1); band(8, -Z, 8, 2.9, 0.1); band(-8, 2.9, 8, 2.9, 0.1);       // Staffelgeschoss (feiner)
+  const pflock = (x, z) => { const b2 = 0.05, hh = 0.6; for (const [ax, az, bx, bz] of [[x - b2, z + b2, x + b2, z + b2], [x + b2, z - b2, x - b2, z - b2], [x - b2, z - b2, x - b2, z + b2], [x + b2, z + b2, x + b2, z - b2]]) {
+    const i = pos.length / 3; pos.push(ax, 0, az, bx, 0, bz, bx, hh, bz, ax, hh, az); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); } };   // weiße Absteckpflöcke
+  for (const [x, z] of [[-X - U, Z], [X + U, Z], [-X - U, -Z], [X + U, -Z], [-X, Z + U], [X, Z + U], [-X, -Z - U], [X, -Z - U]]) pflock(x, z);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
   const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
   const linien = new THREE.Mesh(geo, mat); linien.renderOrder = 1; g.add(linien);
-  const pflockGeo = new THREE.BoxGeometry(0.09, 0.55, 0.09); pflockGeo.translate(0, 0.275, 0);
-  const pfloecke = new THREE.InstancedMesh(pflockGeo, new THREE.MeshStandardMaterial({ color: '#c9a678', roughness: 0.9, transparent: true }), 8);
-  [[-X - U, Z], [X + U, Z], [-X - U, -Z], [X + U, -Z], [-X, Z + U], [X, Z + U], [-X, -Z - U], [X, -Z - U]].forEach(([x, z], i) => pfloecke.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0, z)));
-  g.add(pfloecke);
-  // Baufeld: offene Erde unter dem künftigen Haus (weicher Rand über eine kleine Canvas-Textur)
+  // Baufeld: offene Erde (unbeleuchtet wie der Kontaktschatten des Moduls → derselbe Shader), weicher Rand über eine kleine Canvas-Textur
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const cx = cv.getContext('2d');
   cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 64); cx.filter = 'blur(5px)'; cx.fillStyle = '#fff'; cx.fillRect(10, 10, 108, 44);
   const alpha = new THREE.CanvasTexture(cv);
-  const erdeMat = new THREE.MeshStandardMaterial({ color: '#b59d76', roughness: 1, transparent: true, alphaMap: alpha, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const erdeMat = new THREE.MeshBasicMaterial({ color: '#c3aa82', alphaMap: alpha, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const erde = new THREE.Mesh(new THREE.PlaneGeometry(36, 20), erdeMat); erde.rotation.x = -Math.PI / 2; erde.position.set(0, 0.01, 0.6); erde.renderOrder = -2; g.add(erde);
-  g.userData.setze = (a) => { mat.opacity = 0.92 * a; pfloecke.material.opacity = a; erdeMat.opacity = a; g.visible = a > 0.003; };
+  g.userData.setze = (a) => { mat.opacity = 0.92 * a; erdeMat.opacity = a; g.visible = a > 0.003; };
   return g;
 })();
 scene.add(absteckung);
@@ -286,13 +331,18 @@ new ResizeObserver(groesse).observe(buehne);
 groesse();
 document.fonts?.ready.then(() => { rahmen(); if (bereit && !laeuft) zeichne(); });   // Satzhöhe steht erst mit der Schrift fest
 
-// ------------------------------------------------------------------ Start: Texturen da → Shader vorbereiten → einblenden → Aufbau
-Promise.all([haus.bereit, grund.bereit]).then(async () => {
+// ------------------------------------------------------------------ Start (schnell zum ersten 3D-Bild):
+// 1) Shader sofort übersetzen lassen, während Texturen noch laden (Endzustand sichtbar, damit alle Varianten dabei sind).
+// 2) Texturen da → Endzustand einmal in ein 8×8-Feld zeichnen: lädt Texturen hoch und legt die GPU-Pipelines an, kostet fast keine Pixel.
+// 3) Startzustand zeichnen, einblenden, Aufbau läuft im selben Bild los.
+function endzustandFuerVorbereitung() { zustand(99, true); for (const w of FREI) { w.overlay.visible = w.umriss.visible = true; } absteckung.visible = true; setzeKamera(R.L.phi); camera.updateMatrixWorld(); }
+endzustandFuerVorbereitung();
+const shaderFertig = (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).catch(() => {}).then(() => { window.__zeiten.shader = Math.round(performance.now()); });
+zustand(SOFORT ? 99 : 0, true);
+Promise.all([haus.bereit, grund.bereit, shaderFertig]).then(() => {
   window.__zeiten.texturen = Math.round(performance.now());
-  zustand(99, true); for (const w of FREI) { w.overlay.visible = w.umriss.visible = true; } absteckung.visible = true; setzeKamera(R.L.phi);   // Endzustand nur zum Vorbereiten der Shader
-  try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch {}
-  window.__zeiten.shader = Math.round(performance.now());
-  renderer.render(scene, camera);                 // unsichtbares Aufwärmbild mit fertigem Haus: Texturen sind hochgeladen, kein Ruckler beim Wachsen
+  endzustandFuerVorbereitung();
+  renderer.setViewport(0, 0, 8, 8); renderer.render(scene, camera); renderer.setViewport(0, 0, R.w, R.h);
   zustand(SOFORT ? 99 : 0);
   if (SOFORT) hinweis.classList.add('an');
   bereit = true; zeichne();
