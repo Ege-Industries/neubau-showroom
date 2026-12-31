@@ -94,5 +94,11 @@
   "titel": "Grundriss in 3D, WE 08",
   "satz": "Die ganze Wohnung als Puppenhaus: Wohnen mit Küche, Diele, Schlafen, Zimmer 2, Bad, Balkon. Steckt jetzt in den Versionen 7 bis 12.",
   "zeit": "31.12. 14:10"
+ },
+ {
+  "bild": "img/20261231-142503-v1-quer.jpg",
+  "titel": "Haus FELDKANTE, Endbild überarbeitet",
+  "satz": "Fehler behoben (heller Rand, Punkte im Glas, Bäume am Horizont, Fahrrad), lebendiger gegradet. Die übrigen Hausbilder rendern jetzt.",
+  "zeit": "31.12. 14:25"
  }
 ]
