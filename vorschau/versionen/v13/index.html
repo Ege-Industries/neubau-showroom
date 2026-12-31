@@ -112,13 +112,16 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 @media (max-width:760px){[data-block="kaeufer"] .drei{grid-template-columns:1fr;gap:26px;margin-top:30px}[data-block="kaeufer"] .karte img{aspect-ratio:16/9}}
 </style>
 
-<!-- ===== Block: geld (Warum das Geld bringt) ===== -->
+<!-- ===== Block: geld (Warum das funktioniert) ===== -->
 <style>
 [data-block="geld"]{padding:clamp(64px,9vw,120px) 0}
 [data-block="geld"] .vier{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
 [data-block="geld"] .vier div{border-top:1.5px solid var(--tinte);padding-top:20px}
-[data-block="geld"] .vier b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em}
+[data-block="geld"] .vier b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em;line-height:1.3;text-wrap:balance}
 [data-block="geld"] .vier span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
+[data-block="geld"] .vier small{display:block;color:var(--leise);font-size:13.5px;line-height:1.5;margin-top:12px}
+[data-block="geld"] .vier small a{white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2.5px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:color .2s,text-decoration-color .2s}
+[data-block="geld"] .vier small a:hover{color:var(--tinte);text-decoration-color:currentColor}
 @media (max-width:1100px){[data-block="geld"] .vier{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
 @media (max-width:760px){[data-block="geld"] .vier{grid-template-columns:1fr;gap:22px;margin-top:30px}}
 </style>
@@ -228,12 +231,12 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 </div></section>
 
 <section data-block="geld" id="geld"><div class="huelle">
-  <h2>Warum das Geld bringt.</h2>
+  <h2>Warum das funktioniert.</h2>
   <div class="vier">
-    <div><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></div>
-    <div><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></div>
-    <div><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></div>
-    <div><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></div>
+    <div><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></div>
+    <div><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></div>
+    <div><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="#kaeufer">Im Beispiel ansehen&nbsp;→</a></small></div>
+    <div><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></div>
   </div>
 </div></section>
 

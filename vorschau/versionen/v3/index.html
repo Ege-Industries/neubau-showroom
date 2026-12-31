@@ -155,10 +155,13 @@ figcaption{font-size:13px;color:var(--leise);margin-top:8px}
 /* Geld */
 .geld{background:var(--karte);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
 .geld .huelle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:56px;align-items:start}
-.gruende{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.gruende{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:36px 24px}
 .gruende li{border-top:3px solid var(--gruen);padding-top:16px}
 .gruende b{display:block;font-size:22px;line-height:1.2;margin-bottom:6px}
 .gruende span{color:var(--leise)}
+.gruende .beleg{display:block;font-size:14px;line-height:1.5;color:var(--leise);margin-top:10px}
+.gruende .beleg a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(95,104,117,.5)}
+.gruende .beleg a:hover{color:var(--gruen);text-decoration-color:currentColor}
 
 /* Ablauf */
 .weg-liste{list-style:none;margin:52px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;position:relative}
@@ -291,6 +294,7 @@ footer a:hover{color:var(--tinte)}
   .gruende{grid-template-columns:1fr;gap:18px}
   .gruende li{padding-top:12px}
   .gruende b{font-size:20px}
+  .gruende .beleg{font-size:13.5px;margin-top:6px}
   .weg-liste{grid-template-columns:1fr;gap:30px;margin-top:34px}
   .weg-liste::before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto}
   .weg-liste li{display:grid;grid-template-columns:56px 1fr;column-gap:18px}
@@ -457,7 +461,7 @@ footer a:hover{color:var(--tinte)}
           <figure><img src="img/schritt-turm-nah.webp" alt="Musterhaus mit einer gewählten Etage, daneben Preis und Status" loading="lazy" width="680" height="425"><figcaption>Musterprojekt Hafenkrone, frei erfunden</figcaption></figure>
         </div>
       </li>
-      <li class="paar">
+      <li class="paar" id="anfrage-beispiel">
         <div class="vorher">
           <span class="marke-v">Heute</span>
           <div class="skizze">
@@ -508,14 +512,14 @@ footer a:hover{color:var(--tinte)}
   </div>
 </section>
 
-<section class="teil geld" id="geld" data-abschnitt="Warum das Geld bringt">
+<section class="teil geld" id="geld" data-abschnitt="Warum das funktioniert">
   <div class="huelle">
-    <h2>Warum das Geld bringt.</h2>
+    <h2>Warum das funktioniert.</h2>
     <ul class="gruende">
-      <li><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></li>
-      <li><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></li>
-      <li><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></li>
-      <li><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></li>
+      <li><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small class="beleg">38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></li>
+      <li><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small class="beleg">In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25" target="_blank" rel="noopener">BBSR, Daten von 2011</a>)</small></li>
+      <li><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small class="beleg"><a href="#anfrage-beispiel">Im Beispiel ausprobieren →</a></small></li>
+      <li><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small class="beleg">Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></li>
     </ul>
   </div>
 </section>

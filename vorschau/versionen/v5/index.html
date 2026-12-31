@@ -82,6 +82,9 @@ figcaption{position:absolute;right:10px;bottom:10px;font-size:12px;line-height:1
 .vier li{border-top:2px solid var(--tinte);padding-top:18px}
 .vier h3{font-size:22px;margin-bottom:8px;letter-spacing:-.01em}
 .vier p{color:var(--grau)}
+.vier .beleg{display:block;font-size:14px;line-height:1.5;color:var(--grau);margin-top:10px}
+.vier .beleg a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(94,86,78,.5)}
+.vier .beleg a:hover{color:var(--tinte);text-decoration-color:var(--licht)}
 
 /* ---------- Ablauf ---------- */
 #ablauf h2{margin-bottom:clamp(36px,5vw,60px)}
@@ -191,6 +194,7 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
   .vier{grid-template-columns:1fr;gap:22px}
   .vier li{padding-top:14px}
   .vier h3{font-size:20px;margin-bottom:4px}
+  .vier .beleg{font-size:13.5px;margin-top:6px}
   .weg{grid-template-columns:1fr;gap:28px}
   .weg::before{left:8px;right:auto;top:10px;bottom:10px;width:2px;height:auto}
   .weg li{padding:0 0 0 40px}
@@ -269,12 +273,12 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
 </div></section>
 
 <section id="geld"><div class="huelle geld">
-  <h2>Warum das Geld bringt.</h2>
+  <h2>Warum das funktioniert.</h2>
   <ul class="vier">
-    <li><h3>Schneller verkaufen</h3><p>Käufer sehen sofort, was frei ist.</p></li>
-    <li><h3>Vorverkauf für die Bank</h3><p>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</p></li>
-    <li><h3>Jeder Monat kostet Zinsen</h3><p>Wer früher verkauft, zahlt weniger.</p></li>
-    <li><h3>Weniger Restanten</h3><p>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</p></li>
+    <li><h3>Käufer sehen die Wohnung, bevor sie steht.</h3><p>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</p><small class="beleg">38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></li>
+    <li><h3>Käufer können überall wohnen.</h3><p>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</p><small class="beleg">In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25" target="_blank" rel="noopener">BBSR, Daten von 2011</a>)</small></li>
+    <li><h3>Ihr Vertrieb ruft vorbereitet an.</h3><p>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</p><small class="beleg"><a href="../../hafenkrone/">Im Beispiel ausprobieren <span class="pfeil">→</span></a></small></li>
+    <li><h3>Früher verkauft heißt weniger Zinsen.</h3><p>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</p><small class="beleg">Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></li>
   </ul>
 </div></section>
 

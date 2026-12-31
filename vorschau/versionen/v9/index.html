@@ -176,6 +176,10 @@ figcaption{font-size:13px;color:var(--leise);margin-top:9px}
 .gruende li{border-top:3px solid var(--gruen);padding-top:18px}
 .gruende b{display:block;font-size:21px;line-height:1.25;margin-bottom:8px}
 .gruende span{color:var(--leise);display:block;max-width:400px}
+.gruende small{display:block;color:var(--leise);font-size:14px;line-height:1.45;margin-top:10px;max-width:400px}
+.gruende small a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.gruende small a:hover{color:var(--tinte)}
+.gruende small a.zum-beispiel{color:var(--gruen);font-weight:700;font-size:15px}
 
 /* Ablauf */
 .weg-liste{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;position:relative}
@@ -318,6 +322,7 @@ footer a:hover{color:var(--tinte)}
   .gruende{grid-template-columns:1fr;gap:22px}
   .gruende li{padding-top:13px}
   .gruende b{font-size:19.5px;margin-bottom:4px}
+  .gruende small{font-size:13.5px;margin-top:7px}
   .weg-liste{grid-template-columns:1fr;gap:30px;margin-top:34px}
   .weg-liste::before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto}
   .weg-liste li{display:grid;grid-template-columns:56px 1fr;column-gap:18px}
@@ -449,7 +454,7 @@ footer a:hover{color:var(--tinte)}
           </figure>
         </div>
       </li>
-      <li class="paar">
+      <li class="paar" id="anfrage-beispiel">
         <div class="vorher">
           <span class="marke-v">Heute</span>
           <div class="skizze">
@@ -500,14 +505,14 @@ footer a:hover{color:var(--tinte)}
   </div>
 </section>
 
-<section class="teil geld" id="geld" data-abschnitt="Warum das Geld bringt">
+<section class="teil geld" id="geld" data-abschnitt="Warum das funktioniert">
   <div class="huelle">
-    <h2>Warum das Geld bringt.</h2>
+    <h2>Warum das funktioniert.</h2>
     <ul class="gruende">
-      <li><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></li>
-      <li><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></li>
-      <li><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></li>
-      <li><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></li>
+      <li><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></li>
+      <li><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></li>
+      <li><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a class="zum-beispiel" href="#anfrage-beispiel">Im Beispiel ausprobieren →</a></small></li>
+      <li><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></li>
     </ul>
   </div>
 </section>

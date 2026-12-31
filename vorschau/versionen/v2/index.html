@@ -159,6 +159,9 @@ h2{font-size:clamp(30px,2.2vw + 10px,44px);line-height:1.12;font-weight:750;lett
 .geld li svg{width:34px;height:34px;color:var(--messing);margin-bottom:6px}
 .geld li b{font-size:22px;line-height:1.2;letter-spacing:-.01em}
 .geld li span{color:var(--grau)}
+.geld li .beleg{font-size:14px;line-height:1.5;color:var(--grau);margin-top:6px;padding-top:12px;border-top:1px solid var(--linie)}
+.geld li .beleg a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(91,99,114,.5)}
+.geld li .beleg a:hover{color:var(--tinte);text-decoration-color:currentColor}
 
 /* Ablauf */
 .ablauf{background:var(--karte);border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}
@@ -290,6 +293,7 @@ footer nav{display:flex;gap:22px}
   .geld li svg{position:absolute;left:18px;top:20px;width:28px;height:28px;margin:0}
   .geld li b{font-size:18.5px}
   .geld li span{font-size:16px;line-height:1.4}
+  .geld li .beleg{font-size:13.5px;margin-top:6px;padding-top:8px}
   .ablauf .kopfzeile{flex-direction:column;align-items:flex-start;gap:20px;margin-bottom:28px}
   .null{padding:12px 16px}.null strong{font-size:32px}.null span{font-size:16px}
   .weg{grid-template-columns:1fr;gap:20px}
@@ -401,14 +405,14 @@ footer nav{display:flex;gap:22px}
   </div>
 </section>
 
-<section class="block geld" id="geld" data-lesbar="Warum das Geld bringt">
+<section class="block geld" id="geld" data-lesbar="Warum das funktioniert">
   <div class="huelle">
-    <h2>Warum das Geld bringt.</h2>
+    <h2>Warum das funktioniert.</h2>
     <ul>
-      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></svg><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></li>
-      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 16 5l12 7M7 13v11M13 13v11M19 13v11M25 13v11M4 27h24"/></svg><b>Vorverkauf für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></li>
-      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6"/></svg><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></li>
-      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 28V6h14v22M9 28h14M13 11h2M17 11h2M13 16h2M17 16h2M13 21h2"/><path d="M17 21h2" stroke="#2e9d6a"/></svg><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16s5-8.5 13-8.5S29 16 29 16s-5 8.5-13 8.5S3 16 3 16z"/><circle cx="16" cy="16" r="4"/></svg><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small class="beleg">38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28.5s-9-8.3-9-15a9 9 0 0 1 18 0c0 6.7-9 15-9 15z"/><circle cx="16" cy="13.5" r="3.2"/></svg><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small class="beleg">In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25" target="_blank" rel="noopener">BBSR, Daten von 2011</a>)</small></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5h4l2 6.5-3 2a15 15 0 0 0 7.5 7.5l2-3 6.5 2v4a2.5 2.5 0 0 1-2.5 2.5C14.5 26 6 17.5 6 7a2.5 2.5 0 0 1 2.5-2.5z"/></svg><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small class="beleg"><a href="#start">Im Beispiel ausprobieren →</a></small></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 16 5l12 7M7 13v11M13 13v11M19 13v11M25 13v11M4 27h24"/></svg><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small class="beleg">Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></li>
     </ul>
   </div>
 </section>
