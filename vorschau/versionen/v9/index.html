@@ -55,18 +55,18 @@ p{margin:0;text-wrap:pretty}
 
 /* rechts: mit Neubaublick (Hausbild, Platzhalter solange es fehlt) */
 .nb{background:var(--nb-grund,var(--sand));container-type:size}
-.haus{position:absolute;top:0;right:0;height:100%;aspect-ratio:2400/1600;background:var(--sand)}
-.haus img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
+/* Bild füllt immer die ganze Fläche (auf Breite oder Höhe skaliert, Rest beschnitten); Umrisse und Schilder wandern mit */
+.haus{position:absolute;top:50%;left:50%;width:max(100cqw,150cqh);aspect-ratio:2400/1600;transform:translate(-50%,-50%);background:var(--sand)}
+.haus img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .haus.fehlt img{display:none}
-@container (aspect-ratio < 1.5){
-  .haus{top:50%;right:auto;left:50%;height:auto;width:max(100cqw,150cqh);transform:translate(-50%,-50%)}
-  .haus img{-webkit-mask-image:none;mask-image:none}
-}
 .platzhalter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:600;color:var(--sand-text);letter-spacing:.02em;white-space:nowrap}
 .da>.platzhalter{display:none}
 .umrisse{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.umrisse polygon{stroke:rgba(255,255,255,.8);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.umrisse .frei{fill:rgba(47,174,116,.2)} .umrisse .reserviert{fill:rgba(231,164,51,.28)} .umrisse .verkauft{fill:rgba(214,95,78,.22)}
+/* Alle Wohnungen nur leicht getönt, kräftig nur die mit Schild und die berührte */
+.umrisse polygon{stroke:rgba(255,255,255,.75);stroke-width:1.1;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-opacity:.1;transition:fill-opacity .2s}
+.umrisse .frei{fill:rgb(47,174,116)} .umrisse .reserviert{fill:rgb(231,164,51)} .umrisse .verkauft{fill:rgb(214,95,78)}
+.umrisse polygon.zeigt{fill-opacity:.36;stroke:#fff;stroke-width:1.6}
+.umrisse polygon:hover{fill-opacity:.5;stroke:#fff;stroke-width:1.8}
 .schild{position:absolute;z-index:2;width:0;height:0}
 .schild>i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .schild .etikett{position:absolute;left:16px;top:0;transform:translateY(calc(-50% + var(--dy,0px)));background:#fff;color:var(--tinte);border-radius:10px;padding:8px 12px 9px;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.16)}
@@ -644,8 +644,9 @@ const STATUS = { 'WE 01': 'verkauft', 'WE 02': 'frei', 'WE 03': 'reserviert', 'W
   async function zeichne() {
     const fmt = formatName();
     const polys = haus.classList.contains('da') ? await polygone(fmt) : null;
+    const zeigen = new Set(SCHILDER.filter(s => s[fmt] !== false).map(s => s.we));
     svg.innerHTML = polys ? Object.entries(polys).map(([we, poly]) =>
-      `<polygon class="${STATUS[we] || 'frei'}" points="${poly.map(p => p.join(',')).join(' ')}"/>`).join('') : '';
+      `<polygon class="${STATUS[we] || 'frei'}${zeigen.has(we) ? ' zeigt' : ''}" points="${poly.map(p => p.join(',')).join(' ')}"/>`).join('') : '';
     ablage.innerHTML = '';
     SCHILDER.forEach(s => {
       if (s[fmt] === false) return;
