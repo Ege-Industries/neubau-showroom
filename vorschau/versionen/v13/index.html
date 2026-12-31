@@ -11,6 +11,18 @@
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
 <link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js">
+<!-- Texturen des Hauses gleich mitladen (sonst erst nach Three.js): erstes 3D-Bild kommt früher -->
+<link rel="preload" href="../gemeinsam3d/tex/klinker.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/klinker_n.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/laerche.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/putz.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/platten.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/pflaster.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/rasen.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/hecke.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/laub.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/rinde.webp" as="image" crossorigin>
+<link rel="modulepreload" href="hero.js">
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 
 <!-- ===== Grundlage: Schrift, Farben, Hülle, Knopf (von allen Blöcken genutzt) ===== -->
@@ -40,7 +52,7 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 <style>
 [data-block="start"]{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1200px;overflow:hidden;background:#e6ecef;color:var(--tinte)}
 [data-block="start"] .buehne{position:absolute;inset:0}
-[data-block="start"] .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .7s ease}
+[data-block="start"] .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.002;transition:opacity .45s ease}
 [data-block="start"] .buehne canvas.an{opacity:1}
 [data-block="start"] .buehne canvas:active{cursor:grabbing}
 [data-block="start"] .standbild{position:absolute;inset:0}
@@ -48,6 +60,15 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 [data-block="start"] .standbild-ende{display:none}
 html.ohne3d [data-block="start"] .standbild-start{display:none}
 html.ohne3d [data-block="start"] .standbild-ende{display:block}
+[data-block="start"] .pins{position:absolute;inset:0;z-index:1;pointer-events:none}
+[data-block="start"] .pins i{position:absolute;left:0;top:0;width:0;height:0}
+[data-block="start"] .pins i::before{content:'';position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#17b262;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(23,178,98,.3),0 2px 8px rgba(8,40,22,.35);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+[data-block="start"] .pins i::after{content:'';position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2px solid #2fd47c;opacity:0}
+[data-block="start"] .pins.an i::before{transform:scale(1)}
+[data-block="start"] .pins.an i::after{animation:pin-ring 1.5s ease-out .15s 1}
+[data-block="start"] .pins i:nth-child(2)::before{transition-delay:.07s}[data-block="start"] .pins i:nth-child(3)::before{transition-delay:.14s}[data-block="start"] .pins i:nth-child(4)::before{transition-delay:.21s}[data-block="start"] .pins i:nth-child(5)::before{transition-delay:.28s}[data-block="start"] .pins i:nth-child(6)::before{transition-delay:.35s}
+@keyframes pin-ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){[data-block="start"] .pins i::before{transition:none}[data-block="start"] .pins.an i::after{animation:none}}
 [data-block="start"] .kopf{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 var(--rand)}
 [data-block="start"] .logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;letter-spacing:-.02em;text-decoration:none}
 [data-block="start"] .logo i{width:12px;height:12px;border-radius:3px;background:var(--akzent)}
@@ -183,6 +204,7 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
     <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg"><source media="(max-width:760px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="" fetchpriority="high"></picture>
     <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg"><img src="img/ende-quer.jpg" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
   </div>
+  <div class="pins" id="pins" aria-hidden="true"></div>
   <header class="kopf">
     <a class="logo" href="./"><i></i>Neubaublick</a>
     <nav aria-label="Seite"><a href="#kaeufer">Beispiel</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a></nav>

@@ -68,7 +68,7 @@ function himmelFaerben(t) {
 
 let stil = Q.get('stil') === 'modell' ? 'modell' : 'echt';
 const haus = erstelleHaus({ stil });
-const grund = erstelleGrundstueck({ stil });
+const grund = erstelleGrundstueck({ stil, umgebung: Q.get('umgebung') !== '0' });   // Testseite: ganze Umgebung (Standard im Modul: nur Baumkanten)
 scene.add(grund.gruppe, haus.gruppe);
 
 // Kameras

@@ -12,6 +12,7 @@
  *   const haus = erstelleHaus({ stil: 'echt' });          // 'echt' | 'modell' (weißes Architekturmodell, ohne Texturen)
  *   scene.add(haus.gruppe);                               // enthält Licht (Himmel + Sonne) und Kontaktschatten
  *   await haus.bereit;                                    // Texturen geladen (bei 'modell' sofort)
+ *   scene.add(erstelleGrundstueck({ stil: 'echt' }).gruppe);   // optional; { umgebung: true } mit Straße, Nachbarn, Baumkanten
  *
  * Rückgabe von erstelleHaus():
  *   gruppe        THREE.Group  – das ganze Haus (Ursprung Hausmitte am Boden)
@@ -131,7 +132,7 @@ const RAFFSTORES = [['S', 10.20, 2, 1.0], ['S', 1.00, 1, 0.45], ['N', 18.74, 0, 
 // Textur-Kachelgrößen (Meter)
 const UV = { putz: [1 / 3, 1 / 3], klinker: [1 / 3.2, 1 / 3.2], laercheG: [1 / 0.68, 1 / 2.6], laercheSG: [1 / 0.896, 1 / 2.6], deck: [1 / 1.184, 1 / 2.6], platten: [1 / 1.2, 1 / 1.2] };
 
-const FARB_ROLLEN = new Set(['putz', 'klinker', 'laerche', 'pflanze']);
+const FARB_ROLLEN = new Set(['putz', 'klinker', 'laerche', 'pflanze', 'laub']);
 const nrVon = (g, e) => 'WE ' + String(g * 4 + e + 1).padStart(2, '0');
 
 // ============================================================================ Zufall (fest, damit jede Seite gleich aussieht)
@@ -432,6 +433,7 @@ function materialSatz(stil, uniforms) {
     M.kies = std({ color: '#ebe8e1', roughness: 1 });
     M.pv = std({ color: '#9a9da2', roughness: 0.6 });
     M.pflanze = std({ color: '#ebe7de', roughness: 0.9 });
+    M.laub = std({ visible: false });
     M.glasgel = std({ color: '#ffffff', transparent: true, opacity: 0.22, roughness: 0.1, depthWrite: false, side: THREE.DoubleSide });
     M.lampe = std({ color: '#cccccc', emissive: '#ffc27a', emissiveIntensity: 0.2 });
   } else {
@@ -447,7 +449,8 @@ function materialSatz(stil, uniforms) {
     M.sedum = std({ color: lin(0.10, 0.12, 0.05), roughness: 1 });
     M.kies = std({ color: lin(0.50, 0.49, 0.46), roughness: 1 });
     M.pv = std({ color: lin(0.012, 0.016, 0.03), roughness: 0.22, metalness: 0.5, envMap: env });
-    M.pflanze = std({ color: '#ffffff', vertexColors: true, roughness: 0.9, flatShading: true });
+    M.pflanze = std({ color: '#ffffff', vertexColors: true, map: texturLaden('hecke.webp', true, manager), roughness: 0.95 });
+    M.laub = std({ color: '#ffffff', vertexColors: true, map: texturLaden('laub.webp', true, manager), alphaTest: 0.42, roughness: 0.9 });
     M.glasgel = std({ color: lin(0.75, 0.85, 0.82), transparent: true, opacity: 0.16, roughness: 0.05, envMap: env, depthWrite: false, side: THREE.DoubleSide });
     M.lampe = std({ color: '#222222', emissive: '#ffc27a', emissiveIntensity: 0.2 });
   }
@@ -710,8 +713,8 @@ export function erstelleHaus(opt = {}) {
     const rnd = zufallsquelle(7);
     for (const [x, y] of [[5.3, 1.3], [24.6, 1.3], [5.3, 8.0]]) {
       quader(d('rahmen'), x - 0.4, y - 0.4, Z_DACH, x + 0.4, y + 0.4, Z_DACH + 0.75, { ohne: 'b' });
-      rohr(d('rahmen'), x, y, Z_DACH + 0.75, Z_DACH + 1.6, 0.03, 5);
-      krone(d('pflanze'), p3(x, y, Z_DACH + 2.1), 0.75, rnd, [0.10, 0.20, 0.06]);
+      const q = p3(x, y, 0);
+      baumBauen({ stamm: d('rahmen'), krone: d('pflanze'), laub: d('laub') }, q[0], q[2], { rnd, basis: Z_DACH + 0.75, hoehe: 2.0, r: 0.7, teile: 5, karten: 45, aeste: 3, segU: 10, segV: 7, farbe: KRONEN_TOENE[0] });
     }
     // Treppenhausfenster im Staffelgeschoss
     for (const o of OE.filter(o => o.sg && o.nr === 'TH')) fenster(d, o);
@@ -761,85 +764,259 @@ export function erstelleHaus(opt = {}) {
     himmelFarbe, bereit, entsorge, get stil() { return stil; }, get abend() { return abend; } };
 }
 
-// ============================================================================ Bäume / Grundstück
-/** Laubkrone aus verbeulten Ikosaedern (Low-Poly), Farbe je Ecke */
-function krone(s, mitte, r, rnd, farbe) {
-  const n = 2 + Math.floor(rnd() * 2);
-  for (let k = 0; k < n; k++) {
-    const g = new THREE.IcosahedronGeometry(1, 1); const pos = g.attributes.position; const v = new THREE.Vector3();
-    const seed = rnd() * 100;
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const h = Math.sin(v.x * 12.9 + seed) * Math.cos(v.y * 7.3 + seed * 0.7) * Math.sin(v.z * 9.1 + seed * 1.3); v.multiplyScalar(1 + h * 0.18); pos.setXYZ(i, v.x, v.y, v.z); }
-    g.computeVertexNormals();
-    const rr = r * (0.75 + rnd() * 0.35); const off = [(rnd() - 0.5) * r * 0.9, (rnd() - 0.3) * r * 0.6, (rnd() - 0.5) * r * 0.9];
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(mitte[0] + off[0], mitte[1] + off[1], mitte[2] + off[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 3, rnd() * 3, 0)), new THREE.Vector3(rr, rr * 0.9, rr));
-    const hell = 0.75 + rnd() * 0.5; s.farbe = [farbe[0] * hell, farbe[1] * hell, farbe[2] * hell]; anhaengen(s, g, m); g.dispose();
-  }
-  s.farbe = [1, 1, 1];
+// ============================================================================ Pflanzen (Bäume, Büsche, Hecken)
+const DUNST = new THREE.Color('#aebfc9');
+const KRONEN_TOENE = [[1.55, 1.65, 1.25], [1.35, 1.6, 1.05], [1.7, 1.7, 1.15], [1.25, 1.5, 1.2], [1.6, 1.55, 1.0]];
+function rausch3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const h = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf); const l = (a, b, t) => a + (b - a) * t;
+  return l(l(l(h(xi, yi, zi), h(xi + 1, yi, zi), u), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), v),
+    l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v), w);
 }
+const fbm = (x, y, z) => rausch3(x, y, z) * 0.65 + rausch3(x * 2.3 + 7.1, y * 2.3 + 3.3, z * 2.3 - 5.7) * 0.35;
+const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
+/** Luftperspektive: Farbe Richtung Dunst mischen (k 0…1) */
+function dunstig(c, k) { const f = 0.36; return k > 0 ? [c[0] + (DUNST.r * f - c[0]) * k, c[1] + (DUNST.g * f - c[1]) * k, c[2] + (DUNST.b * f - c[2]) * k] : c; }
+function kronenFarbe(t, py, kc, R, dist, dunst, n) {
+  const ao = 0.48 + 0.62 * klemme((py - (kc[1] - R)) / (1.8 * R), 0, 1); const innen = 0.68 + 0.32 * klemme(dist / R, 0, 1);
+  const v = ao * innen * (0.88 + 0.24 * n); return dunstig([t[0] * v, t[1] * v, t[2] * v], dunst);
+}
+/** verformte Teilkrone (Kugel mit Rauschen), weiche Normalen Richtung Kronenmitte, UV für die Blatttextur */
+function teilKrone(s, c, r, segU, segV, kc, R, t, dunst, seed, quetsch = 0.7) {
+  const i0 = s.anz; const tu = Math.max(1, Math.round(2 * Math.PI * r / 1.1)), tv = Math.max(1, Math.round(Math.PI * r / 1.1));
+  for (let iy = 0; iy <= segV; iy++) { const th = iy / segV * Math.PI;
+    for (let ix = 0; ix <= segU; ix++) { const ph = ix / segU * Math.PI * 2;
+      const dx = Math.sin(th) * Math.cos(ph), dy = Math.cos(th), dz = Math.sin(th) * Math.sin(ph);
+      const n = fbm(dx * 1.8 + seed, dy * 1.8 + seed * 0.37, dz * 1.8 - seed); const rr = r * (1 + 0.24 * (n - 0.5) * 2);
+      const px = c[0] + dx * rr, py = c[1] + (dy < 0 ? dy * quetsch : dy) * rr, pz = c[2] + dz * rr;
+      let nx = (px - kc[0]) / R * 0.6 + dx * 0.4, ny = (py - kc[1]) / R * 0.6 + dy * 0.4, nz = (pz - kc[2]) / R * 0.6 + dz * 0.4; const nl = Math.hypot(nx, ny, nz) || 1;
+      if (s.c) s.farbe = kronenFarbe(t, py, kc, R, Math.hypot(px - kc[0], py - kc[1], pz - kc[2]), dunst, n);
+      s.v(px, py, pz, nx / nl, ny / nl, nz / nl, ix / segU * tu, iy / segV * tv);
+    } }
+  for (let iy = 0; iy < segV; iy++) for (let ix = 0; ix < segU; ix++) { const a = i0 + iy * (segU + 1) + ix, b = a + segU + 1; s.i.push(a, a + 1, b, a + 1, b + 1, b); }
+}
+/** Blattkarte (zweiseitig, Alpha-Test), Normalen weich Richtung Kronenmitte */
+function karte(s, m, dir, g, rot, idx, kc, R, t, dunst) {
+  const ax = Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  let t1 = [dir[1] * ax[2] - dir[2] * ax[1], dir[2] * ax[0] - dir[0] * ax[2], dir[0] * ax[1] - dir[1] * ax[0]]; const l1 = Math.hypot(...t1); t1 = t1.map(v => v / l1);
+  const t2 = [dir[1] * t1[2] - dir[2] * t1[1], dir[2] * t1[0] - dir[0] * t1[2], dir[0] * t1[1] - dir[1] * t1[0]];
+  const c = Math.cos(rot), sn = Math.sin(rot), h = g / 2; const a = t1.map((v, i) => (v * c + t2[i] * sn) * h), b = t1.map((v, i) => (-v * sn + t2[i] * c) * h);
+  const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [m[0] + a[0] * i + b[0] * j, m[1] + a[1] * i + b[1] * j, m[2] + a[2] * i + b[2] * j]);
+  const u0 = (idx % 2) * 0.5, v0 = idx < 2 ? 0.5 : 0; const UVs = [[u0, v0], [u0 + 0.5, v0], [u0 + 0.5, v0 + 0.5], [u0, v0 + 0.5]];
+  for (const rueck of [false, true]) { const i0 = s.anz;
+    for (let k = 0; k < 4; k++) { const q = P[k]; let nx = (q[0] - kc[0]) / R * 0.7 + dir[0] * 0.3, ny = (q[1] - kc[1]) / R * 0.7 + dir[1] * 0.3, nz = (q[2] - kc[2]) / R * 0.7 + dir[2] * 0.3; const nl = Math.hypot(nx, ny, nz) || 1;
+      if (s.c) s.farbe = kronenFarbe(t, q[1], kc, R, Math.hypot(q[0] - kc[0], q[1] - kc[1], q[2] - kc[2]), dunst, 0.55);
+      s.v(q[0], q[1], q[2], nx / nl, ny / nl, nz / nl, UVs[k][0], UVs[k][1]); }
+    if (rueck) s.i.push(i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2); else s.i.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
+  }
+}
+/** Ast/Stamm: verjüngter Zylinder zwischen zwei Punkten */
+function ast(s, p0, p1, r0, r1, seg) {
+  const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]]; const L = Math.hypot(...d); const dn = d.map(v => v / L);
+  const ax = Math.abs(dn[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  let u = [dn[1] * ax[2] - dn[2] * ax[1], dn[2] * ax[0] - dn[0] * ax[2], dn[0] * ax[1] - dn[1] * ax[0]]; const lu = Math.hypot(...u); u = u.map(v => v / lu);
+  const w = [dn[1] * u[2] - dn[2] * u[1], dn[2] * u[0] - dn[0] * u[2], dn[0] * u[1] - dn[1] * u[0]];
+  const i0 = s.anz; const tu = Math.max(1, Math.round(2 * Math.PI * r0 / 0.5));
+  for (let k = 0; k <= seg; k++) { const a = k / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); const n = [u[0] * ca + w[0] * sa, u[1] * ca + w[1] * sa, u[2] * ca + w[2] * sa];
+    s.v(p0[0] + n[0] * r0, p0[1] + n[1] * r0, p0[2] + n[2] * r0, n[0], n[1], n[2], k / seg * tu, 0);
+    s.v(p1[0] + n[0] * r1, p1[1] + n[1] * r1, p1[2] + n[2] * r1, n[0], n[1], n[2], k / seg * tu, L / 1.2); }
+  for (let k = 0; k < seg; k++) { const A = i0 + k * 2, B = A + 1, C = A + 2, D = A + 3; s.i.push(A, C, D, A, D, B); }
+}
+function zufallsRichtung(rnd) { const z = rnd() * 2 - 1, a = rnd() * Math.PI * 2, q = Math.sqrt(1 - z * z); return [q * Math.cos(a), z, q * Math.sin(a)]; }
+const norm3 = (v) => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 /**
- * Einfaches Grundstück: Rasenscheibe, Feld, Vorplatz + Weg (Nordost), Hecken an den Gärten, Low-Poly-Bäume.
- * @param {{stil?: 'echt'|'modell', radius?: number}} [opt]
- * @returns {{gruppe: THREE.Group, setzeStil: (stil: string) => void, bereit: Promise<void>}}
+ * Laubbaum: Stamm mit Ästen, Krone als lockere Wolke aus verformten Teilkronen + Blattkarten.
+ * T = { stamm, krone, laub } (Sammler, einzelne dürfen fehlen); x/z in Hauskoordinaten.
+ */
+function baumBauen(T, x, z, o) {
+  const rnd = o.rnd, R = o.r, B = o.basis || 0, H = o.hoehe, dunst = o.dunst || 0, t = o.farbe || KRONEN_TOENE[0];
+  const kc = [x, B + H - R * 0.88, z];
+  if (T.stamm) {
+    const r0 = o.stammR || (0.08 + R * 0.045); if (T.stamm.c) T.stamm.farbe = dunstig(o.stammFarbe || [1.0, 0.95, 0.9], dunst);
+    const top = [x + (rnd() - 0.5) * R * 0.15, kc[1] + R * 0.15, z + (rnd() - 0.5) * R * 0.15];
+    ast(T.stamm, [x, B - 0.05, z], top, r0, r0 * 0.4, o.seg || 7);
+    const na = o.aeste ?? 4;
+    for (let i = 0; i < na; i++) { const a = i / na * Math.PI * 2 + rnd() * 1.2, el = 0.45 + rnd() * 0.55, len = R * (0.6 + rnd() * 0.35); const h0 = B + (kc[1] - B) * (0.55 + rnd() * 0.3);
+      ast(T.stamm, [x, h0, z], [x + Math.cos(a) * Math.cos(el) * len, h0 + Math.sin(el) * len, z + Math.sin(a) * Math.cos(el) * len], r0 * 0.42, r0 * 0.12, 5); }
+  }
+  const subs = [[kc[0], kc[1], kc[2], R * 0.62]]; const nt = o.teile || 6;
+  for (let i = 1; i < nt; i++) { const a = (i / (nt - 1)) * Math.PI * 2 + (rnd() - 0.5) * 1.1, e = rnd() * 0.95 - 0.42, d = R * (0.5 + rnd() * 0.22);
+    subs.push([kc[0] + Math.cos(a) * Math.cos(e) * d, kc[1] + Math.sin(e) * d * 0.75, kc[2] + Math.sin(a) * Math.cos(e) * d, R * (0.38 + rnd() * 0.17)]); }
+  // Kern dunkler (Innenschatten), Blattkarten heller darüber: so bestimmen die Blätter Umriss und Oberfläche
+  const kern = T.laub && (o.karten ?? 60) > 0 ? 0.72 : 1; const tk = [t[0] * kern, t[1] * kern, t[2] * kern];
+  if (T.krone) for (const [cx, cy, cz, r] of subs) teilKrone(T.krone, [cx, cy, cz], r * (T.laub && (o.karten ?? 60) > 0 ? 0.88 : 1), o.segU || 12, o.segV || 8, kc, R, tk, dunst, rnd() * 50, 0.6);
+  if (T.laub) for (let i = 0; i < (o.karten ?? 60); i++) {
+    const sc = subs[(rnd() * subs.length) | 0]; const aus = norm3([sc[0] - kc[0], sc[1] - kc[1], sc[2] - kc[2]]); const zr = zufallsRichtung(rnd);
+    const dir = norm3(sc === subs[0] ? zr : [aus[0] * 0.8 + zr[0], aus[1] * 0.8 + zr[1], aus[2] * 0.8 + zr[2]]); if (dir[1] < -0.55) dir[1] *= 0.5;
+    const f = sc[3] * (0.72 + rnd() * 0.45); const m = [sc[0] + dir[0] * f, sc[1] + dir[1] * f * 0.9, sc[2] + dir[2] * f];
+    const zr2 = zufallsRichtung(rnd); const blick = norm3([dir[0] + zr2[0] * 0.5, dir[1] + zr2[1] * 0.5, dir[2] + zr2[2] * 0.5]);
+    karte(T.laub, m, blick, R * (0.36 + rnd() * 0.24), rnd() * Math.PI * 2, (rnd() * 4) | 0, kc, R, t, dunst);
+  }
+}
+/** Busch: zwei, drei bodennahe Teilkronen + Blattkarten */
+function buschBauen(T, x, z, r, rnd, t) {
+  const kc = [x, r * 0.72, z]; const subs = [[x, r * 0.7, z, r * 0.75]];
+  for (let i = 0; i < 2; i++) { const a = rnd() * Math.PI * 2; subs.push([x + Math.cos(a) * r * 0.45, r * (0.55 + rnd() * 0.25), z + Math.sin(a) * r * 0.45, r * (0.5 + rnd() * 0.15)]); }
+  for (const [cx, cy, cz, rr] of subs) teilKrone(T.krone, [cx, cy, cz], rr, 10, 7, kc, r, t, 0, rnd() * 50, 0.45);
+  if (T.laub) for (let i = 0; i < 9; i++) { const d = zufallsRichtung(rnd); d[1] = Math.abs(d[1]) * 0.8 + 0.1; const dn = norm3(d);
+    karte(T.laub, [x + dn[0] * r * 0.8, r * 0.7 + dn[1] * r * 0.7, z + dn[2] * r * 0.8], dn, r * (0.75 + rnd() * 0.3), rnd() * 6.28, (rnd() * 4) | 0, kc, r, t, 0); }
+}
+/** Hecke: gerundeter Block mit unregelmäßiger, blättriger Oberfläche (Verschiebung nach Rauschen) + Blattkarten an der Oberkante */
+function heckeBauen(s, sl, x0, y0, x1, y1, h, rnd, t) {
+  const A = aabb(x0, y0, 0, x1, y1, h); const cx = (A[0] + A[1]) / 2, cz = (A[4] + A[5]) / 2, hx = (A[1] - A[0]) / 2, hz = (A[5] - A[4]) / 2;
+  const r = Math.min(0.26, hz * 0.85, hx * 0.85), ix = hx - r, iz = hz - r, iy = h - r;
+  const punkt = (px, py, pz) => {
+    const qx = klemme(px, -ix, ix), qy = Math.min(py, iy), qz = klemme(pz, -iz, iz); let nx = px - qx, ny = py - qy, nz = pz - qz; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    const bx = cx + qx + nx * r, by = qy + ny * r, bz = cz + qz + nz * r; const n = fbm(bx * 1.7, by * 1.7, bz * 1.7); const d = 0.11 * (n - 0.45) * 2 * klemme(py / 0.25, 0.2, 1);
+    return { p: [bx + nx * d, by + ny * d, bz + nz * d], n: [nx, ny, nz], w: n };
+  };
+  const flaechen = [ // Ursprung, Richtung u, Richtung v, Länge u, Länge v, Normale
+    [[-hx, 0, hz], [1, 0, 0], [0, 1, 0], 2 * hx, h, [0, 0, 1]], [[hx, 0, -hz], [-1, 0, 0], [0, 1, 0], 2 * hx, h, [0, 0, -1]],
+    [[hx, 0, hz], [0, 0, -1], [0, 1, 0], 2 * hz, h, [1, 0, 0]], [[-hx, 0, -hz], [0, 0, 1], [0, 1, 0], 2 * hz, h, [-1, 0, 0]],
+    [[-hx, h, hz], [1, 0, 0], [0, 0, -1], 2 * hx, 2 * hz, [0, 1, 0]]];
+  for (const [o, du, dv, lu, lv, fn] of flaechen) {
+    const nu = Math.max(2, Math.ceil(lu / 0.22)), nv = Math.max(2, Math.ceil(lv / 0.2)); const i0 = s.anz;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const px = o[0] + du[0] * lu * i / nu + dv[0] * lv * j / nv, py = o[1] + du[1] * lu * i / nu + dv[1] * lv * j / nv, pz = o[2] + du[2] * lu * i / nu + dv[2] * lv * j / nv;
+      const q = punkt(px, py, pz); const ao = (0.5 + 0.55 * klemme(q.p[1] / h, 0, 1)) * (0.8 + 0.4 * q.w) * (fn[1] > 0.5 ? 1.08 : 1);
+      if (s.c) s.farbe = [t[0] * ao, t[1] * ao, t[2] * ao];
+      const uv = fn[1] > 0.5 ? [q.p[0], q.p[2]] : (Math.abs(fn[0]) > 0.5 ? [q.p[2], q.p[1]] : [q.p[0], q.p[1]]);
+      s.v(q.p[0], q.p[1], q.p[2], q.n[0], q.n[1], q.n[2], uv[0] / 0.9, uv[1] / 0.9);
+    }
+    // Wicklung nach außen
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = i0 + j * (nu + 1) + i, b = a + nu + 1;
+      const cr = [du[1] * dv[2] - du[2] * dv[1], du[2] * dv[0] - du[0] * dv[2], du[0] * dv[1] - du[1] * dv[0]];
+      if (cr[0] * fn[0] + cr[1] * fn[1] + cr[2] * fn[2] > 0) s.i.push(a, a + 1, b + 1, a, b + 1, b); else s.i.push(a, b + 1, a + 1, a, b, b + 1); }
+  }
+  if (sl) { const kc = [cx, h * 0.5, cz]; const lang = hx >= hz; const L = lang ? 2 * hx : 2 * hz; const n = Math.floor(L / 0.5);
+    for (let k = 0; k < n; k++) for (const seite of [-1, 1]) { if (rnd() < 0.45) continue; const u = -L / 2 + (k + 0.5 + (rnd() - 0.5) * 0.6) * L / n;
+      const q = punkt(lang ? u : seite * hx, h - 0.05 - rnd() * 0.35, lang ? seite * hz : u);
+      const dir = norm3([q.n[0] + (rnd() - 0.5) * 0.6, q.n[1] + 0.25 + rnd() * 0.4, q.n[2] + (rnd() - 0.5) * 0.6]);
+      karte(sl, [q.p[0] + dir[0] * 0.05, q.p[1] + dir[1] * 0.05, q.p[2] + dir[2] * 0.05], dir, 0.32 + rnd() * 0.16, rnd() * 6.28, (rnd() * 4) | 0, kc, Math.max(hz, 0.6), [t[0] * 0.85, t[1] * 0.85, t[2] * 0.85], 0); } }
+}
+
+// ============================================================================ Grundstück
+/**
+ * Grundstück: Rasen, Feld, Vorplatz + Weg, Gartenwege, Hecken, Bäume und Büsche; optional eine ruhige Umgebung.
+ * @param {{stil?: 'echt'|'modell', radius?: number, umgebung?: boolean, strasse?: boolean, nachbarn?: boolean, baumkante?: boolean}} [opt]
+ *   Umgebung: strasse (Musterstraße mit Gehweg und Straßenbäumen im Norden, Feldweg im Süden), nachbarn (helle Nachbarhäuser
+ *   in 35–120 m), baumkante (Baumreihen am Horizont mit Luftperspektive). Standard: nur baumkante. umgebung:true schaltet
+ *   alle drei an, umgebung:false alle aus; einzelne Schalter haben Vorrang.
+ * @returns {{gruppe: THREE.Group, setzeStil: (stil: string) => Promise<void>, bereit: Promise<void>}}
  */
 export function erstelleGrundstueck(opt = {}) {
   let stil = opt.stil === 'modell' ? 'modell' : 'echt'; const R = opt.radius || 42;
-  const manager = new THREE.LoadingManager(); let fertig; const bereit = new Promise(r => { fertig = r; }); let laedt = false;
-  manager.onStart = () => { laedt = true; }; manager.onLoad = () => fertig();
+  // Standard: nur die fernen Baumkanten. umgebung:true = alles an, umgebung:false = alles aus; einzelne Schalter gehen vor.
+  // (Straße und Nachbarn sind bewusst aus: v17 hat eine eigene Straße und fliegt durch diese Gegend.)
+  const wahl = (k, std) => opt[k] !== undefined ? !!opt[k] : (opt.umgebung === true ? true : opt.umgebung === false ? false : std);
+  const mitStrasse = wahl('strasse', false), mitNachbarn = wahl('nachbarn', false), mitBaumkante = wahl('baumkante', true);
   const saetze = {};
-  const satz = (st) => saetze[st] ||= (st === 'modell' ? {
-    rasen: new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 1 }), feld: new THREE.MeshStandardMaterial({ color: '#dddad2', roughness: 1 }),
-    weg: new THREE.MeshStandardMaterial({ color: '#d2cec6', roughness: 1 }), hecke: new THREE.MeshStandardMaterial({ color: '#d9ded2', roughness: 1, vertexColors: true }),
-    stamm: new THREE.MeshStandardMaterial({ color: '#cfae7c', roughness: 0.9 }), krone: new THREE.MeshStandardMaterial({ color: '#f4f2ec', roughness: 0.9 }),
-    sockel: new THREE.MeshStandardMaterial({ color: '#c9c5bc', roughness: 1 }),
-  } : {
-    rasen: new THREE.MeshStandardMaterial({ color: lin(0.26, 0.50, 0.13), map: texturLaden('rasen.webp', true, manager), roughness: 1 }),
-    feld: new THREE.MeshStandardMaterial({ color: lin(0.075, 0.115, 0.032), roughness: 1 }),
-    weg: new THREE.MeshStandardMaterial({ color: lin(0.85, 0.84, 0.82), map: texturLaden('pflaster.webp', true, manager), roughness: 0.95 }),
-    hecke: new THREE.MeshStandardMaterial({ color: lin(0.035, 0.085, 0.025), roughness: 1, vertexColors: true }),
-    stamm: new THREE.MeshStandardMaterial({ color: lin(0.12, 0.09, 0.06), roughness: 1 }),
-    krone: new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.95, flatShading: true }),
-    sockel: new THREE.MeshStandardMaterial({ color: lin(0.2, 0.2, 0.18), roughness: 1 }),
-  });
-  satz(stil); if (!laedt) fertig();
+  const satz = (st) => {
+    if (saetze[st]) return saetze[st];
+    const manager = new THREE.LoadingManager(); let fertig, laedt = false; const bereit = new Promise(r => { fertig = r; });
+    manager.onStart = () => { laedt = true; }; manager.onLoad = () => fertig();
+    const std = (o) => new THREE.MeshStandardMaterial(o); let M;
+    if (st === 'modell') M = {
+      rasen: std({ color: '#ecebe6', roughness: 1 }), feld: std({ color: '#dddad2', roughness: 1 }), weg: std({ color: '#d2cec6', roughness: 1 }),
+      hecke: std({ color: '#dfe3d8', roughness: 1, vertexColors: false }), stamm: std({ color: '#cfae7c', roughness: 0.9 }),
+      krone: std({ color: '#f4f2ec', roughness: 0.95 }), laub: std({ visible: false }), strasse: std({ color: '#d6d2ca', roughness: 1 }), ferne: std({ color: '#eeece6', roughness: 1 }),
+      nachbarn: std({ color: '#efede8', roughness: 1 }),
+    }; else M = {
+      rasen: std({ color: lin(0.26, 0.50, 0.13), map: texturLaden('rasen.webp', true, manager), roughness: 1 }),
+      feld: std({ color: lin(0.075, 0.115, 0.032), roughness: 1 }),
+      weg: std({ color: lin(0.85, 0.84, 0.82), map: texturLaden('pflaster.webp', true, manager), roughness: 0.95 }),
+      hecke: std({ color: '#ffffff', vertexColors: true, map: texturLaden('hecke.webp', true, manager), roughness: 1 }),
+      stamm: std({ color: '#ffffff', vertexColors: true, map: texturLaden('rinde.webp', true, manager), roughness: 1 }),
+      krone: std({ color: '#ffffff', vertexColors: true, map: texturLaden('hecke.webp', true, manager), roughness: 0.95 }),
+      laub: std({ color: '#ffffff', vertexColors: true, map: texturLaden('laub.webp', true, manager), alphaTest: 0.42, roughness: 0.9 }),
+      strasse: std({ color: '#ffffff', vertexColors: true, roughness: 0.95 }),
+      nachbarn: std({ color: '#ffffff', vertexColors: true, roughness: 0.95 }),
+      ferne: std({ color: '#ffffff', vertexColors: true, roughness: 1 }),
+    };
+    if (!laedt) fertig(); Object.defineProperty(M, 'bereit', { value: bereit, enumerable: false }); return (saetze[st] = M);
+  };
+  const bereit = satz(stil).bereit;
   const gruppe = new THREE.Group(); gruppe.name = 'Grundstück'; const meshes = [];
-  const add = (geo, rolle, ro = 0) => { const m = new THREE.Mesh(geo, satz(stil)[rolle]); m.userData.rolle = rolle; m.renderOrder = ro; gruppe.add(m); meshes.push(m); return m; };
+  const add = (geo, rolle) => { const m = new THREE.Mesh(geo, satz(stil)[rolle]); m.userData.rolle = rolle; m.name = rolle; gruppe.add(m); meshes.push(m); return m; };
+  const rnd = zufallsquelle(31);
   // Rasen (Scheibe) + Feld (großer Ring) – UV in Metern
   const rasen = new THREE.CircleGeometry(R, 72); rasen.rotateX(-Math.PI / 2);
   { const p = rasen.attributes.position, uv = rasen.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, -p.getZ(i) / 4); }
   add(rasen, 'rasen');
   const feld = new THREE.RingGeometry(R, 420, 72, 1); feld.rotateX(-Math.PI / 2); feld.translate(0, -0.02, 0); add(feld, 'feld');
-  // Vorplatz + geschwungener Weg (aus dem Blender-Modell)
+  // Vorplatz + geschwungener Weg (aus dem Blender-Modell), Gartenwege
   const w = new Sammler();
   quader(w, 11.0, HY + 0.15, 0.0, 20.2, 17.2, 0.02, { ohne: 'b', uv: [0.5, 0.5] });
   const st = [[17.2, 16.2], [24.0, 19.6], [31.0, 22.7], [37.6, 26.4], [42.2, 31.6], [44.4, 37.2]]; const pts = [];
   for (let i = 0; i < st.length - 1; i++) { const P0 = st[Math.max(i - 1, 0)], P1 = st[i], P2 = st[i + 1], P3 = st[Math.min(i + 2, st.length - 1)];
-    for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t; pts.push([0, 1].map(j => 0.5 * (2 * P1[j] + (-P0[j] + P2[j]) * t + (2 * P0[j] - 5 * P1[j] + 4 * P2[j] - P3[j]) * t2 + (-P0[j] + 3 * P1[j] - 3 * P2[j] + P3[j]) * t3))); } }
+    for (let k = 0; k < 6; k++) { const tt = k / 6, t2 = tt * tt, t3 = t2 * tt; pts.push([0, 1].map(j => 0.5 * (2 * P1[j] + (-P0[j] + P2[j]) * tt + (2 * P0[j] - 5 * P1[j] + 4 * P2[j] - P3[j]) * t2 + (-P0[j] + 3 * P1[j] - 3 * P2[j] + P3[j]) * t3))); } }
   pts.push(st[st.length - 1]);
   let acc = 0;
   for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1]; const L = Math.hypot(bx - ax, by - ay); const nx = -(by - ay) / L, ny = (bx - ax) / L;
     const P = [p3(ax - nx, ay - ny, 0.015), p3(ax + nx, ay + ny, 0.015), p3(bx + nx, by + ny, 0.015), p3(bx - nx, by - ny, 0.015)];
     viereck(w, P, [0, 1, 0], [[0, acc / 2], [1, acc / 2], [1, (acc + L) / 2], [0, (acc + L) / 2]]); acc += L; }
-  // Gartenwege Süd (Trittplatten-Streifen)
   for (const x of [4.6, 12.3, 17.7, 27.2]) quader(w, x - 0.45, -8.6, 0.0, x + 0.45, -3.2, 0.02, { ohne: 'b', uv: [0.5, 0.5] });
+  if (mitStrasse) quader(w, -400, 37.6, 0.0, 430, 39.4, 0.05, { ohne: 'b', uv: [0.5, 0.5] });   // Gehweg Nord
   add(w.geometrie(), 'weg');
-  // Hecken: Gartengrenze Süd mit Durchgängen, Trennhecken zwischen den Gärten, Seiten
-  const h = new Sammler({ farben: true }); h.farbFn = (x, y) => 0.55 + 0.45 * Math.min(1, y / 1.1) + (y > 1.05 ? 0.12 : 0);
-  const hecke = (x0, y0, x1, y1, hh = 1.1) => quader(h, x0, y0, 0, x1, y1, hh, { ohne: 'b' });
-  const lu = [[-5.0, 3.9], [5.3, 11.6], [13.1, 16.9], [18.5, 26.4], [28.0, 35.0]];
-  for (const [a, b] of lu) hecke(a, -9.2, b, -8.6);
-  for (const x of [8.8, 15.0, 21.2]) hecke(x - 0.3, -8.6, x + 0.3, -3.3, 1.0);
-  hecke(-5.6, -9.2, -5.0, 6.0); hecke(35.0, -9.2, 35.6, 6.0);
-  add(h.geometrie(), 'hecke');
-  // Bäume (Stamm + Krone) und Kugelbüsche an den Terrassen
-  const sm = new Sammler(), kr = new Sammler({ farben: true }); const rnd = zufallsquelle(31);
-  const zyl = new THREE.CylinderGeometry(0.7, 1, 1, 7, 1, true);
-  const baum = (bx, by, hoehe, r) => { const q = p3(bx, by, 0); const m = new THREE.Matrix4().compose(new THREE.Vector3(q[0], hoehe * 0.35, q[2]), new THREE.Quaternion(), new THREE.Vector3(r * 0.06 + 0.12, hoehe * 0.7, r * 0.06 + 0.12)); anhaengen(sm, zyl, m);
-    krone(kr, [q[0], hoehe * 0.72, q[2]], r, rnd, [0.13, 0.25, 0.07]); };
-  for (const [bx, by, hh, r] of [[-8.5, 5, 11, 3.4], [-9, -13, 8, 2.4], [-7, 16, 10, 3.0], [2, 29, 9, 2.8], [22, 38, 8, 2.4], [-14, 26, 9, 2.8]]) baum(bx, by, hh, r);
-  for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2 + rnd() * 0.1, rr = 120 + rnd() * 40; baum(15 + Math.cos(a) * rr, 6.5 + Math.sin(a) * rr, 10 + rnd() * 6, 4 + rnd() * 2.5); }
-  for (const [x, y] of [[-1.8, -3.4], [3, -3.4], [7.6, -3.6], [10.3, -3.6], [14, -3.6], [16.2, -3.6], [19.9, -3.6], [22.6, -3.4], [26.5, -3.4], [31.6, -3.4], [33.2, 1.5], [-3.2, 1.5]])
-    krone(kr, p3(x, y, 0.38), 0.42, rnd, [0.11, 0.22, 0.06]);
-  add(sm.geometrie(), 'stamm'); add(kr.geometrie(), 'krone');
-  function setzeStil(neu) { stil = neu === 'modell' ? 'modell' : 'echt'; const M = satz(stil); for (const m of meshes) m.material = M[m.userData.rolle]; return bereit; }
+  // Hecken (blättrig, gerundet) mit Blattkarten an der Oberkante
+  const hs = new Sammler({ farben: true }), lb = new Sammler({ farben: true }), kr = new Sammler({ farben: true }), sm = new Sammler({ farben: true });
+  const ht = [0.85, 1.0, 0.72];
+  for (const [a, b] of [[-5.0, 3.9], [5.3, 11.6], [13.1, 16.9], [18.5, 26.4], [28.0, 35.0]]) heckeBauen(hs, lb, a, -9.2, b, -8.6, 1.1, rnd, ht);
+  for (const x of [8.8, 15.0, 21.2]) heckeBauen(hs, lb, x - 0.3, -8.6, x + 0.3, -3.3, 1.0, rnd, ht);
+  heckeBauen(hs, lb, -5.6, -9.2, -5.0, 6.0, 1.1, rnd, ht); heckeBauen(hs, lb, 35.0, -9.2, 35.6, 6.0, 1.1, rnd, ht);
+  add(hs.geometrie(), 'hecke');
+  // Bäume in der Nähe (Stamm mit Ästen, lockere Krone) + Straßenbäume
+  const T = { stamm: sm, krone: kr, laub: lb }; let ti = 0;
+  const baum = (bx, by, hh, r, extra = {}) => { const q = p3(bx, by, 0); baumBauen(T, q[0], q[2], { rnd, hoehe: hh, r, farbe: KRONEN_TOENE[ti++ % KRONEN_TOENE.length], teile: 8, karten: 160, ...extra }); };
+  for (const [bx, by, hh, r] of [[-8.5, 5, 11.5, 4.6], [-9.5, -13, 8.5, 3.4], [-7.5, 16.5, 10.5, 4.0], [2, 29, 9.5, 3.8], [24, 33, 8.5, 3.3], [-15, 26, 9.5, 3.8]]) baum(bx, by, hh, r);
+  if (mitStrasse) for (const bx of [-34, -6, 62, 88]) baum(bx, 48.5, 9, 3.2, { teile: 6, karten: 110 });
+  // Kugelbüsche an den Terrassen
+  for (const [x, y] of [[-1.8, -3.4], [3, -3.4], [7.6, -3.6], [10.3, -3.6], [14, -3.6], [16.2, -3.6], [19.9, -3.6], [22.6, -3.4], [26.5, -3.4], [31.6, -3.4], [33.2, 1.5], [-3.2, 1.5]]) {
+    const q = p3(x, y, 0); buschBauen(T, q[0], q[2], 0.42 + rnd() * 0.12, rnd, KRONEN_TOENE[(rnd() * 5) | 0]); }
+  // Baumkanten am Horizont (Luftperspektive: je weiter, desto heller und blauer)
+  if (mitBaumkante) {
+    // eigene, untexturierte Kronen: so wirkt die Luftperspektive auf die echte Farbe (Textur würde sie abdunkeln)
+    const fs = new Sammler({ farben: true }); const TF = { stamm: fs, krone: fs, laub: null };
+    const FERN = [[0.050, 0.085, 0.028], [0.058, 0.090, 0.030], [0.045, 0.078, 0.032], [0.062, 0.088, 0.026]];
+    const reihe = (xa, ya, xb, yb, abst) => { const L = Math.hypot(xb - xa, yb - ya); const n = Math.floor(L / abst);
+      for (let i = 0; i <= n; i++) { const f = i / n; const bx = xa + (xb - xa) * f + (rnd() - 0.5) * abst * 0.6, by = ya + (yb - ya) * f + (rnd() - 0.5) * abst * 0.6;
+        const q = p3(bx, by, 0); const d = Math.hypot(q[0], q[2]); const dunst = 0.55 * THREE.MathUtils.smoothstep(d, 40, 260); const r = 4.2 + rnd() * 2.4;
+        baumBauen(TF, q[0], q[2], { rnd, hoehe: r * 1.6 + 0.3 + rnd() * 1.6, r, teile: 5, karten: 0, aeste: 0, segU: 9, segV: 6, seg: 5, dunst, farbe: FERN[(rnd() * 4) | 0], stammFarbe: [0.06, 0.05, 0.04], stammR: 0.25 }); } };
+    reihe(-110, -150, -110, 80, 6.5); reihe(-95, -180, 170, -180, 6.5); reihe(168, -140, 168, 35, 6.5); reihe(-80, 132, 130, 132, 7);
+    add(fs.geometrie(), 'ferne');
+  }
+  add(sm.geometrie(), 'stamm'); add(kr.geometrie(), 'krone'); add(lb.geometrie(), 'laub');
+  // Straße (Asphalt) im Norden, Feldweg im Süden
+  if (mitStrasse) { const ss = new Sammler({ farben: true });
+    ss.farbe = [0.11, 0.115, 0.12]; quader(ss, -400, 39.4, 0.0, 430, 45.6, 0.03, { ohne: 'b' });
+    ss.farbe = [0.55, 0.55, 0.53]; quader(ss, -400, 45.6, 0.0, 430, 46.0, 0.08, { ohne: 'b' }); quader(ss, -400, 39.25, 0.0, 430, 39.45, 0.09, { ohne: 'b' });
+    ss.farbe = [0.36, 0.31, 0.24]; quader(ss, -400, -11.8, 0.0, 430, -10.2, 0.012, { ohne: 'b' });
+    add(ss.geometrie(), 'strasse'); }
+  // Helle Nachbarhäuser (Satteldach), weit genug weg, dass sie die Kameras nicht stören
+  if (mitNachbarn) { const nb = new Sammler({ farben: true });
+    const haus = (bx, by, b, tf, tr, fi, quer, hell = 0.7) => {
+      const q = p3(bx, by, 0); const d = Math.hypot(q[0], q[2]); const k = 0.8 * THREE.MathUtils.smoothstep(d, 25, 200);
+      const [hx, hy] = quer ? [tf / 2, b / 2] : [b / 2, tf / 2];
+      nb.farbe = dunstig([hell, hell * 0.98, hell * 0.94], k); quader(nb, bx - hx, by - hy, 0, bx + hx, by + hy, tr, { ohne: 'bt' });
+      const dach = dunstig([0.16, 0.12, 0.10], k); const giebel = nb.farbe;
+      const ue = 0.4; const X0 = bx - hx - (quer ? 0 : ue), X1 = bx + hx + (quer ? 0 : ue), Y0 = by - hy - (quer ? ue : 0), Y1 = by + hy + (quer ? ue : 0);
+      if (!quer) { // First entlang x
+        const L = Math.hypot(hy, fi - tr); nb.farbe = dach; viereck(nb, [p3(X0, Y0, tr), p3(X1, Y0, tr), p3(X1, by, fi), p3(X0, by, fi)], [0, hy / L, (fi - tr) / L]);
+        viereck(nb, [p3(X0, Y1, tr), p3(X1, Y1, tr), p3(X1, by, fi), p3(X0, by, fi)], [0, hy / L, -(fi - tr) / L]);
+        nb.farbe = giebel; viereck(nb, [p3(bx - hx, by - hy, tr), p3(bx - hx, by + hy, tr), p3(bx - hx, by, fi), p3(bx - hx, by, fi)], [-1, 0, 0]);
+        viereck(nb, [p3(bx + hx, by - hy, tr), p3(bx + hx, by + hy, tr), p3(bx + hx, by, fi), p3(bx + hx, by, fi)], [1, 0, 0]);
+      } else { // First entlang y
+        const L = Math.hypot(hx, fi - tr); nb.farbe = dach; viereck(nb, [p3(X0, Y0, tr), p3(X0, Y1, tr), p3(bx, Y1, fi), p3(bx, Y0, fi)], [-(fi - tr) / L, hx / L, 0]);
+        viereck(nb, [p3(X1, Y0, tr), p3(X1, Y1, tr), p3(bx, Y1, fi), p3(bx, Y0, fi)], [(fi - tr) / L, hx / L, 0]);
+        nb.farbe = giebel; viereck(nb, [p3(bx - hx, by - hy, tr), p3(bx + hx, by - hy, tr), p3(bx, by - hy, fi), p3(bx, by - hy, fi)], [0, 0, 1]);
+        viereck(nb, [p3(bx - hx, by + hy, tr), p3(bx + hx, by + hy, tr), p3(bx, by + hy, fi), p3(bx, by + hy, fi)], [0, 0, -1]);
+      }
+    };
+    for (const h of [[-52, 64, 11, 10, 6.0, 9.2, false], [-26, 68, 10, 9, 5.8, 8.8, true, 0.74], [58, 66, 11, 10, 6.0, 9.4, false], [82, 63, 10, 9, 5.8, 8.8, true, 0.74],
+      [106, 67, 12, 10, 6.2, 9.6, false], [128, 64, 10, 9, 5.8, 8.8, false, 0.74], [64, 24, 11, 10, 6.0, 9.2, true], [88, 29, 10, 9, 5.8, 8.8, false, 0.74],
+      [-46, 27, 11, 10, 6.0, 9.2, false], [-68, 22, 10, 9, 5.8, 8.8, true, 0.74], [-14, 96, 11, 10, 6.0, 9.2, false], [30, 100, 12, 10, 6.4, 9.8, false, 0.74], [72, 94, 10, 9, 5.8, 9.0, true]]) haus(...h);
+    add(nb.geometrie(), 'nachbarn'); }
+  function setzeStil(neu) { stil = neu === 'modell' ? 'modell' : 'echt'; const M = satz(stil); for (const m of meshes) m.material = M[m.userData.rolle]; return M.bereit; }
   return { gruppe, setzeStil, bereit };
 }

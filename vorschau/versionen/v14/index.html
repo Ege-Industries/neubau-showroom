@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jede Wohnung auf einen Blick | Neubaublick</title>
+<meta name="description" content="3D-Wohnungsfinder und Projektwebsite für Bauträger: Käufer sehen jede Wohnung am Haus, mit Preis und Status. Kostenlose Vorschau in 48 Stunden.">
+<meta name="author" content="Ege Pürgül">
+<meta name="theme-color" content="#e4e9ed">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
+<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js">
+<link rel="preload" as="image" href="img/start-quer.jpg" media="(min-width:861px)">
+<link rel="preload" as="image" href="img/start-hoch.jpg" media="(max-width:860px)">
+<link rel="stylesheet" href="fonts/geist.css">
+<style>
+/* Version 14 „Öffnen“: Planpapier-Grau, Tinte, EIN Akzent (Orange) für Knopf, Hervorhebung und Linie. Eine Schrift: Geist. */
+:root{--tinte:#16202a;--leise:#56616c;--linie:#dde1e3;--grund:#f5f5f2;--flaeche:#ebeeee;--akzent:#bd4f0c;--akzent-dunkel:#9c400a;--hervor:#ff7a1a;--rand:clamp(18px,4.4vw,64px);--kopf:64px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+
+/* Kopf: Logo und schlichte Links (kein zweiter Knopf im ersten Bildschirm) */
+.kopf{position:sticky;top:0;z-index:20;height:var(--kopf);display:flex;align-items:center;justify-content:space-between;padding:0 var(--rand);background:#e4e9ed;border-bottom:1px solid transparent;transition:border-color .2s,background .2s}
+.kopf.unten{background:var(--grund);border-bottom-color:var(--linie)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--hervor)}
+.kopf nav{display:flex;gap:28px;font-size:15px;font-weight:500}
+.kopf nav a{text-decoration:none;color:var(--leise)}
+.kopf nav a:hover{color:var(--tinte)}
+.kopf nav a.vor{color:var(--tinte)}
+
+/* ===== Block: erster Bildschirm (3D „Öffnen“) ===== */
+.start{position:relative;height:calc(100svh - var(--kopf));min-height:560px;max-height:1120px;background:linear-gradient(180deg,#e4e9ed 0%,#edf0f0 52%,#f5f5f2 100%);overflow:hidden;isolation:isolate}
+.start .buehne{position:absolute;inset:0;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.start .standbild,.start .standbild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.start .standbild{transition:opacity .8s ease .1s}
+.start .buehne.bereit .standbild{opacity:0}
+.start .ebene3d{position:absolute;inset:0}
+.start .ebene3d canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none}
+.start .buehne.zieht canvas{cursor:grabbing}
+.start svg.linie{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;transition:opacity .35s ease}
+.start svg.linie.an{opacity:1}
+.start svg.linie line{stroke:var(--tinte);stroke-width:1.25;stroke-opacity:.55}
+.start svg.linie circle{fill:#fff;stroke:var(--hervor);stroke-width:3}
+.start .karte{position:absolute;left:0;top:0;width:232px;background:#fff;border-radius:14px;padding:15px 17px 13px;box-shadow:0 10px 30px rgba(22,32,42,.14),0 1px 2px rgba(22,32,42,.08);opacity:0;transition:opacity .35s ease;pointer-events:none;will-change:transform}
+.start .karte.an{opacity:1}
+.start .karte .k-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.start .karte b{font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.start .karte .k-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px 3px 8px;border-radius:99px;background:#e8f6ee;color:#1d6b40}
+.start .karte .k-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.start .karte .k-status.reserviert{background:#fdf3dc;color:#8a5d00}
+.start .karte .k-status.verkauft{background:#eef0f2;color:#5b636b}
+.start .karte .k-daten{margin-top:8px;font-size:15px;color:var(--leise);line-height:1.45}
+.start .karte .k-daten .etage{display:block;color:var(--tinte);font-weight:500}.start .karte .k-daten .trenn{display:none}
+.start .karte .k-preis{margin-top:6px;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.start .karte .k-tipp{margin-top:10px;padding-top:9px;border-top:1px solid var(--linie);font-size:12.5px;color:var(--leise)}
+.start .oben{position:absolute;z-index:3;left:var(--rand);right:var(--rand);top:clamp(28px,5.2vh,56px);display:flex;align-items:center;justify-content:space-between;gap:32px;pointer-events:none}
+.start h1{font-size:clamp(40px,3.95vw,80px);line-height:1;font-weight:620;letter-spacing:-.04em;white-space:nowrap}
+.start .knopf{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;flex:none;background:var(--akzent);color:#fff;text-decoration:none;border-radius:999px;padding:17px 26px;font-size:17px;font-weight:600;transition:background .2s,transform .2s}
+.start .knopf:hover{background:var(--akzent-dunkel)}
+.start .knopf::after{content:'';width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-right:2px}
+.start .schriftfeld{position:absolute;z-index:3;left:var(--rand);bottom:clamp(20px,3.6vh,36px);border:1px solid #c9d0d4;display:grid;grid-template-columns:auto auto;font-size:12px;line-height:1.3;color:var(--leise);pointer-events:none;background:rgba(245,245,242,.6)}
+.start .schriftfeld span{padding:7px 11px}
+.start .schriftfeld span+span{border-left:1px solid #c9d0d4}
+.start .schriftfeld b{color:var(--tinte);font-weight:600;letter-spacing:.06em}
+.start .tipp{position:absolute;z-index:3;right:var(--rand);bottom:clamp(20px,3.6vh,36px);font-size:13px;color:var(--leise);pointer-events:none;display:flex;align-items:center;gap:8px}
+.start .tipp::before{content:'';width:18px;height:18px;border-radius:50%;border:1.5px solid var(--hervor);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 9px var(--hervor)}
+.start .ohne3d-hinweis{display:none}
+.start .buehne.ohne3d ~ .tipp{display:none}
+
+/* Handy: Satz oben, Haus in der Mitte, Karte unten im Bild, Knopf darunter */
+@media (max-width:860px){
+  :root{--kopf:56px}
+  .kopf nav a:not(.vor){display:none}
+  .kopf nav a.vor{font-size:15px}
+  .start{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;padding:18px 0 20px}
+  .start .oben{position:static;display:contents}
+  .start h1{order:1;white-space:normal;font-size:clamp(34px,9.6vw,44px);line-height:1.02;padding:0 var(--rand)}
+  .start h1 span{display:block}
+  .start .buehne{order:2;position:relative;inset:auto;height:clamp(380px,calc(100svh - var(--kopf) - 220px),540px);margin-top:4px}
+  .start .knopf{order:3;align-self:stretch;justify-content:center;margin:14px var(--rand) 0;padding:16px 22px}
+  .start .schriftfeld{order:4;position:static;margin:12px var(--rand) 0;align-self:flex-start;background:none;font-size:11px}
+  .start .schriftfeld span{padding:5px 9px}
+  .start .tipp{display:none}
+  .start .karte{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;transform:none!important;padding:12px 14px 11px;border-radius:12px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+  .start .karte .k-kopf{display:contents}
+  .start .karte b{font-size:19px;grid-column:1;grid-row:1}
+  .start .karte .k-status{grid-column:2;grid-row:1;justify-self:end}
+  .start .karte .k-daten{grid-column:1;grid-row:2;margin-top:2px;font-size:14px}
+  .start .karte .k-daten .etage{display:inline;color:inherit;font-weight:400}.start .karte .k-daten .trenn{display:inline}
+  .start .karte .k-preis{grid-column:2;grid-row:2;margin-top:2px;font-size:16px;text-align:right}
+  .start .karte .k-tipp{grid-column:1/3;margin-top:8px;padding-top:7px;font-size:12px}
+  .start .standbild img{object-position:50% 50%}
+}
+@media (min-width:1700px){
+  .start .knopf{font-size:19px;padding:20px 32px}
+  .start .karte{width:276px;padding:18px 20px 15px;border-radius:16px}
+  .start .karte b{font-size:26px}.start .karte .k-status{font-size:14px}.start .karte .k-daten{font-size:17px}.start .karte .k-preis{font-size:22px}.start .karte .k-tipp{font-size:14px}
+  .start .schriftfeld,.start .tipp{font-size:14px}.kopf nav{font-size:16px}.logo{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){.start .standbild,.start .karte,.start svg.linie{transition:none}}
+/* Standbild erzeugen (?foto): nur Haus und Hintergrund */
+.foto .start .standbild{display:none}
+.foto .start .oben,.foto .start .schriftfeld,.foto .start .tipp,.foto .start .karte,.foto .start svg.linie{visibility:hidden}
+</style>
+</head>
+<body>
+<header class="kopf" id="kopf">
+  <a class="logo" href="./"><i></i>Neubaublick</a>
+  <nav><a href="#beispiel">Beispiel</a><a href="#ablauf">Ablauf</a><a class="vor" href="#vorschau">Anfrage</a></nav>
+</header>
+
+<main>
+<section class="start" data-block="start-oeffnen" aria-label="Erster Bildschirm">
+  <div class="buehne" id="buehne" role="group" aria-label="Musterhaus FELDKANTE in 3D. Die Geschosse gehen auseinander. Tippen Sie eine Wohnung an, dann erscheinen Etage, Zimmer, Fläche, Preis und Status.">
+    <picture class="standbild"><source media="(max-width:860px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="Musterhaus FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen" fetchpriority="high"></picture>
+    <div class="ebene3d" id="ebene3d"></div>
+    <svg class="linie" id="linie" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/><circle cx="0" cy="0" r="6"/></svg>
+    <div class="karte" id="karte" aria-live="polite">
+      <div class="k-kopf"><b id="k-nr">WE 08</b><span class="k-status" id="k-status">frei</span></div>
+      <div class="k-daten" id="k-daten"><span class="etage">1. OG</span><span class="trenn"> · </span>3 Zimmer · 79,2 m²</div>
+      <div class="k-preis" id="k-preis">411.900 €</div>
+      <div class="k-tipp">Tippen Sie auf eine Wohnung.</div>
+    </div>
+  </div>
+  <div class="oben">
+    <h1><span>Jede Wohnung</span> <span>auf einen Blick.</span></h1>
+    <a class="knopf" href="#vorschau">Kostenlose Vorschau</a>
+  </div>
+  <div class="schriftfeld" aria-label="Musterprojekt FELDKANTE, frei erfunden"><span><b>FELDKANTE</b> · 13 Wohnungen</span><span>Musterprojekt, frei erfunden</span></div>
+  <div class="tipp">Ziehen dreht das Haus.</div>
+</section>
+
+<script type="module">
+/* Erster Bildschirm „Öffnen“: Das Haus steht ruhig, dann gehen die Geschosse wie bei einer Explosionszeichnung auseinander,
+   WE 08 fährt nach vorn und zeigt ihre Karte. Antippen jeder Wohnung zeigt deren Karte (Daten aus dem gemeinsamen Modul).
+   Ziehen dreht das Haus (am Handy nur waagerecht; senkrecht scrollt die Seite weiter: touch-action pan-y).
+   Bewegung pausiert außerhalb des Bildes, im Hintergrund-Tab und bei prefers-reduced-motion. */
+import * as THREE from 'three';
+import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js';
+
+const Q = new URLSearchParams(location.search);
+const FOTO = Q.has('foto');
+if (FOTO) document.documentElement.classList.add('foto');
+const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('ruhig') === '1';
+const STILL = FOTO || Q.has('still');   // für Prüfbilder: kein Wiegen
+const buehne = document.getElementById('buehne'), ebene = document.getElementById('ebene3d');
+const karte = document.getElementById('karte'), svg = document.getElementById('linie');
+const linie = svg.querySelector('line'), punkt = svg.querySelector('circle');
+const $ = id => document.getElementById(id);
+const GRAD = Math.PI / 180, ABSTAND = 2.5, AUSZUG = 3.8, START = 'WE 08';
+const glatt = (a, b, dt, k) => a + (b - a) * (1 - Math.exp(-dt * k));
+const sanft = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // easeInOutCubic
+const zahl = (n, s = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: s, maximumFractionDigits: s });
+
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: FOTO }); }
+catch (e) { buehne.classList.add('ohne3d'); }
+if (renderer) los();
+
+function los() {
+  richteRendererEin(renderer);
+  renderer.toneMappingExposure = 1.08;
+  renderer.setClearColor(0x000000, 0);
+  const canvas = renderer.domElement; canvas.setAttribute('aria-hidden', 'true');
+  ebene.append(canvas);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(24, 1, 1, 900);
+  const haus = erstelleHaus({ stil: 'echt' });
+  scene.add(haus.gruppe);
+  const istHandy = () => innerWidth <= 860;
+
+  // ---------------------------------------------------------------- Zustand
+  const S = {
+    offen: 0, oeffnung: null,                       // 0 = zu, 1 = auseinander; oeffnung = laufende Animation
+    wahl: null, auszug: new Map([...haus.wohnungen.keys()].map(n => [n, 0])),
+    yaw: 24 * GRAD, yawZiel: 24 * GRAD, pitch: 15 * GRAD, pitchZiel: 15 * GRAD,
+    schwung: 0, wiegen: 0, ruheSeit: 0, zeit: 0,
+  };
+  const YAW = [-55 * GRAD, 80 * GRAD], PITCH = [5 * GRAD, 34 * GRAD];
+  const klemme = (v, [a, b]) => Math.min(b, Math.max(a, v));
+
+  // Geschosse auseinander (das oberste startet zuerst, leicht versetzt)
+  function setzeGeschosse(u) {
+    haus.geschosse.forEach((g, i) => { if (!i) return; const d = (3 - i) * 0.09; const k = Math.min(1, Math.max(0, (u - d) / (1 - 0.18))); g.position.y = i * ABSTAND * sanft(k); });
+  }
+
+  // ---------------------------------------------------------------- Kamera: Haus passend in einen Ausschnitt der Bühne setzen
+  const UP = new THREE.Vector3(0, 1, 0);
+  function ecken(offen, zug) {   // Eckpunkte, die ganz ins Bild sollen (Hauskoordinaten, Meter)
+    const g = ABSTAND * offen, P = [];
+    const add = (xs, ys, zs) => { for (const x of xs) for (const y of ys) for (const z of zs) P.push(new THREE.Vector3(x, y, z)); };
+    add([-17.6, 17.6], [0], [-7, 9.6]);                         // Erdgeschoss mit Terrassen
+    add([-16.8, 16.8], [9.75 + 2 * g], [-7, 8.6]);              // Oberkante 2. OG mit Balkonen
+    add([-10.6, 10.6], [12.9 + 3 * g], [-6.6, 5.6]);            // Staffelgeschoss mit Dachterrasse
+    add([-16.8, 16.8], [3.3 + g, 6.4 + g], [8.6 + AUSZUG * zug]); // ausgefahrene Wohnung (1. OG)
+    return P;
+  }
+  function blick(yaw, pitch) { return new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); }
+  function passend(P, richtung, fov, aspect) {
+    const mitte = new THREE.Vector3(); P.forEach(p => mitte.add(p)); mitte.multiplyScalar(1 / P.length);
+    const f = richtung.clone().negate(), r = new THREE.Vector3().crossVectors(f, UP).normalize(), o = new THREE.Vector3().crossVectors(r, f);
+    const tv = Math.tan(fov * GRAD / 2), th = tv * aspect; let d = 0;
+    for (const p of P) { const v = p.clone().sub(mitte); const z = v.dot(f); d = Math.max(d, Math.abs(v.dot(r)) / th - z, Math.abs(v.dot(o)) / tv - z); }
+    return { mitte, d };
+  }
+  let W = 1, H = 1, aus = { l: 0, t: 0, w: 1, h: 1 }, rahmenZu, rahmenAuf;
+  function groesse() {
+    const r = buehne.getBoundingClientRect(); W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    renderer.setSize(W, H, false);
+    if (istHandy()) aus = { l: 10, t: 12, w: W - 20, h: H - 12 - Math.max(122, karte.offsetHeight + 26) };
+    else {
+      const oben = document.querySelector('.start .oben').getBoundingClientRect();
+      const t = oben.bottom - r.top + Math.max(14, H * 0.025), b = H - Math.max(60, H * 0.08);
+      const l = Math.max(W * 0.16, 215), rr = W - Math.max(W * 0.16, 215);
+      aus = { l, t, w: rr - l, h: b - t };
+    }
+    const fov = 24, a = aus.w / aus.h, R = blick(24 * GRAD, 15 * GRAD);
+    rahmenZu = passend(ecken(0, 0), R, fov, a); rahmenAuf = passend(ecken(1, 1), R, fov, a);
+    camera.fov = fov; camera.aspect = a; camera.setViewOffset(aus.w, aus.h, -aus.l, -aus.t, W, H); camera.updateProjectionMatrix();
+    weiter();
+  }
+  const ziel = new THREE.Vector3();
+  function setzeKamera() {
+    const k = S.offen, zug = Math.max(...S.auszug.values());
+    const kz = Math.min(1, k * 0.85 + zug * 0.15);
+    ziel.lerpVectors(rahmenZu.mitte, rahmenAuf.mitte, kz);
+    const d = THREE.MathUtils.lerp(rahmenZu.d, rahmenAuf.d, kz) * 1.01;
+    const yaw = S.yaw + Math.sin(S.zeit * 0.21) * 3.2 * GRAD * S.wiegen, pitch = S.pitch + Math.sin(S.zeit * 0.13 + 1) * 0.8 * GRAD * S.wiegen;
+    camera.position.copy(ziel).addScaledVector(blick(yaw, pitch), d); camera.lookAt(ziel);
+  }
+
+  // ---------------------------------------------------------------- Karte + Linie
+  const anker = new THREE.Vector3(), vp = new THREE.Vector3();
+  function zeigeDaten(nr) {
+    const w = haus.wohnungen.get(nr); if (!w) return;
+    $('k-nr').textContent = w.nr;
+    const st = $('k-status'); st.textContent = w.status; st.className = 'k-status ' + w.status;
+    $('k-daten').innerHTML = `<span class="etage">${w.etage}</span><span class="trenn"> · </span>${w.zimmer} Zimmer · ${zahl(w.flaeche, 1)} m²`;
+    $('k-preis').textContent = zahl(w.preis) + ' €';
+  }
+  function setzeKarte() {
+    const w = S.wahl && haus.wohnungen.get(S.wahl); const zug = w ? S.auszug.get(S.wahl) : 0;
+    const sichtbar = !!w && zug > 0.55 && !FOTO;
+    karte.classList.toggle('an', sichtbar); svg.classList.toggle('an', sichtbar);
+    if (!w) return;
+    anker.copy(w.aussen); anker.y += w.nr === 'WE 13' ? 0.4 : 1.1; anker.z += AUSZUG * zug + (w.nr === 'WE 13' ? 0 : 0.2);
+    w.gruppe.parent.localToWorld(anker);
+    vp.copy(anker).project(camera);
+    const ax = (vp.x + 1) / 2 * W, ay = (1 - vp.y) / 2 * H;
+    const kw = karte.offsetWidth, kh = karte.offsetHeight;
+    let kx, ky, lx, ly;
+    if (istHandy()) { ky = H - 12 - kh; lx = Math.min(W - 30, Math.max(30, ax)); ly = ky; }
+    else {
+      // Karte neben das Haus: Wohnungen links der Mitte bekommen sie links, alle anderen rechts
+      let bl = W, br = 0; for (const p of ecken(S.offen, Math.max(...S.auszug.values()))) { vp.copy(p).project(camera); const x = (vp.x + 1) / 2 * W; bl = Math.min(bl, x); br = Math.max(br, x); }
+      const rechts = ax >= (bl + br) / 2 - 0.06 * (br - bl);
+      kx = rechts ? Math.max(ax + 48, br + 16) : Math.min(ax - 48 - kw, bl - 16 - kw);
+      kx = Math.min(W - 24 - kw, Math.max(24, kx));
+      ky = Math.min(H - kh - 72, Math.max(aus.t - 24, ay - kh * 0.5 - 34));
+      karte.style.transform = `translate3d(${Math.round(kx)}px,${Math.round(ky)}px,0)`;
+      lx = rechts ? kx : kx + kw; ly = Math.min(Math.max(ay, ky + 20), ky + kh - 20);
+    }
+    linie.setAttribute('x1', ax.toFixed(1)); linie.setAttribute('y1', ay.toFixed(1)); linie.setAttribute('x2', lx.toFixed(1)); linie.setAttribute('y2', ly.toFixed(1));
+    punkt.setAttribute('cx', ax.toFixed(1)); punkt.setAttribute('cy', ay.toFixed(1));
+  }
+
+  // ---------------------------------------------------------------- Wählen + Öffnen
+  function oeffne(sofort) {
+    if (S.offen >= 1 || S.oeffnung) return;
+    if (sofort || RUHIG) { S.offen = 1; setzeGeschosse(1); weiter(); return; }
+    S.oeffnung = { t0: performance.now(), dauer: 1900 }; weiter();
+  }
+  function waehle(nr) {
+    if (!haus.wohnungen.has(nr)) return;
+    S.wahl = nr; haus.hebeHervor(nr, getComputedStyle(document.documentElement).getPropertyValue('--hervor').trim() || '#ff7a1a');
+    const ov = haus.wohnungen.get(nr).overlay; if (ov) ov.material.opacity = 0.42;
+    zeigeDaten(nr);
+    if (RUHIG) for (const k of S.auszug.keys()) S.auszug.set(k, k === nr ? 1 : 0);
+    weiter();
+  }
+
+  // ---------------------------------------------------------------- Antippen und Ziehen
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function treffer(cx, cy) {
+    const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(haus.klickflaechen, false)[0];
+    return h ? h.object.userData.nr : null;
+  }
+  let zeiger = null, schwebt = 0;
+  canvas.addEventListener('pointerdown', e => {
+    if (zeiger || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    zeiger = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), tl: performance.now(), maus: e.pointerType === 'mouse', bewegt: false, v: 0 };
+    S.ruheSeit = performance.now(); if (e.pointerType === 'mouse') try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!zeiger || e.pointerId !== zeiger.id) { if (e.pointerType === 'mouse' && !schwebt) schwebt = requestAnimationFrame(() => { schwebt = 0; canvas.style.cursor = treffer(e.clientX, e.clientY) ? 'pointer' : ''; }); return; }
+    const jetzt = performance.now(), dx = e.clientX - zeiger.x, dy = e.clientY - zeiger.y; zeiger.x = e.clientX; zeiger.y = e.clientY;
+    if (!zeiger.bewegt && Math.hypot(e.clientX - zeiger.x0, e.clientY - zeiger.y0) > 7) { zeiger.bewegt = true; buehne.classList.add('zieht'); oeffne(); }
+    if (!zeiger.bewegt) return;
+    const dyaw = -dx * 0.0062; S.yawZiel = klemme(S.yawZiel + dyaw, YAW);
+    if (zeiger.maus) S.pitchZiel = klemme(S.pitchZiel + dy * 0.004, PITCH);
+    const dt = Math.max(1, jetzt - zeiger.tl); zeiger.v = zeiger.v * 0.6 + (dyaw / dt) * 0.4; zeiger.tl = jetzt;
+    S.ruheSeit = jetzt; weiter();
+  });
+  function loslassen(e, abgebrochen) {
+    if (!zeiger || e.pointerId !== zeiger.id) return;
+    const z = zeiger; zeiger = null; buehne.classList.remove('zieht');
+    try { canvas.releasePointerCapture(e.pointerId); } catch (x) {}
+    S.ruheSeit = performance.now();
+    if (abgebrochen) return;
+    if (z.bewegt) { if (!RUHIG && performance.now() - z.tl < 80) S.yawZiel = klemme(S.yawZiel + z.v * 260, YAW); weiter(); return; }
+    if (performance.now() - z.t0 < 700) { const nr = treffer(e.clientX, e.clientY); if (nr) { oeffne(); waehle(nr); } }
+  }
+  canvas.addEventListener('pointerup', e => loslassen(e, false));
+  canvas.addEventListener('pointercancel', e => loslassen(e, true));
+
+  // ---------------------------------------------------------------- Schleife (pausiert außerhalb des Bildes und im Hintergrund)
+  let imBild = true, seiteDa = document.visibilityState === 'visible', raf = 0, tAlt = 0, gerendert = 0, letzteInfo = { calls: 0, dreiecke: 0 };
+  function weiter() { if (!raf && imBild && seiteDa) raf = requestAnimationFrame(bild); }
+  function bild(jetzt) {
+    raf = 0; const dt = tAlt ? Math.min(0.05, (jetzt - tAlt) / 1000) : 1 / 60; tAlt = jetzt; let aktiv = false;
+    if (S.oeffnung) {
+      const u = Math.min(1, (jetzt - S.oeffnung.t0) / S.oeffnung.dauer); S.offen = sanft(u); setzeGeschosse(u);
+      if (u > 0.72 && !S.wahl) waehle(START);
+      if (u >= 1) S.oeffnung = null; aktiv = true;
+    }
+    for (const [nr, v] of S.auszug) {
+      const z = nr === S.wahl && S.offen > 0.6 ? 1 : 0; let n = RUHIG ? z : glatt(v, z, dt, 5.2); if (Math.abs(n - z) < 0.0008) n = z; else aktiv = true;
+      S.auszug.set(nr, n); haus.wohnungen.get(nr).gruppe.position.z = AUSZUG * sanft(Math.min(1, Math.max(0, n)));
+    }
+    const k = RUHIG || zeiger ? 30 : 7.5;
+    S.yaw = glatt(S.yaw, S.yawZiel, dt, k); S.pitch = glatt(S.pitch, S.pitchZiel, dt, k);
+    if (Math.abs(S.yaw - S.yawZiel) > 1e-4 || Math.abs(S.pitch - S.pitchZiel) > 1e-4) aktiv = true;
+    // sanftes Wiegen der Kamera, wenn niemand zieht (nicht bei reduzierter Bewegung)
+    const ruhe = !zeiger && jetzt - S.ruheSeit > 3500 && S.offen >= 1 && !RUHIG && !STILL;
+    S.wiegen = glatt(S.wiegen, ruhe ? 1 : 0, dt, ruhe ? 0.6 : 4); if (ruhe || S.wiegen > 0.002) { S.zeit += dt; aktiv = true; }
+    setzeKamera(); renderer.render(scene, camera); gerendert++;
+    letzteInfo = { calls: renderer.info.render.calls, dreiecke: renderer.info.render.triangles };
+    setzeKarte();
+    if (aktiv) weiter(); else { tAlt = 0; planeRuhe(); }
+  }
+  // Nach dem Loslassen bzw. Laden: Schleife ruht; nach 3.6 s Ruhe weckt ein Zeitgeber das sanfte Weiterbewegen
+  let ruheTimer = 0;
+  function planeRuhe() { clearTimeout(ruheTimer); if (RUHIG || STILL || S.offen < 1) return; const rest = 3600 - (performance.now() - S.ruheSeit); if (rest > 0) ruheTimer = setTimeout(weiter, rest + 40); }
+  new IntersectionObserver(es => { imBild = es[0].isIntersecting; if (imBild) weiter(); }, { threshold: 0.02 }).observe(buehne);
+  document.addEventListener('visibilitychange', () => { seiteDa = document.visibilityState === 'visible'; tAlt = 0; if (seiteDa) weiter(); });
+  new ResizeObserver(groesse).observe(buehne);
+  groesse();
+
+  // ---------------------------------------------------------------- Start: Standbild bleibt, bis die Texturen da sind
+  haus.bereit.then(() => {
+    setzeKamera(); renderer.render(scene, camera);
+    requestAnimationFrame(() => {
+      buehne.classList.add('bereit');
+      const z = Q.get('zustand');
+      if (z === 'offen' || RUHIG) { S.offen = 1; setzeGeschosse(1); waehle(Q.get('wahl') || START); if (z === 'offen') for (const k of S.auszug.keys()) S.auszug.set(k, k === S.wahl ? 1 : 0); }
+      else if (z !== 'zu') setTimeout(() => oeffne(), 900);
+      weiter();
+      let n = 0; const warte = () => (++n > 3 && gerendert > 0 ? (window.__fertig = true) : requestAnimationFrame(warte)); requestAnimationFrame(warte);   // für Prüfbilder
+    });
+  });
+
+  // Prüfen per JS (Draw-Calls, Antippen per Raycast auf die Klickflächen)
+  window.__v14 = {
+    haus, renderer, camera, info: () => letzteInfo, bilder: () => gerendert, laeuft: () => !!raf, zustand: () => ({ offen: S.offen, wahl: S.wahl, karte: karte.classList.contains('an') ? karte.innerText.replace(/\s+/g, ' ').trim() : null }),
+    bildpunkt(nr) { const w = haus.wohnungen.get(nr); const p = w.mitte.clone(); p.z = (nr === 'WE 13' ? 2.95 : 6.55) + AUSZUG * sanft(S.auszug.get(nr)); /* Mitte der Südfassade dieser Wohnung */ w.gruppe.parent.localToWorld(p); p.project(camera); const r = canvas.getBoundingClientRect(); return { x: r.left + (p.x + 1) / 2 * W, y: r.top + (1 - p.y) / 2 * H }; },
+    treffer,
+  };
+}
+</script>
+
+<!-- ============================================================ Blöcke aus Version 7
+     Jeder <section data-block="…"> bringt sein eigenes CSS (und wo nötig sein Skript) mit und lässt sich einzeln in eine andere Version kopieren.
+     Farben kommen aus den Variablen der Seite (--tinte, --leise, --grund, --flaeche, --linie, --akzent, --akzent-dunkel, --rand); jede hat einen Ersatzwert. -->
+
+<section data-block="beispiel" id="beispiel">
+<style>
+[data-block="beispiel"]{background:var(--flaeche,#efebe4);padding:clamp(64px,9vw,120px) 0}
+[data-block="beispiel"] .b-huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand,clamp(16px,4vw,56px))}
+[data-block="beispiel"] h2{font-size:clamp(30px,4vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;margin:0;color:var(--tinte,#1d232a)}
+[data-block="beispiel"] .b-drei{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+[data-block="beispiel"] img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:16px;background:var(--linie,#ddd)}
+[data-block="beispiel"] b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em;margin-top:16px;color:var(--tinte,#1d232a)}
+[data-block="beispiel"] span{display:block;color:var(--leise,#5b6570);font-size:16px;margin-top:4px}
+[data-block="beispiel"] .b-hinweis{margin-top:28px;font-size:13px;color:var(--leise,#5b6570)}
+@media (max-width:860px){[data-block="beispiel"] .b-drei{grid-template-columns:1fr;gap:28px}}
+</style>
+<div class="b-huelle">
+  <h2>So sehen es Ihre Käufer.</h2>
+  <div class="b-drei">
+    <div><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="500"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+  </div>
+  <p class="b-hinweis">Musterprojekt FELDKANTE, frei erfunden.</p>
+</div>
+</section>
+
+<section data-block="geld" id="geld">
+<style>
+[data-block="geld"]{background:var(--grund,#f7f5f1);padding:clamp(64px,9vw,120px) 0}
+[data-block="geld"] .g-huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand,clamp(16px,4vw,56px))}
+[data-block="geld"] h2{font-size:clamp(30px,4vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;margin:0;color:var(--tinte,#1d232a)}
+[data-block="geld"] .g-vier{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:44px}
+[data-block="geld"] .g-vier div{border-top:1.5px solid var(--tinte,#1d232a);padding-top:20px}
+[data-block="geld"] b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em;color:var(--tinte,#1d232a)}
+[data-block="geld"] span{display:block;color:var(--leise,#5b6570);font-size:16px;margin-top:8px}
+@media (max-width:1100px){[data-block="geld"] .g-vier{grid-template-columns:repeat(2,1fr);gap:28px 20px}}
+@media (max-width:600px){[data-block="geld"] .g-vier{grid-template-columns:1fr;gap:22px}}
+</style>
+<div class="g-huelle">
+  <h2>Warum das Geld bringt.</h2>
+  <div class="g-vier">
+    <div><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></div>
+    <div><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></div>
+    <div><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></div>
+    <div><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></div>
+  </div>
+</div>
+</section>
+
+<section data-block="ablauf" id="ablauf">
+<style>
+[data-block="ablauf"]{background:var(--flaeche,#efebe4);padding:clamp(64px,9vw,120px) 0;counter-reset:ab}
+[data-block="ablauf"] .a-huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand,clamp(16px,4vw,56px))}
+[data-block="ablauf"] h2{font-size:clamp(30px,4vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;margin:0;color:var(--tinte,#1d232a)}
+[data-block="ablauf"] .a-zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+[data-block="ablauf"] .a-zahlen div{border-top:1.5px solid var(--tinte,#1d232a);padding-top:20px}
+[data-block="ablauf"] .a-zahlen b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.04em;color:var(--tinte,#1d232a)}
+[data-block="ablauf"] .a-zahlen span{display:block;color:var(--leise,#5b6570);margin-top:10px;max-width:280px}
+[data-block="ablauf"] .a-schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+[data-block="ablauf"] .a-schritte div{padding:26px;background:var(--grund,#f7f5f1);border-radius:16px}
+[data-block="ablauf"] .a-schritte div::before{counter-increment:ab;content:counter(ab);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--linie,#e2ddd4);font-weight:650;font-size:15px;margin-bottom:18px;color:var(--tinte,#1d232a)}
+[data-block="ablauf"] .a-schritte b{display:block;font-size:19px;letter-spacing:-.01em;font-weight:650;color:var(--tinte,#1d232a)}
+[data-block="ablauf"] .a-schritte span{display:block;color:var(--leise,#5b6570);margin-top:6px;font-size:16px}
+[data-block="ablauf"] .a-garantie{margin-top:56px;background:var(--grund,#f7f5f1);border-radius:20px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+[data-block="ablauf"] .a-garantie i{width:44px;height:44px;border-radius:50%;background:var(--akzent,#b4531c);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+[data-block="ablauf"] .a-garantie b{display:block;font-size:20px;letter-spacing:-.01em;margin-bottom:6px;font-weight:650;color:var(--tinte,#1d232a)}
+[data-block="ablauf"] .a-garantie p{color:var(--leise,#5b6570);margin:0}
+@media (max-width:860px){[data-block="ablauf"] .a-zahlen,[data-block="ablauf"] .a-schritte{grid-template-columns:1fr}[data-block="ablauf"] .a-garantie{grid-template-columns:1fr;gap:14px}}
+</style>
+<div class="a-huelle">
+  <h2>Erst sehen, dann entscheiden.</h2>
+  <div class="a-zahlen">
+    <div><b>48 h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
+    <div><b>4 Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
+    <div><b>0 €</b><span>wenn Ihnen die Vorschau nicht gefällt.</span></div>
+  </div>
+  <div class="a-schritte">
+    <div><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></div>
+    <div><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></div>
+    <div><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></div>
+  </div>
+  <div class="a-garantie"><i>✓</i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+</div>
+</section>
+
+<section data-block="fragen" id="fragen">
+<style>
+[data-block="fragen"]{background:var(--grund,#f7f5f1);padding:clamp(64px,9vw,120px) 0}
+[data-block="fragen"] .f-huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand,clamp(16px,4vw,56px));display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
+[data-block="fragen"] h2{font-size:clamp(30px,4vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;margin:0;color:var(--tinte,#1d232a)}
+[data-block="fragen"] details{border-bottom:1px solid var(--linie,#e2ddd4);padding:18px 0}
+[data-block="fragen"] details:first-child{border-top:1px solid var(--linie,#e2ddd4)}
+[data-block="fragen"] summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px;color:var(--tinte,#1d232a)}
+[data-block="fragen"] summary::-webkit-details-marker{display:none}
+[data-block="fragen"] summary::after{content:'+';font-weight:400;font-size:22px;line-height:1;color:var(--akzent,#b4531c)}
+[data-block="fragen"] details[open] summary::after{content:'–'}
+[data-block="fragen"] p{color:var(--leise,#5b6570);margin:10px 0 0;max-width:640px}
+@media (max-width:860px){[data-block="fragen"] .f-huelle{grid-template-columns:1fr}}
+</style>
+<div class="f-huelle">
+  <h2>Häufige Fragen</h2>
+  <div>
+    <details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man tippt eine Wohnung an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details>
+    <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+    <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+    <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details>
+    <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+    <details><summary>Läuft das auch am Handy?</summary><p>Ja. Die Seite ist fürs Handy gebaut, mit Rundgang und Grundriss.</p></details>
+  </div>
+</div>
+</section>
+
+<section data-block="anfrage" id="vorschau">
+<style>
+[data-block="anfrage"]{background:var(--flaeche,#efebe4);padding:clamp(64px,9vw,120px) 0}
+[data-block="anfrage"] .v-huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand,clamp(16px,4vw,56px));display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
+[data-block="anfrage"] h2{font-size:clamp(30px,4vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.03em;margin:0;color:var(--tinte,#1d232a)}
+[data-block="anfrage"] .v-unter{font-size:18px;color:var(--leise,#5b6570);max-width:560px;margin:14px 0 0}
+[data-block="anfrage"] .v-klein{font-size:14px;color:var(--leise,#5b6570)}
+[data-block="anfrage"] .v-oder{margin-top:28px;padding-top:24px;border-top:1px solid var(--linie,#e2ddd4);display:grid;gap:10px}
+[data-block="anfrage"] .v-oder a{font-weight:600;color:var(--tinte,#1d232a)}
+[data-block="anfrage"] form{display:grid;gap:12px}
+[data-block="anfrage"] input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:16px 18px;border:1px solid var(--linie,#e2ddd4);border-radius:14px;background:#fff;color:var(--tinte,#1d232a);outline:none;transition:border-color .2s}
+[data-block="anfrage"] input::placeholder{color:var(--leise,#5b6570);opacity:1}
+[data-block="anfrage"] input:focus{border-color:var(--tinte,#1d232a)}
+[data-block="anfrage"] .v-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+[data-block="anfrage"] .v-knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--akzent,#b4531c);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:17px 24px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
+[data-block="anfrage"] .v-knopf:hover{background:var(--akzent-dunkel,#923f12)}
+[data-block="anfrage"] .v-knopf.leise{background:var(--linie,#e2ddd4);color:var(--tinte,#1d232a)}
+[data-block="anfrage"] .v-schritt1{display:grid;gap:12px}
+[data-block="anfrage"] .v-schritt2{display:none;gap:12px}
+[data-block="anfrage"] form.zwei .v-schritt2{display:grid}
+[data-block="anfrage"] form.zwei #weiter{display:none}
+[data-block="anfrage"] .v-danach{display:none;background:var(--grund,#f7f5f1);border-radius:16px;padding:22px;margin-top:14px}
+[data-block="anfrage"] .v-danach.an{display:block}
+[data-block="anfrage"] [hidden]{display:none!important}
+[data-block="anfrage"] .v-danach b{display:block;font-size:18px;margin-bottom:6px;color:var(--tinte,#1d232a)}
+[data-block="anfrage"] .v-danach .v-knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+[data-block="anfrage"] .v-danach .v-knopf{padding:11px 16px;font-size:14px}
+@media (max-width:860px){[data-block="anfrage"] .v-huelle{grid-template-columns:1fr}}
+</style>
+<div class="v-huelle">
+  <div>
+    <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
+    <p class="v-unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
+    <div class="v-oder">
+      <span class="v-klein">Lieber erst sprechen?</span>
+      <a href="#" id="termin" target="_blank" rel="noopener">Termin für 15 Minuten wählen →</a>
+      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+      <span class="v-klein">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</span>
+    </div>
+  </div>
+  <div>
+    <form id="vsf" novalidate>
+      <div class="v-schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" required autocomplete="off" aria-label="Name oder Link des Projekts"><button class="v-knopf" type="button" id="weiter">Weiter</button></div>
+      <div class="v-schritt2">
+      <input id="f-name" name="name" placeholder="Ihr Name *" required autocomplete="name" aria-label="Ihr Name">
+      <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" required autocomplete="tel" aria-label="Telefon">
+      <input id="f-firma" name="firma" placeholder="Firma" autocomplete="organization" aria-label="Firma">
+      <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" autocomplete="email" aria-label="E-Mail (kein Muss)">
+      <button class="v-knopf" type="submit">Vorschau anfragen</button>
+      </div>
+      <input class="v-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <span class="v-klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+    </form>
+    <div class="v-danach" id="danach"><b>Fast geschafft.</b><span class="v-klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
+      <div class="v-knoepfe"><a class="v-knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="v-knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
+    <div class="v-danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
+  </div>
+</div>
+<script>
+// Vorschau-Anfrage wie Version 7 (Telefon Pflicht, E-Mail kein Muss). EINE Stelle für das Ziel: ANFRAGE_ZIEL.
+// Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Honeypot gegen Spam.
+(() => {
+  const BOOKING_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW";
+  const MAIL = 'ege@neubaublick.de';
+  const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
+  document.getElementById('termin').href = BOOKING_URL;
+  const f = document.getElementById('vsf'); let text = '', link = '';
+  if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
+  const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
+  const rot = x => { x.focus(); x.style.borderColor = '#c0392b'; };
+  document.getElementById('weiter').addEventListener('click', () => { if (!f.elements.projekt.value.trim()) { rot(f.elements.projekt); return; } f.classList.add('zwei'); f.elements.name.focus(); });
+  f.elements.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
+  // Öffnet die fertige E-Mail. Für Tests per JS ersetzbar: window.__oeffneMail = link => { … }
+  window.__oeffneMail = window.__oeffneMail || (l => { location.href = l; });
+  function alsMail(d) {
+    text = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nTelefon: ${d.tel}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail || '-'}\n\nViele Grüße\n${d.name}`;
+    link = `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(text)}`;
+    document.getElementById('nochmal').href = link;
+    document.getElementById('danach').classList.add('an');
+    window.__oeffneMail(link);
+  }
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (f.elements.website.value) return;
+    if (!f.classList.contains('zwei')) { document.getElementById('weiter').click(); return; }
+    const el = f.elements;
+    if (!el.projekt.value.trim()) return rot(el.projekt);
+    if (!el.name.value.trim()) return rot(el.name);
+    if (!telOk(el.tel.value.trim())) return rot(el.tel);
+    if (el.mail.value.trim() && !el.mail.checkValidity()) return rot(el.mail);
+    const d = { projekt: el.projekt.value.trim(), name: el.name.value.trim(), tel: el.tel.value.trim(), firma: el.firma.value.trim(), mail: el.mail.value.trim(), seite: location.href, website: el.website.value };
+    if (ANFRAGE_ZIEL) {
+      const knopf = f.querySelector('button[type="submit"]'); knopf.disabled = true;
+      try {
+        const r = await fetch(ANFRAGE_ZIEL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+        if (r.ok) { f.hidden = true; document.getElementById('danke').classList.add('an'); return; }
+      } catch (x) {}
+      knopf.disabled = false;
+    }
+    alsMail(d);
+  });
+  f.addEventListener('input', e => { e.target.style.borderColor = ''; });
+  document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
+})();
+</script>
+</section>
+
+<footer data-block="fuss">
+<style>
+[data-block="fuss"]{border-top:1px solid var(--linie,#e2ddd4);padding:32px 0 48px;font-size:14px;color:var(--leise,#5b6570);background:var(--grund,#f7f5f1)}
+[data-block="fuss"] .u-huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand,clamp(16px,4vw,56px));display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+[data-block="fuss"] nav{display:flex;gap:20px;flex-wrap:wrap}
+[data-block="fuss"] a{color:inherit;text-decoration:none}
+[data-block="fuss"] a:hover{color:var(--tinte,#1d232a)}
+</style>
+<div class="u-huelle">
+  <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+  <nav><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="https://offplanview.com/">English</a></nav>
+</div>
+</footer>
+
+</main>
+<script>
+const kopf = document.getElementById('kopf');
+addEventListener('scroll', () => kopf.classList.toggle('unten', scrollY > 8), { passive: true });
+</script>
+</body>
+</html>

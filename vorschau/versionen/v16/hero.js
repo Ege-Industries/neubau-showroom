@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { erstelleHaus, erstelleGrundstueck, richteRendererEin } from '../gemeinsam3d/feldkante3d.js';
 
+window.__zeiten = { skript: Math.round(performance.now()) };
 const Q = new URLSearchParams(location.search);
 const FOTO = Q.get('foto');                       // Test: 'tag' | 'abend' → Standbild aus der Szene erzeugen
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('ruhig');
@@ -54,7 +55,9 @@ scene.fog = new THREE.Fog(new THREE.Color(), 70, 430);
 
 // ------------------------------------------------------------------ Haus + Grundstück (ruhiger Boden, Bäume am Horizont)
 const haus = erstelleHaus({ stil: 'echt' });
-const grund = erstelleGrundstueck({ stil: 'echt' });
+// Umgebung des Moduls (Straße, Nachbarn, Baumkante) aus: diese Seite hat eine eigene, auf Kamera und Text abgestimmte Umgebung.
+// Die verbesserten Hecken des Moduls bleiben.
+const grund = erstelleGrundstueck({ stil: 'echt', umgebung: false }); window.__zeiten.hausGebaut = Math.round(performance.now());
 scene.add(grund.gruppe, haus.gruppe);
 const teil = (r) => grund.gruppe.children.find((m) => m.userData.rolle === r);
 function bodenBauen(nah, fern) {
@@ -72,17 +75,20 @@ function baumreihe() {
   // weiche Baumkronen weit hinten (am Abend Silhouetten vor dem Himmel) + zwei Bäume hinter den Hausecken
   let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const liste = [];
-  for (let i = 0; i < 130; i++) { const x = -420 + rnd() * 840, z = -150 - rnd() * 200; const r = 4 + rnd() * 3.5; if (Math.abs(x - (0.6 + 0.172 * (1 - z))) < 0.27 * (75 - z)) continue; liste.push([x, z, r, r * (1.1 + rnd() * 0.45)]); }
-  for (let i = 0; i < 22; i++) { const sx = rnd() < 0.5 ? -1 : 1, x = sx * (190 + rnd() * 230), z = -130 + rnd() * 80; const r = 4 + rnd() * 3; liste.push([x, z, r, r * 1.3]); }
-  const geo = new THREE.SphereGeometry(1, 12, 8);
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#6c8a58', roughness: 1 }), liste.length);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-  liste.forEach(([x, z, r, h], i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, h * 0.92, z), q, new THREE.Vector3(r, h, r))));
+  for (let i = 0; i < 110; i++) { const x = -420 + rnd() * 840, z = -150 - rnd() * 200; const r = 4 + rnd() * 3.5; if (Math.abs(x - (0.6 + 0.172 * (1 - z))) < 0.27 * (75 - z)) continue; liste.push([x, z, r, r * (2.0 + rnd() * 0.5)]); }
+  for (let i = 0; i < 22; i++) { const sx = rnd() < 0.5 ? -1 : 1, x = sx * (190 + rnd() * 230), z = -130 + rnd() * 80; const r = 4 + rnd() * 3; liste.push([x, z, r, r * 2.1]); }
+  // glatte Kronen aus 1–2 Kugeln mit leicht verschiedener Farbe (nicht eckig); am Abend Silhouetten
+  const geo = new THREE.SphereGeometry(1, 16, 11), teile = [];
+  for (const [x, z, r, h] of liste) { teile.push([x, h - r * 0.75, z, r, r * 0.95]); teile.push([x + (rnd() - 0.5) * r * 0.9, h - r * 0.3, z + (rnd() - 0.5) * r * 0.6, r * 0.68, r * 0.66]); }
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), teile.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), ca = new THREE.Color('#62824f'), cb = new THREE.Color('#7f9c5f');
+  teile.forEach(([x, y, z, r, ry], i) => { mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(r, ry, r))); mesh.setColorAt(i, c.copy(ca).lerp(cb, rnd())); });
   mesh.name = 'baeume'; return mesh;
 }
-teil('rasen').visible = false; teil('feld').visible = false; teil('krone').visible = false; teil('stamm').visible = false;
-grund.gruppe.add(bodenBauen(new THREE.Color('#8ea86f'), new THREE.Color('#c0c7a3')), baumreihe());
-teil('hecke').material.color.set('#4f7a3c');
+{ const aus = (r) => { const m = teil(r); if (m) m.visible = false; };      // robust, falls das Modul Teile umbenennt
+  aus('rasen'); aus('feld'); aus('krone'); aus('stamm'); aus('laub'); aus('strasse'); aus('nachbarn');   // Bäume des Moduls stünden hier hinter dem Satz bzw. vor dem Haus
+  grund.gruppe.add(bodenBauen(new THREE.Color('#8ea86f'), new THREE.Color('#c0c7a3')), baumreihe());
+  const h = teil('hecke'); if (h && !h.material.map && h.material.color.r < 0.06) h.material.color.set('#4f7a3c'); }   // nur die alten, sehr dunklen Hecken aufhellen
 
 // ------------------------------------------------------------------ Fenster je Wohnung: freie leuchten am Abend warm, verkaufte/reservierte bleiben dunkel
 const WOHN = [...haus.wohnungen.values()];
@@ -221,7 +227,8 @@ regler.addEventListener('pointerdown', () => { zieheRegler = true; stoppeAuto();
 regler.addEventListener('pointerup', () => { zieheRegler = false; });
 regler.addEventListener('input', () => { stoppeAuto(); setzeZeit(+regler.value / 1000); starte(); if (!laeuft) zeichne(); });
 regler.addEventListener('keydown', stoppeAuto);
-const weich = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
+// bewegt sich sofort (kein langsames Anlaufen), läuft weich aus: Fenster gehen in ruhigem Tempo an
+const weich = (x) => { const k = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - k, 2.1); };
 
 // ------------------------------------------------------------------ Schleife (pausiert außerhalb des Bildes, im Hintergrund, bei reduzierter Bewegung)
 let bereit = false, laeuft = false, imBild = true, sichtbar = document.visibilityState !== 'hidden', letzte = 0, uhr = 0, versatz = 0, tempo = 0, bilder = 0, tFps = 0;
@@ -231,8 +238,9 @@ const brauchtBewegung = () => !RUHIG || auto || unten || Math.abs(tempo) > 0.002
 function starte() { if (!laeuft && bereit && imBild && sichtbar && brauchtBewegung()) { laeuft = true; letzte = performance.now(); requestAnimationFrame(schleife); } }
 function schleife(now) {
   if (!(bereit && imBild && sichtbar && brauchtBewegung())) { laeuft = false; return; }
-  const dt = Math.min(0.25, (now - letzte) / 1000); letzte = now;
-  if (auto) { auto.zeit += dt; const k = (auto.zeit - auto.warte) / auto.dauer; if (k >= 0) setzeZeit(weich(k)); if (k >= 1) { auto = null; setTimeout(() => { window.__fertig = true; }, 300); } }
+  const roh = now - letzte; const dt = Math.min(0.25, roh / 1000); letzte = now;
+  if (auto && auto.zeit > 0 && auto.zeit < 3) window.__zeiten.laengstesBild = Math.max(window.__zeiten.laengstesBild || 0, Math.round(roh));
+  if (auto) { auto.zeit += dt; const k = (auto.zeit - auto.warte) / auto.dauer; if (k >= 0) { setzeZeit(weich(k)); if (!window.__zeiten.ersteBewegung && k > 0) window.__zeiten.ersteBewegung = Math.round(now); } if (k >= 1) { auto = null; setTimeout(() => { window.__fertig = true; }, 300); } }
   if (!RUHIG) uhr += dt;
   if (!unten && Math.abs(tempo) > 0.002) { versatz = THREE.MathUtils.clamp(versatz + tempo * dt, -0.5, 0.5); tempo *= Math.exp(-dt * 3.5); }
   zeichne();
@@ -247,16 +255,18 @@ document.fonts?.ready.then(() => { rahmen(); if (bereit && !laeuft) zeichne(); }
 
 // ------------------------------------------------------------------ Start: Texturen → Shader (Abend- und Tag-Zustand) → einblenden → Selbstlauf
 Promise.all([haus.bereit, grund.bereit]).then(async () => {
+  window.__zeiten.texturen = Math.round(performance.now());
   T = -1; setzeZeit(1, true); for (const w of FREI) w.overlay.visible = true; setzeKamera(R.L.phi);   // Abend-Zustand nur zum Vorbereiten der Shader
   try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch {}
+  window.__zeiten.shader = Math.round(performance.now());
   T = -1; setzeZeit(ENDE ? 1 : 0);
   bereit = true; zeichne();
   requestAnimationFrame(() => {
-    leinwand.classList.add('an');
+    leinwand.classList.add('an'); window.__zeiten.erstes3D = Math.round(performance.now());
     if (FOTO || ENDE) { zeichne(); setTimeout(() => { window.__fertig = true; }, 900); }
     if (FOTO) return;
-    if (AUTO) auto = { zeit: 0, warte: 1.3, dauer: 6.5 };
-    setTimeout(starte, 400);
+    if (AUTO) auto = { zeit: 0, warte: 0, dauer: 6.2 };     // keine Startverzögerung: Regler läuft mit dem ersten 3D-Bild los
+    starte();
   });
 });
 
