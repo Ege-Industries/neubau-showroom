@@ -158,7 +158,7 @@ footer a:hover{color:var(--tinte)}
   .bild::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(9,16,29,.82) 0%,rgba(9,16,29,.6) 28%,rgba(9,16,29,.12) 46%,rgba(9,16,29,0) 54%),linear-gradient(0deg,rgba(9,16,29,.55) 0%,rgba(9,16,29,0) 16%)}
   .start .zeile{position:absolute;z-index:2;left:calc(16px + clamp(36px,4.6vw,84px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:0;width:min(33%,620px);pointer-events:none}
   .start .zeile a{pointer-events:auto}
-  .start p.claim{color:#fff;font-size:clamp(44px,4.6vw,84px);line-height:1.02}
+  .start p.claim{color:#fff;font-size:clamp(42px,4.1vw,80px);line-height:1.02}
   .start p.nur-desk{color:rgba(255,255,255,.86);font-size:clamp(17px,1.35vw,22px);max-width:440px;margin:22px 0 30px}
   .start .knopf{font-size:17px;padding:16px 26px}
   .start p.claim{order:1}.start .zeile>div:last-child{order:2}
@@ -172,7 +172,17 @@ footer a:hover{color:var(--tinte)}
 
 /* Version 7 (FELDKANTE): Schild links vom Punkt, Platzhalter-Kachel, Handy-Ausschnitt rechts aufs Haus */
 .schritt .platzhalter{aspect-ratio:4/3;border-radius:18px;background:#efe6d9;display:flex;align-items:center;justify-content:center;color:var(--leise);font-size:14px;margin-bottom:14px}
-@media (max-width:860px){ .leinwand{transform:translateX(-66%)} .pin{flex-direction:row-reverse;transform:translate(-100%,-50%)} }
+@media (max-width:860px){
+  /* Handy: eigenes Hochformat-Bild (v1-hoch), Haus oben im ersten Bildschirm, Überschrift darunter */
+  .start>.huelle{display:flex;flex-direction:column}
+  .start .bild{order:-1;margin:0 0 22px;aspect-ratio:1/1}
+  .leinwand{left:0;right:0;top:0;bottom:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
+  .leinwand picture,.leinwand img{display:block;width:100%;height:100%}
+  .leinwand img{object-fit:cover;object-position:50% 62%}
+  .pin{flex-direction:row-reverse;transform:translate(-100%,-50%)}
+  .pin-we13{left:64%!important;top:32%!important}
+  .start{padding-top:16px}
+}
 </style>
 </head>
 <body>
@@ -194,8 +204,8 @@ footer a:hover{color:var(--tinte)}
   </div>
   <div class="bild" role="img" aria-label="Musterprojekt FELDKANTE">
     <div class="leinwand">
-      <img src="img/haus-quer.jpg" srcset="img/haus-quer-1200.jpg 1200w, img/haus-quer.jpg 1920w" sizes="(max-width:860px) 220vw, 100vw" alt="Musterprojekt FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Stadtrand im Abendlicht" fetchpriority="high">
-      <div class="pin frei" style="left:79%;top:43%"><span>WE 13 · Penthouse<small>frei · 721.900 €</small></span></div>
+      <picture><source media="(max-width:860px)" srcset="img/haus-hoch.jpg"><img src="img/haus-quer.jpg" srcset="img/haus-quer-1200.jpg 1200w, img/haus-quer.jpg 1920w" sizes="(max-width:860px) 220vw, 100vw" alt="Musterprojekt FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Stadtrand im Abendlicht" fetchpriority="high"></picture>
+      <div class="pin frei pin-we13" style="left:79%;top:43%"><span>WE 13 · Penthouse<small>frei · 721.900 €</small></span></div>
     </div>
     <span class="hinweis">Musterprojekt FELDKANTE, frei erfunden</span>
   </div>
