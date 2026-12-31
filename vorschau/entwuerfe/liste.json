@@ -112,5 +112,23 @@
   "titel": "Haus FELDKANTE, Gartenseite Endbild",
   "satz": "Alle 13 Wohnungen zum Antippen, die Umrisse kommen direkt aus dem 3D-Modell. Steckt jetzt in Version 8, am Handy mit eigenem Hochformat.",
   "zeit": "31.12. 15:21"
+ },
+ {
+  "bild": "img/20261231-215132-endbild_schlafen_1920.jpg",
+  "titel": "Schlafzimmer WE 08",
+  "satz": "Fertig gerendert, Abendlicht.",
+  "zeit": "31.12. 21:51"
+ },
+ {
+  "bild": "img/20261231-215132-endbild_bad_1920.jpg",
+  "titel": "Bad WE 08",
+  "satz": "Fertig, aber Becken vorn rechts zu nah. Neuer Blickwinkel folgt.",
+  "zeit": "31.12. 21:51"
+ },
+ {
+  "bild": "img/20261231-215132-vergleich_cycles_oben_eevee_unten_quer.jpg",
+  "titel": "Film-Test: oben gut, unten schnell",
+  "satz": "Oben 10 Min. je Bild, unten 2 Min. aber blaustichig. Film braucht oben ca. 8–10 Std. nachts auf der Grafikkarte.",
+  "zeit": "31.12. 21:51"
  }
 ]
