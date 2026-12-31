@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Neubaublick – Was kostet Sie ein Monat Warten?</title>
+<meta name="description" content="3D-Wohnungsfinder und Projektwebsite für Bauträger. Rechnen Sie aus, was ein Monat Warten an Zinsen kostet.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="preload" href="fonts/gyByhwUxId8gMEwcGFWNOITd.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/geist.css">
+<style>
+:root{
+  --papier:#F4F1EA; --karte:#FFFFFF; --tinte:#1B2420; --grau:#59635E; --linie:#DFD9CD;
+  --gruen:#2C6A4F; --gruen-tief:#1D4635; --gruen-hell:#E3EDE6; --gruen-text:#CFE2D7;
+  --rund:16px; --breit:clamp(1260px,80vw,1540px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Geist',system-ui,-apple-system,sans-serif;background:var(--papier);color:var(--tinte);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+.huelle{max-width:var(--breit);margin:0 auto;padding:0 40px}
+svg.pfeil{width:.9em;height:.9em;vertical-align:-.08em;margin-left:.3em}
+
+/* ---------- Kopf ---------- */
+.kopf{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.marke{display:flex;align-items:baseline;gap:14px;text-decoration:none}
+.marke b{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.marke span{font-size:15px;color:var(--grau)}
+.marke .kurz{display:none}
+.kopf nav{display:flex;gap:30px}
+.kopf nav a{font-size:16px;color:var(--grau);text-decoration:none}
+.kopf nav a:hover{color:var(--tinte)}
+
+/* ---------- Erster Bildschirm: die Rechnung ---------- */
+.start{min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:center;padding:12px 40px 64px}
+h1{font-size:clamp(40px,4.3vw,84px);font-weight:620;letter-spacing:-.032em;line-height:1.04}
+.hinweis{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;margin:30px 0 18px;padding:8px 16px 8px 13px;border-radius:999px;background:var(--gruen-hell);color:var(--gruen-tief);font-size:16px;font-weight:560}
+.hinweis svg{width:17px;height:17px;flex:none}
+.formel,.fuss{display:grid;grid-template-columns:1.6fr 46px 1fr 46px .6fr 46px 1.7fr}
+.formel{align-items:stretch}
+.op{display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:300;color:var(--grau)}
+.feld{background:var(--karte);border:1px solid var(--linie);border-radius:var(--rund);padding:22px 24px 16px;display:grid;grid-template-rows:42px 1fr 34px;min-height:clamp(190px,26vh,290px);cursor:text;transition:border-color .15s,box-shadow .15s}
+.feld:focus-within{border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen-hell)}
+.name{font-size:16px;font-weight:520;color:var(--grau);line-height:1.3}
+.wert{display:flex;align-items:baseline;gap:8px;align-self:center;margin:0}
+.wert input{font:inherit;font-size:clamp(28px,2.6vw,46px);font-weight:620;letter-spacing:-.025em;color:var(--tinte);background:transparent;border:0;border-bottom:2px dashed var(--linie);border-radius:0;padding:0 0 2px;width:100%;min-width:0;outline:none;-webkit-appearance:none;appearance:none}
+.wert input:focus{border-bottom:2px solid var(--gruen)}
+.wert input.falsch{border-bottom-color:#B4552F}
+.wert i{font-style:normal;font-size:clamp(22px,1.9vw,32px);font-weight:500;color:var(--grau)}
+.fest{background:transparent;border-style:dashed;cursor:default}
+.fest .wert b{font-size:clamp(28px,2.6vw,46px);font-weight:620;letter-spacing:-.025em}
+.ergebnis{background:var(--gruen-tief);color:#fff;border-radius:var(--rund);padding:22px 28px 16px;display:grid;grid-template-rows:42px 1fr 34px}
+.ergebnis .name{color:var(--gruen-text)}
+.ergebnis .betrag{display:block;font-size:calc(clamp(50px,5.3vw,92px) * var(--f,1));font-weight:640;letter-spacing:-.04em;line-height:1;white-space:nowrap;align-self:center;margin:0}
+.ergebnis .tag{font-size:16px;color:var(--gruen-text);align-self:end;padding-bottom:6px}
+.fuss{margin-top:34px;align-items:center}
+.fuss p{grid-column:1 / 6;font-size:clamp(19px,1.55vw,24px);line-height:1.35}
+.fuss p b{display:block;font-weight:620}
+.fuss p span{color:var(--grau)}
+.fuss .knopf{grid-column:7}
+
+/* Schieberegler: dick genug für den Daumen */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--gruen) var(--p,50%),var(--linie) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:2px solid var(--gruen);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--gruen-hell)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--linie)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--gruen)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--gruen)}
+
+/* ---------- Knopf ---------- */
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 26px;border:0;border-radius:12px;background:var(--gruen);color:#fff;font:inherit;font-size:18px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s}
+.knopf:hover{background:var(--gruen-tief)}
+.knopf.leise{background:transparent;color:var(--tinte);border:1px solid var(--linie)}
+
+/* ---------- Abschnitte ---------- */
+.abschnitt{padding:112px 0}
+.weiss{background:var(--karte)}
+h2{font-size:clamp(32px,3.2vw,50px);font-weight:620;letter-spacing:-.028em;line-height:1.08}
+.unter{color:var(--grau);margin-top:14px;font-size:19px}
+
+/* Käufer */
+.kaeufer{display:grid;grid-template-columns:1.5fr 1fr;grid-template-areas:"bild titel" "bild reiter" "bild mehr";column-gap:64px;align-items:start}
+.kaeufer h2{grid-area:titel;align-self:end}
+.kaeufer figure{grid-area:bild}
+.bild{position:relative;aspect-ratio:16/10;border-radius:var(--rund);overflow:hidden;background:#1b2531}
+.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.bild img.an{opacity:1}
+.bild .marke-muster{position:absolute;left:14px;bottom:14px;background:rgba(18,24,22,.78);color:#fff;font-size:13px;padding:5px 10px;border-radius:8px}
+figcaption{font-size:15px;color:var(--grau);margin-top:12px}
+.reiter{grid-area:reiter;margin-top:28px}
+.reiter button{display:grid;grid-template-columns:44px 1fr;align-items:start;width:100%;text-align:left;padding:18px 0;border:0;border-top:1px solid var(--linie);background:none;font:inherit;color:var(--grau);cursor:pointer}
+.reiter button:last-child{border-bottom:1px solid var(--linie)}
+.reiter button i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--linie);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;margin-top:1px}
+.reiter button b{display:block;font-size:21px;font-weight:600;color:inherit}
+.reiter button span{display:block;font-size:16px;margin-top:2px}
+.reiter button[aria-selected=true]{color:var(--tinte)}
+.reiter button[aria-selected=true] i{background:var(--gruen);border-color:var(--gruen);color:#fff}
+.reiter button[aria-selected=true] span{color:var(--grau)}
+.mehr{grid-area:mehr;margin-top:26px}
+.mehr p{font-size:17px;color:var(--grau)}
+.mehr a{display:inline-block;margin-top:14px;font-weight:600;color:var(--gruen);text-decoration:none;font-size:18px}
+.mehr a:hover{text-decoration:underline}
+
+/* Geld */
+.zwei{display:grid;grid-template-columns:1fr 1.55fr;gap:80px;align-items:start}
+.posten{list-style:none}
+.posten li{display:grid;grid-template-columns:64px 1fr;padding:28px 0;border-top:1px solid var(--linie)}
+.posten li:last-child{border-bottom:1px solid var(--linie)}
+.posten .nr{font-size:15px;font-weight:600;color:var(--gruen);padding-top:5px}
+.posten b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em}
+.posten p{color:var(--grau);margin-top:6px}
+.posten .ihre{display:inline-block;margin-top:14px;background:var(--gruen-hell);color:var(--gruen-tief);padding:8px 14px;border-radius:10px;font-size:17px}
+.posten .ihre b{display:inline;font-size:inherit;font-weight:650}
+
+/* Ablauf */
+.weg{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 1fr;gap:0;margin-top:52px;align-items:stretch}
+.weg .pf{display:flex;align-items:center;justify-content:center;color:var(--grau)}
+.weg .pf svg{width:20px;height:20px}
+.stufe{border:1px solid var(--linie);border-radius:var(--rund);padding:26px 24px;background:var(--karte)}
+.stufe .gross{display:block;font-size:clamp(36px,3.4vw,52px);font-weight:620;letter-spacing:-.03em;line-height:1}
+.stufe b{display:block;font-size:20px;font-weight:600;margin-top:18px}
+.stufe p{color:var(--grau);font-size:16px;margin-top:6px}
+.stufe.null{background:var(--gruen-tief);border-color:var(--gruen-tief);color:#fff;margin-left:28px}
+.stufe.null p{color:var(--gruen-text)}
+
+/* Garantie */
+.garantie{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:24px;padding:56px 64px;max-width:1040px;margin:0 auto}
+.siegel{width:200px;height:200px;border-radius:50%;border:2px solid var(--gruen);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gruen);text-align:center}
+.siegel b{font-size:64px;font-weight:620;line-height:1;letter-spacing:-.03em}
+.siegel span{font-size:17px;font-weight:560;margin-top:6px}
+.garantie h2{font-size:clamp(28px,2.6vw,40px)}
+.garantie .klein-t{font-weight:600;margin-top:20px}
+.garantie ul{list-style:none;margin-top:8px}
+.garantie li{color:var(--grau);padding:6px 0 6px 22px;position:relative}
+.garantie li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--gruen)}
+
+/* Fragen */
+.faq details{border-top:1px solid var(--linie)}
+.faq details:last-child{border-bottom:1px solid var(--linie)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font-size:20px;font-weight:580;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2px solid var(--grau);border-bottom:2px solid var(--grau);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq details p{color:var(--grau);padding:0 44px 24px 0;max-width:62ch}
+.fragen-seite p{color:var(--grau);margin-top:14px}
+.fragen-seite a{color:var(--gruen);font-weight:600}
+
+/* Anfrage */
+.anfrage-bg{background:var(--gruen-tief);color:#fff}
+.anfrage{display:grid;grid-template-columns:1fr 1.05fr;grid-template-areas:"text form" "oder form";column-gap:80px;align-items:start}
+.anfrage-text{grid-area:text}.formteil{grid-area:form}.anfrage .oder{grid-area:oder}
+.anfrage .unter{color:var(--gruen-text)}
+.erinnerung{margin-top:28px;padding:18px 20px;border:1px solid rgba(255,255,255,.22);border-radius:14px;font-size:17px;color:var(--gruen-text)}
+.erinnerung b{color:#fff;font-weight:650}
+.oder{margin-top:34px;display:flex;flex-direction:column;gap:10px;font-size:17px}
+.oder .klein{color:var(--gruen-text);font-size:16px}
+.oder a{color:#fff;font-weight:600;text-decoration:none}
+.oder a:hover{text-decoration:underline}
+.oder .ich{margin-top:12px;max-width:44ch}
+.formular{background:var(--karte);color:var(--tinte);border-radius:22px;padding:34px}
+.formular label{display:block;margin-bottom:14px}
+.formular label span{display:block;font-size:15px;font-weight:560;color:var(--grau);margin-bottom:6px}
+.formular input{width:100%;height:54px;border:1px solid var(--linie);border-radius:12px;padding:0 16px;font:inherit;font-size:18px;color:var(--tinte);background:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.formular input:focus{border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen-hell)}
+.formular input.falsch{border-color:#B4552F}
+.formular .paar{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formular .knopf{width:100%;margin-top:6px}
+.formular .klein{display:block;font-size:15px;color:var(--grau);margin-top:12px}
+.feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.danach{display:none;background:var(--karte);color:var(--tinte);border-radius:22px;padding:34px}
+.danach.an{display:block}
+.danach b{display:block;font-size:24px;font-weight:620}
+.danach p{color:var(--grau);margin-top:6px}
+.danach .knoepfe{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+
+/* Fuß */
+footer{padding:36px 0;font-size:15px;color:var(--grau)}
+footer .huelle{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer nav{display:flex;gap:22px}
+footer a{color:var(--grau)}
+
+/* ---------- Handy ---------- */
+@media (max-width:860px){
+  body{font-size:17px}
+  .huelle{padding:0 20px}
+  .kopf{height:56px}
+  .marke{flex-direction:column;align-items:flex-start;gap:0}
+  .marke b{font-size:19px;line-height:1.2}
+  .marke .lang{display:none}
+  .marke .kurz{display:block;font-size:12.5px;line-height:1.3}
+  .kopf nav a[href="#anfrage"]{display:none}
+  .kopf nav{gap:18px}
+  .kopf nav a.nur-gross{display:none}
+  .start{min-height:0;padding:6px 20px 40px}
+  h1{font-size:30px;line-height:1.1;letter-spacing:-.025em}
+  .hinweis{margin:14px 0 10px;font-size:14.5px;padding:6px 14px}
+  .hinweis svg{display:none}
+  .formel{display:block;background:var(--karte);border:1px solid var(--linie);border-radius:18px;overflow:hidden}
+  .op{display:none}
+  .feld{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto;align-items:center;column-gap:12px;min-height:0;border:0;border-bottom:1px solid var(--linie);border-radius:0;padding:9px 16px 2px}
+  .feld:focus-within{box-shadow:none;background:#FBFAF7}
+  .wert{margin:0;justify-content:flex-end}
+  .wert input{font-size:28px;text-align:right;width:100%;max-width:230px}
+  .wert i{font-size:22px}
+  .feld input[type=range]{grid-column:1 / -1;height:36px}
+  .zins .name::before{content:"× "}
+  .fest{padding:8px 16px;border-bottom-style:solid}
+  .fest .name::before{content:"÷ "}
+  .fest .wert b{font-size:22px}
+  .ergebnis{display:block;border-radius:0;padding:12px 16px 12px}
+  .ergebnis .name::before{content:"= "}
+  .ergebnis .betrag{font-size:calc(48px * var(--f,1));margin:4px 0 4px}
+  .ergebnis .tag{display:block;font-size:14px;padding:0}
+  .fuss{display:block;margin-top:16px}
+  .fuss p{font-size:17px}
+  .fuss .knopf{width:100%;margin-top:12px;min-height:54px}
+
+  .abschnitt{padding:56px 0}
+  h2{font-size:29px;line-height:1.12}
+  .unter{font-size:17px}
+  .kaeufer{display:block}
+  .kaeufer figure{margin-top:20px}
+  .bild{border-radius:14px}
+  figcaption{font-size:14px;margin-top:8px}
+  .reiter{margin-top:14px}
+  .reiter button{padding:12px 0;grid-template-columns:40px 1fr}
+  .reiter button b{font-size:18px}
+  .reiter button span{font-size:15px}
+  .mehr{margin-top:16px}
+  .mehr p{font-size:16px}
+  .mehr a{margin-top:8px}
+
+  .zwei{display:block}
+  .posten{margin-top:22px}
+  .posten li{grid-template-columns:40px 1fr;padding:18px 0}
+  .posten b{font-size:19px}
+  .posten p{font-size:16px}
+  .posten .ihre{font-size:16px;margin-top:10px}
+
+  .weg{display:block;margin-top:24px}
+  .weg .pf{display:none}
+  .stufe{display:grid;grid-template-columns:104px 1fr;align-items:baseline;padding:14px 16px;margin-bottom:10px}
+  .stufe .gross{font-size:28px;grid-row:1 / 3}
+  .stufe b{margin-top:0;font-size:18px}
+  .stufe p{font-size:15px;margin-top:2px}
+  .stufe.null{margin-left:0}
+
+  .garantie{display:block;padding:28px 22px;border-radius:18px}
+  .siegel{width:auto;height:auto;border:0;border-radius:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px;margin-bottom:12px}
+  .siegel b{font-size:46px}
+  .garantie h2{font-size:25px}
+  .garantie li{font-size:16px;padding:4px 0 4px 20px}
+  .garantie li::before{top:14px}
+
+  .faq{margin-top:18px}
+  .faq summary{font-size:17px;padding:16px 36px 16px 0}
+  .faq details p{font-size:16px;padding:0 0 18px}
+
+  .anfrage{display:block}
+  .erinnerung{margin-top:18px;font-size:16px;padding:14px 16px}
+  .formular,.danach{padding:20px;margin-top:24px;border-radius:18px}
+  .formular .paar{display:block}
+  .formular label{margin-bottom:10px}
+  .formular input{height:52px}
+  .oder{margin-top:28px}
+  footer .huelle{flex-direction:column;gap:10px}
+}
+@media (max-width:380px){
+  h1{font-size:28px}
+  .wert input{font-size:25px}
+  .ergebnis .betrag{font-size:calc(44px * var(--f,1))}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bild img{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="huelle kopf">
+  <a class="marke" href="#start"><b>Neubaublick</b><span class="lang">3D-Wohnungsfinder &amp; Projektwebsite für Bauträger</span><span class="kurz">3D-Wohnungsfinder für Bauträger</span></a>
+  <nav><a href="#beispiel">Beispiel</a><a class="nur-gross" href="#ablauf">Ablauf</a><a class="nur-gross" href="#fragen">Fragen</a><a href="#anfrage">Anfrage</a></nav>
+</header>
+
+<main>
+<section class="huelle start" id="start">
+  <h1>Was kostet Sie ein Monat Warten?</h1>
+  <p class="hinweis" id="hinweis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span id="hinweis-text">Nur ein Beispiel. Tragen Sie Ihre Zahlen ein.</span></p>
+
+  <div class="formel" id="rechner">
+    <label class="feld kredit" for="kredit">
+      <span class="name">Ihr Baukredit</span>
+      <span class="wert"><input id="kredit" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="16" value="5.000.000" aria-describedby="hinweis-text"><i>€</i></span>
+      <input type="range" id="kredit-r" min="500000" max="20000000" step="50000" value="5000000" aria-label="Baukredit schieben">
+    </label>
+    <span class="op" aria-hidden="true">×</span>
+    <label class="feld zins" for="zins">
+      <span class="name">Zins pro Jahr</span>
+      <span class="wert"><input id="zins" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="6" value="5" aria-describedby="hinweis-text"><i>%</i></span>
+      <input type="range" id="zins-r" min="1" max="10" step="0.1" value="5" aria-label="Zins schieben">
+    </label>
+    <span class="op" aria-hidden="true">÷</span>
+    <div class="feld fest">
+      <span class="name">Monate im Jahr</span>
+      <span class="wert"><b>12</b></span>
+    </div>
+    <span class="op" aria-hidden="true">=</span>
+    <output class="ergebnis" for="kredit zins" aria-live="polite">
+      <span class="name">Zinsen pro Monat</span>
+      <b class="betrag" id="monat">20.833 €</b>
+      <span class="tag" id="tag">Das sind rund 685 € pro Tag.</span>
+    </output>
+  </div>
+
+  <div class="fuss">
+    <p><b>Wer früher verkauft, zahlt weniger.</b><span>Dafür ist die Seite da.</span></p>
+    <a class="knopf" href="#anfrage">Vorschau kostenlos anfragen</a>
+  </div>
+</section>
+
+<section class="abschnitt weiss" id="beispiel">
+  <div class="huelle kaeufer">
+    <h2>So sehen es Ihre Käufer.</h2>
+    <figure>
+      <div class="bild">
+        <img class="an" data-reiter="0" src="img/kauf-turm-800.jpg" srcset="img/kauf-turm-800.jpg 800w, img/kauf-turm-1200.jpg 1200w" sizes="(max-width:860px) 100vw, 720px" width="1200" height="750" alt="Hochhaus am Wasser mit markierter Etage und Preis, Musterprojekt" loading="lazy">
+        <img data-reiter="1" src="img/kauf-plan-800.jpg" srcset="img/kauf-plan-800.jpg 800w, img/kauf-plan-1200.jpg 1200w" sizes="(max-width:860px) 100vw, 720px" width="1200" height="750" alt="Grundriss einer Wohnung in 3D, Musterprojekt" loading="lazy">
+        <img data-reiter="2" src="img/kauf-raum-800.jpg" srcset="img/kauf-raum-800.jpg 800w, img/kauf-raum-1200.jpg 1200w" sizes="(max-width:860px) 100vw, 720px" width="1200" height="750" alt="Wohnzimmer mit Küche und Blick auf die Stadt am Abend, Musterprojekt" loading="lazy">
+        <span class="marke-muster">Musterprojekt Hafenkrone, frei erfunden</span>
+      </div>
+    </figure>
+    <div class="reiter" role="tablist" aria-label="So sehen es Ihre Käufer">
+      <button role="tab" aria-selected="true" data-zeige="0"><i>1</i><div><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div></button>
+      <button role="tab" aria-selected="false" data-zeige="1"><i>2</i><div><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div></button>
+      <button role="tab" aria-selected="false" data-zeige="2"><i>3</i><div><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Etage.</span></div></button>
+    </div>
+    <div class="mehr">
+      <p>Dann fragen sie an. Jede Anfrage nennt die Wohnung.</p>
+      <a href="../../hafenkrone/">Das ganze Beispiel sehen<svg class="pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt" id="geld">
+  <div class="huelle zwei">
+    <div>
+      <h2>Warum das Geld bringt.</h2>
+      <p class="unter">Drei Gründe, ganz kurz.</p>
+    </div>
+    <ol class="posten">
+      <li><span class="nr">01</span><div><b>Vorverkaufsquote für die Bank</b><p>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</p></div></li>
+      <li><span class="nr">02</span><div><b>Jeder Monat kostet Zinsen</b><p>Wer früher verkauft, zahlt weniger.</p><span class="ihre">Mit Ihren Zahlen: <b data-monat>20.833 €</b> im Monat.</span></div></li>
+      <li><span class="nr">03</span><div><b>Weniger Restanten</b><p>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="abschnitt weiss" id="ablauf">
+  <div class="huelle">
+    <h2>Erst sehen, dann entscheiden.</h2>
+    <div class="weg">
+      <div class="stufe"><span class="gross">PDF</span><b>Pläne schicken</b><p>Für die Vorschau reichen Grundrisse und Ansichten.</p></div>
+      <span class="pf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <div class="stufe"><span class="gross">48 h</span><b>Vorschau sehen</b><p>So schnell ist sie fertig. Kostenlos und ohne Pflicht.</p></div>
+      <span class="pf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <div class="stufe"><span class="gross">4 Tage</span><b>Live gehen</b><p>Gefällt sie Ihnen? Dann geht die Seite live. Es zählen Werktage, sobald alles da ist.</p></div>
+      <div class="stufe null"><span class="gross">0 €</span><b>Gefällt sie nicht?</b><p>Dann zahlen Sie nichts.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt" id="garantie">
+  <div class="huelle">
+    <div class="garantie">
+      <div class="siegel"><b>60</b><span>Tage</span></div>
+      <div>
+        <h2>Mehr Anfragen oder keine Monatsgebühr.</h2>
+        <p class="klein-t">So gilt sie:</p>
+        <ul>
+          <li>60 Tage, gleich viel Geld für Werbung.</li>
+          <li>Es zählen die Anfragen pro 100 Besucher.</li>
+          <li>Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt weiss" id="fragen">
+  <div class="huelle zwei">
+    <div class="fragen-seite">
+      <h2>Fragen</h2>
+      <p>Noch etwas offen? Schreiben Sie mir: <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a></p>
+    </div>
+    <div class="faq">
+      <details><summary>Wie genau ist die Rechnung oben?</summary><p>Sie ist mit Absicht einfach: Kredit mal Zins, geteilt durch 12. Ihre genauen Zahlen kennt Ihre Bank.</p></details>
+      <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+      <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+      <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+      <details><summary>Das Projekt ist schon halb verkauft. Lohnt sich das noch?</summary><p>Gerade dann. Die letzten Wohnungen sind oft die schwersten. Die Seite zeigt nur, was noch frei ist.</p></details>
+      <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt anfrage-bg" id="anfrage">
+  <div class="huelle anfrage">
+    <div class="anfrage-text">
+      <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
+      <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich.</p>
+      <p class="erinnerung">Ihre Rechnung von oben: <b data-monat>20.833 €</b> Zinsen im Monat.</p>
+    </div>
+    <div class="formteil">
+      <form class="formular" id="vsf" novalidate>
+        <label><span>Projekt *</span><input name="projekt" maxlength="200" placeholder="Name oder Link des Projekts" required autocomplete="off"></label>
+        <div class="paar">
+          <label><span>Ihr Name *</span><input name="name" maxlength="120" required autocomplete="name"></label>
+          <label><span>Firma</span><input name="firma" maxlength="120" autocomplete="organization"></label>
+        </div>
+        <div class="paar">
+          <label><span>E-Mail *</span><input name="mail" type="email" maxlength="160" required autocomplete="email"></label>
+          <label><span>Telefon (kein Muss)</span><input name="tel" type="tel" maxlength="40" autocomplete="tel"></label>
+        </div>
+        <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="knopf" type="submit">Vorschau anfragen</button>
+        <span class="klein">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
+      </form>
+      <div class="danach" id="danach" role="status">
+        <b>Fast geschafft.</b>
+        <p>Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</p>
+        <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div>
+      </div>
+    </div>
+    <div class="oder">
+      <span class="klein">Lieber erst sprechen?</span>
+      <a id="termin" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW" target="_blank" rel="noopener">Termin für 15 Minuten wählen<svg class="pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="mailto:ege@neubaublick.de">ege@neubaublick.de</a>
+      <span class="klein ich">Ich bin Ege Pürgül aus Mannheim. Ich baue jede Seite selbst. Darum höchstens zwei neue Projekte pro Monat.</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="huelle">
+    <span>Neubaublick · Mannheim · Die Bilder sind nur ein Beispiel und frei erfunden.</span>
+    <nav><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const MAIL = 'ege@neubaublick.de';
+  const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+  const komma = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+  const $ = id => document.getElementById(id);
+  const kIn = $('kredit'), kR = $('kredit-r'), zIn = $('zins'), zR = $('zins-r');
+  const monatEl = $('monat'), tagEl = $('tag'), hinweis = $('hinweis-text');
+  let geaendert = false, kredit = 5000000, zins = 5;
+
+  // Betrag lesen: 5.000.000 · 5000000 · 5,5 Mio · 5.5 Mio · 800 Tsd · 2.500.000,00 €
+  function leseBetrag(s) {
+    let t = String(s || '').toLowerCase().replace(/[\s\u00a0']/g, '').replace(/€|euro|eur/g, '');
+    if (!t) return null;
+    let mal = 1;
+    const mio = t.match(/(millionen|million|mio|mi|m)\.?$/), tsd = t.match(/(tausend|tsd|k)\.?$/);
+    if (mio) { mal = 1e6; t = t.slice(0, mio.index); } else if (tsd) { mal = 1e3; t = t.slice(0, tsd.index); }
+    if (!/^[\d.,]+$/.test(t)) return NaN;
+    if (t.includes(',')) {
+      t = t.replace(/\./g, '').replace(',', '.');
+      if (t.split('.').length > 2) return NaN;
+    } else if (t.includes('.')) {
+      const g = t.split('.');
+      if (g[0].length >= 1 && g[0].length <= 3 && g.slice(1).every(x => x.length === 3)) t = g.join('');
+      else if (g.length === 2) t = g.join('.');
+      else return NaN;
+    }
+    const n = parseFloat(t);
+    return Number.isFinite(n) ? n * mal : NaN;
+  }
+  // Zins lesen: 5 · 5,5 · 5.5 · 4,25 %
+  function leseZins(s) {
+    const t = String(s || '').replace(/[\s\u00a0%]/g, '').replace(',', '.');
+    if (!t) return null;
+    if (!/^\d*\.?\d*$/.test(t) || t === '.') return NaN;
+    return parseFloat(t);
+  }
+
+  function regler(el, wert) {
+    const min = +el.min, max = +el.max;
+    const v = Math.min(max, Math.max(min, wert));
+    el.value = v;
+    el.style.setProperty('--p', ((v - min) / (max - min) * 100).toFixed(2) + '%');
+  }
+
+  // große Zahl immer ganz zeigen: bei langen Beträgen etwas kleiner
+  function passe() {
+    monatEl.style.setProperty('--f', 1);
+    const box = monatEl.parentElement, cs = getComputedStyle(box);
+    const frei = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const breite = monatEl.scrollWidth;
+    if (breite > frei) monatEl.style.setProperty('--f', Math.max(.4, frei / breite * .97).toFixed(3));
+  }
+  addEventListener('resize', passe, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passe);
+
+  function rechne() {
+    kredit = leseBetrag(kIn.value);
+    zins = leseZins(zIn.value);
+    const kOk = typeof kredit === 'number' && Number.isFinite(kredit) && kredit >= 0 && kredit < 1e10;
+    const zOk = typeof zins === 'number' && Number.isFinite(zins) && zins >= 0 && zins <= 30;
+    kIn.classList.toggle('falsch', kredit !== null && !kOk);
+    zIn.classList.toggle('falsch', zins !== null && !zOk);
+    if (kOk) regler(kR, kredit);
+    if (zOk) regler(zR, zins);
+    let text = '–', tag = '';
+    if (kOk && zOk) {
+      const proMonat = Math.round(kredit * zins / 100 / 12);
+      const proTag = Math.round(kredit * zins / 100 / 365);
+      text = ganz.format(proMonat) + ' €';
+      tag = 'Das sind rund ' + ganz.format(proTag) + ' € pro Tag.';
+    } else if (kredit === null || zins === null) {
+      tag = kredit === null ? 'Bitte tragen Sie den Kredit ein.' : 'Bitte tragen Sie den Zins ein.';
+    } else {
+      tag = !kOk ? 'Bitte nur Zahlen beim Kredit, zum Beispiel 5.000.000.' : 'Bitte einen Zins von 0 bis 30 % eintragen.';
+    }
+    monatEl.textContent = text;
+    tagEl.textContent = tag;
+    passe();
+    document.querySelectorAll('[data-monat]').forEach(el => { el.textContent = text; });
+    if (geaendert) hinweis.textContent = 'Ihre Zahlen. Es wird nichts gesendet.';
+  }
+
+  // Kredit beim Tippen gleich mit Punkten schreiben, ohne dass der Cursor springt
+  kIn.addEventListener('input', () => {
+    geaendert = true;
+    const v = kIn.value;
+    if (/^[\d.]*$/.test(v)) {
+      const pos = kIn.selectionStart ?? v.length;
+      const rechts = v.slice(pos).replace(/\D/g, '').length;
+      const ziffern = v.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 10);
+      const neu = ziffern ? ganz.format(+ziffern) : '';
+      if (neu !== v) {
+        kIn.value = neu;
+        let i = neu.length, n = 0;
+        while (i > 0 && n < rechts) { i--; if (/\d/.test(neu[i])) n++; }
+        try { kIn.setSelectionRange(i, i); } catch (e) {}
+      }
+    }
+    rechne();
+  });
+  kIn.addEventListener('blur', () => { const n = leseBetrag(kIn.value); if (typeof n === 'number' && Number.isFinite(n) && n < 1e10) kIn.value = ganz.format(Math.round(n)); });
+  zIn.addEventListener('input', () => { geaendert = true; rechne(); });
+  zIn.addEventListener('blur', () => { const n = leseZins(zIn.value); if (typeof n === 'number' && Number.isFinite(n) && n <= 30) zIn.value = komma.format(Math.round(n * 100) / 100); });
+  kR.addEventListener('input', () => { geaendert = true; kIn.value = ganz.format(+kR.value); rechne(); });
+  zR.addEventListener('input', () => { geaendert = true; zIn.value = komma.format(Math.round(+zR.value * 10) / 10); rechne(); });
+  [kIn, zIn].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); }));
+  rechne();
+
+  // Käufer-Reiter: drei Bilder vom Musterprojekt
+  const knoepfe = document.querySelectorAll('.reiter button');
+  const bilder = document.querySelectorAll('.bild img');
+  knoepfe.forEach(b => b.addEventListener('click', () => {
+    const n = b.dataset.zeige;
+    knoepfe.forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    bilder.forEach(img => img.classList.toggle('an', img.dataset.reiter === n));
+  }));
+
+  // Anfrage: kein Server, es öffnet sich eine fertige E-Mail; Honeypot gegen Spam
+  const f = $('vsf');
+  const feld = n => f.elements[n];
+  let text = '', link = '';
+  function baueMail() {
+    const d = {};
+    ['projekt', 'name', 'firma', 'mail', 'tel'].forEach(n => { d[n] = feld(n).value.trim(); });
+    const kOk = typeof kredit === 'number' && Number.isFinite(kredit) && typeof zins === 'number' && Number.isFinite(zins);
+    const rechnung = geaendert && kOk
+      ? `\nMeine Rechnung auf der Seite: ${ganz.format(Math.round(kredit))} € Baukredit, ${komma.format(zins)} % Zins = ${ganz.format(Math.round(kredit * zins / 100 / 12))} € Zinsen pro Monat.\n`
+      : '';
+    const t = `Hallo Ege,\n\nich hätte gern eine kostenlose 3D-Vorschau für unser Projekt.\n\nProjekt: ${d.projekt}\nName: ${d.name}\nFirma: ${d.firma || '-'}\nE-Mail: ${d.mail}\nTelefon: ${d.tel || '-'}\n${rechnung}\nViele Grüße\n${d.name}`;
+    return { text: t, link: `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(t)}` };
+  }
+  window.__baueMail = baueMail; // nur zum Prüfen
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (feld('website').value) return;
+    for (const n of ['projekt', 'name', 'mail']) {
+      const x = feld(n);
+      if (!x.value.trim() || (n === 'mail' && !x.checkValidity())) { x.classList.add('falsch'); x.focus(); return; }
+    }
+    ({ text, link } = baueMail());
+    $('nochmal').href = link;
+    f.style.display = 'none';
+    $('danach').classList.add('an');
+    location.href = link;
+  });
+  f.addEventListener('input', e => e.target.classList.remove('falsch'));
+  $('kopie').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; }
+    catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; }
+  });
+})();
+</script>
+</body>
+</html>
