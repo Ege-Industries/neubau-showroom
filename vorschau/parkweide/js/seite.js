@@ -48,10 +48,10 @@
   // Wohnung finden: Stufe „Haus wählen“, Liste mit Filter, Karte
   // =====================================================================
   const finder = $('#wohnungen'), zeilen = $('#zeilen'), karte = $('#karte'), hausWahl = $('#hausWahl');
-  const S = { haus: '', gewaehlt: null, filter: { zimmer: '', status: '' }, ansicht: 'liste' };
+  const S = { haus: '', gewaehlt: null, filter: { zimmer: '', status: 'frei' }, ansicht: 'liste' };   // Start: nur freie Wohnungen, „Alle“ ist einen Tipp entfernt
   const freiIn = k => W.filter(w => w.haus === k && frei(w)).length;
 
-  hausWahl.innerHTML = `<button data-haus="" aria-pressed="true"><b>Alle</b><span>${W.length} Wohnungen</span></button>` +
+  hausWahl.innerHTML = `<button data-haus="" aria-pressed="true" aria-label="Alle Häuser, ${freie().length} frei"><b>Alle</b><span>${freie().length} frei</span></button>` +
     Object.entries(H).map(([k, h]) => `<button data-haus="${k}" aria-pressed="false" aria-label="${h.name}, ${h.lage}, ${freiIn(k)} frei"><b>${h.name}</b><span><span class="nur-gross">${h.lage} · </span>${freiIn(k)} frei</span></button>`).join('');
   hausWahl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setzeHaus(b.dataset.haus); });
 

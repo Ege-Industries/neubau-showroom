@@ -121,7 +121,7 @@
       <div class="rp-reihe">${W.filter(h => h.reihe === k).map(h => { const t = typ(h.typ);
         return `<button class="rp-haus ${h.status}${S.gewaehlt === h.nr ? ' an' : ''}" data-wahl="${h.nr}" style="flex-grow:${basis(h.typ) === 'E' ? 6.6 : 6}" aria-label="${h.nr}, ${t.titel}, ${STATUS[h.status]}${frei(h) ? ', ' + euro(h.preis) : ''}">
           <b>${h.n}</b><span>${basis(h.typ) === 'E' ? 'Endhaus' : 'Mittelhaus'}</span><em>${frei(h) ? euro(h.preis) : STATUS[h.status]}</em></button>`; }).join('')}</div>
-      <p class="rp-garten">Gärten</p>`).join('')}</div>`;
+      <div class="rp-gaerten" aria-hidden="true"><em>Gärten</em>${W.filter(h => h.reihe === k).map((h, j) => `<span class="${j % 2 ? 'links' : 'rechts'}" style="flex-grow:${basis(h.typ) === 'E' ? 6.6 : 6}"><i class="rp-gh"></i></span>`).join('')}</div>`).join('')}</div>`;
   }
   function karteUebersicht() {
     karte.className = 'karte leer';
@@ -130,7 +130,7 @@
       ${reihenplan()}
       <p class="k-hinweis">Tippen Sie auf ein Haus im Plan oder in der Liste.</p>
       <p class="k-folgt">Straßenansicht mit allen Häusern zum Antippen folgt.</p>
-      ${legende}`;
+      ${legende.replace('</ul>', '<li class="gh"><i></i>Gartenhaus</li></ul>')}`;
     filterAnwenden();
   }
 
@@ -273,7 +273,7 @@
           <div><dt>Name</dt><dd>${esc(d.name)}</dd></div>
           <div><dt>Telefon</dt><dd>${esc(d.tel)}</dd></div>
           ${d.mail ? `<div><dt>E-Mail</dt><dd>${esc(d.mail)}</dd></div>` : ''}
-          <div><dt>Wunsch</dt><dd>${esc(d.wunsch || 'Musterhaus-Termin')}${h && h.status === 'reserviert' ? ' · Warteliste' : ''}</dd></div>
+          <div><dt>Wunsch</dt><dd>${esc(d.wunsch || 'Beratung')}${h && h.status === 'reserviert' ? ' · Warteliste' : ''}</dd></div>
         </dl>
         <p class="eingang-quelle">über die Projektseite AHORNZEILE</p>
       </article>

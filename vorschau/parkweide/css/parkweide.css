@@ -1,7 +1,16 @@
 /* PARKWEIDE · Tannauer Projektbau (Musterprojekt, frei erfunden)
-   Eigener Look: urban, gehoben. Warmweiß, Bronze, Tiefblau. Zwei Schriften: Didot (Überschriften, Systemschrift auf Apple-Geräten,
-   sonst Bodoni/Georgia) und Avenir Next (Text, sonst Systemschrift). Kanten fast eckig, feine Linien.
+   Eigener Look: urban, gehoben. Warmweiß, Bronze, Tiefblau. Zwei Schriften: Playfair Display (Überschriften, mitgeliefert in fonts/,
+   SIL Open Font License, siehe fonts/OFL.txt) und eine Systemschrift für den Text (Apple: Avenir Next, Windows: Segoe UI,
+   Android: Roboto). Kanten fast eckig, feine Linien.
    Keine Blur- oder Blend-Ebenen. Handy zuerst: jeder Abschnitt passt auf einen Bildschirm. */
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../fonts/PlayfairDisplay.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --weiss: #FBF8F3;
@@ -20,8 +29,8 @@
   --frei: #2E7A58;
   --res: #C48A28;
   --verk: #A9473F;
-  --serif: "Didot", "Bodoni 72", "Bodoni MT", "Hoefler Text", Georgia, serif;
-  --sans: "Avenir Next", "Avenir", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --sans: "Avenir Next", "Avenir", "Segoe UI", Roboto, "Noto Sans", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --kopf: 68px;
   --schatten: 0 18px 40px rgba(20, 35, 59, .14), 0 2px 8px rgba(20, 35, 59, .06);
 }
@@ -36,6 +45,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.08; margin: 0; }
 h2 { font-size: clamp(30px, 3.4vw, 46px); }
 p { margin: 0; }
+/* Playfair hat Mediävalziffern; für Preise, Flächen und Nummern Versalziffern */
+h1, h2, h3, .eckdaten b, .k-nr, .k-titel, .k-fakten dd.gross, .haus-kacheln b, .fakten b, .ph-fakten b, .ph-zeile b, .typ-flaeche b, .zeitleiste b, .eingang-wohnung, .team-zeichen, .tn-name { font-variant-numeric: lining-nums; }
+svg text { font-variant-numeric: lining-nums; }
 section[id] { scroll-margin-top: var(--kopf); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 200; background: var(--blau); color: #fff; padding: 8px 14px; }

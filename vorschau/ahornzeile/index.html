@@ -8,9 +8,8 @@
 <meta name="description" content="Musterprojekt, frei erfunden: AHORNZEILE, acht Stadthäuser aus Klinker in zwei Reihen in Musterstadt-Süd, je 5 Zimmer, Garten und Dachterrasse. Haus wählen, Preis, Grundstück, Status und Räume je Ebene sehen.">
 <meta name="theme-color" content="#EEEDE9">
 <link rel="icon" href="img/favicon.svg?v=98a30bd0" type="image/svg+xml">
-<link rel="preload" as="image" href="img/hero-hoch-1080.webp?v=3269d282" imagesrcset="img/hero-hoch-720.webp?v=205598d9 720w, img/hero-hoch-1080.webp?v=3269d282 1080w" imagesizes="100vw" media="(orientation: portrait) and (max-width: 1100px)">
-<link rel="preload" as="image" href="img/hero-quer-1920.webp?v=c92dbc86" imagesrcset="img/hero-quer-1280.webp?v=512a930a 1280w, img/hero-quer-1920.webp?v=c92dbc86 1920w" imagesizes="100vw" media="(orientation: landscape), (min-width: 1101px)">
-<link rel="stylesheet" href="css/ahornzeile.css?v=320ce856">
+<link rel="preload" as="image" href="img/hero-quer-1920.webp?v=c92dbc86" imagesrcset="img/hero-quer-1280.webp?v=512a930a 1280w, img/hero-quer-1920.webp?v=c92dbc86 1920w" imagesizes="100vw">
+<link rel="stylesheet" href="css/ahornzeile.css?v=5a9f671d">
 </head>
 <body>
 
@@ -29,7 +28,7 @@
       <a href="#ausstattung">Ausstattung</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <a class="knopf knopf-ziegel kopf-cta" href="#kontakt" data-wunsch="Musterhaus-Termin"><span class="lang">Musterhaus besichtigen</span><span class="kurz">Musterhaus</span></a>
+    <a class="knopf knopf-ziegel kopf-cta" href="#kontakt" data-wunsch="Beratung"><span class="lang">Beratung vereinbaren</span><span class="kurz">Beratung</span></a>
     <button class="kopf-menue" id="kopfMenue" aria-expanded="false" aria-controls="kopfNav" aria-label="Menü öffnen"><i></i><i></i><i></i></button>
   </div>
 </header>
@@ -40,7 +39,6 @@
 <section class="hero" aria-labelledby="heroTitel">
   <div class="hero-bildfeld">
     <picture class="hero-bild">
-      <source media="(orientation: portrait) and (max-width: 1100px)" srcset="img/hero-hoch-720.webp?v=205598d9 720w, img/hero-hoch-1080.webp?v=3269d282 1080w" sizes="100vw">
       <img src="img/hero-quer-1920.webp?v=c92dbc86" srcset="img/hero-quer-1280.webp?v=512a930a 1280w, img/hero-quer-1920.webp?v=c92dbc86 1920w" sizes="100vw" width="1920" height="1080" alt="AHORNZEILE zur goldenen Stunde: Gartenseite einer Reihe aus vier Stadthäusern in rotem Klinker, helle Staffelgeschosse mit Dachterrassen, vorne Terrasse und Rasen" fetchpriority="high" decoding="async">
     </picture>
     <span class="bild-hinweis hero-muster">Musterprojekt, frei erfunden</span>
@@ -53,7 +51,7 @@
       <p class="hero-sub">Stadthäuser aus rotem Klinker mit Garten und Dachterrasse, in zwei Reihen an einem Wohnweg mit Bäumen. Direkt vom Bauträger.</p>
       <div class="hero-knoepfe">
         <a class="knopf knopf-ziegel" href="#haeuser">Haus finden</a>
-        <a class="knopf knopf-rand" href="#kontakt" data-wunsch="Musterhaus-Termin">Musterhaus besichtigen</a>
+        <a class="knopf knopf-rand" href="#kontakt" data-wunsch="Beratung">Beratung vereinbaren</a>
       </div>
     </div>
     <ul class="eckdaten" aria-label="Eckdaten">
@@ -118,7 +116,7 @@
         <figcaption>Terrasse und Garten von Haus 8 · Visualisierung: Neubaublick</figcaption>
       </figure>
       <figure class="lageplan">
-        <svg viewBox="0 0 600 338" role="img" aria-label="Lageplan, schematisch: oben der Musterweg, darunter Reihe Nord mit den Häusern 1 bis 4 und ihren Gärten, in der Mitte der Wohnweg mit Bäumen, unten Reihe Süd mit den Häusern 5 bis 8 und ihren Gärten, links die Carports an der Zufahrt">
+        <svg viewBox="0 0 600 338" role="img" aria-label="Lageplan, schematisch: oben der Musterweg, darunter Reihe Nord mit den Häusern 1 bis 4 und ihren Gärten, in der Mitte der Wohnweg mit Bäumen, unten Reihe Süd mit den Häusern 5 bis 8 und ihren Gärten, je Haus ein kleines Gartenhaus am Gartenende, links die Carports an der Zufahrt">
           <rect width="600" height="338" fill="#E6E3DC"/>
           <!-- Musterweg -->
           <path d="M0 14H600" stroke="#FFFFFF" stroke-width="24"/>
@@ -133,9 +131,13 @@
           <!-- Gärten -->
           <rect x="150" y="108" width="300" height="70" fill="#CFDDB6"/>
           <rect x="150" y="290" width="300" height="48" fill="#CFDDB6"/>
-          <rect x="150" y="26" width="38" height="82" fill="#CFDDB6"/><rect x="412" y="26" width="38" height="82" fill="#CFDDB6"/>
-          <rect x="150" y="208" width="38" height="82" fill="#CFDDB6"/><rect x="412" y="208" width="38" height="82" fill="#CFDDB6"/>
+          <rect x="150" y="26" width="38" height="82" fill="#CFDDB6"/><rect x="390" y="26" width="60" height="82" fill="#CFDDB6"/>
+          <rect x="150" y="208" width="38" height="82" fill="#CFDDB6"/><rect x="390" y="208" width="60" height="82" fill="#CFDDB6"/>
           <g stroke="#93AC6B" stroke-width="2"><path d="M241 108V178M289 108V178M337 108V178M241 290V338M289 290V338M337 290V338"/></g>
+          <!-- Gartenhäuser 1,5 × 1,25 m (Lärche, Gründach) am Gartenende, paarweise an der Grundstücksgrenze; Reihe Nord zum Wohnweg hin -->
+          <g class="lp-gh"><rect x="227" y="166" width="12" height="10"/><rect x="243" y="166" width="12" height="10"/><rect x="323" y="166" width="12" height="10"/><rect x="339" y="166" width="12" height="10"/>
+            <rect x="227" y="326" width="12" height="10"/><rect x="243" y="326" width="12" height="10"/><rect x="323" y="326" width="12" height="10"/><rect x="339" y="326" width="12" height="10"/></g>
+          <text x="355" y="175" class="lp-mini">Gartenhaus</text>
           <!-- Reihe Nord: E M M E (6,6 / 6,0 / 6,0 / 6,6 m), je 11,5 m tief -->
           <g class="lp-reihe">
             <rect x="188" y="26" width="53" height="82"/><rect x="241" y="26" width="48" height="82"/><rect x="289" y="26" width="48" height="82"/><rect x="337" y="26" width="53" height="82"/>
@@ -190,7 +192,7 @@
       <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="8" width="22" height="16" rx="2"/><circle cx="13" cy="16" r="4.5"/><path d="M21 12v8M24 12v8"/></svg><b>Wärmepumpe</b><span>Luft-Wasser-Wärmepumpe je Haus, Fußbodenheizung</span></li>
       <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24l5-12h18l3 12zM10.5 12l-2 12M17 12v12M23.5 12l2 12M6 18h21"/></svg><b>Photovoltaik</b><span>auf dem begrünten Flachdach jedes Hauses</span></li>
       <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12l13-7 13 7M6 11v16M26 11v16M9 22h14M10 22v-4h12v4"/></svg><b>Carport</b><span>an der Zufahrt, Leerrohr für die Wallbox, je 13.900&nbsp;€</span></li>
-      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 14l11-8 11 8M8 12v14h16V12M13 26v-7h6v7"/></svg><b>Gartenhaus</b><span>je Haus, statt eines Kellers</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 14l11-8 11 8M8 12v14h16V12M13 26v-7h6v7"/></svg><b>Gartenhaus</b><span>am Gartenende, Lärche mit Gründach, statt eines Kellers</span></li>
       <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="4" width="16" height="24" rx="2"/><path d="M12 10h8M12 15h8M12 20h4"/></svg><b>Smart Home</b><span>vorbereitet, nachrüsten nach Wunsch</span></li>
     </ul>
   </div>
@@ -338,7 +340,7 @@
         <span class="team-zeichen" aria-hidden="true">AZ</span>
         <div><b>Vertriebsteam AHORNZEILE</b><span>Fragen zu Häusern, Preisen und Finanzierung.<span class="nur-gross"> Wir rufen innerhalb eines Werktags zurück.</span></span></div>
       </div>
-      <p class="besichtigung"><b>Musterhaus-Termin</b> nach Vereinbarung, auch samstags</p>
+      <p class="besichtigung"><b>Beratung</b> nach Vereinbarung, auch samstags</p>
     </div>
     <div class="anfrage-feld">
     <form class="formular" id="formular" novalidate>
@@ -349,7 +351,7 @@
       <label><span>Haus</span><select name="haus" id="formHaus"><option value="">noch offen</option></select></label>
       <fieldset class="wunsch">
         <legend>Wunsch</legend>
-        <label><input type="radio" name="wunsch" value="Musterhaus-Termin" checked><span>Musterhaus-Termin</span></label>
+        <label><input type="radio" name="wunsch" value="Beratung" checked><span>Beratung</span></label>
         <label><input type="radio" name="wunsch" value="Rückruf"><span>Rückruf</span></label>
         <label><input type="radio" name="wunsch" value="Unterlagen"><span>Unterlagen</span></label>
       </fieldset>
@@ -399,6 +401,6 @@
 </footer>
 
 <script src="js/daten.js?v=25c06dd4"></script>
-<script src="js/seite.js?v=618a4eaf"></script>
+<script src="js/seite.js?v=63845172"></script>
 </body>
 </html>

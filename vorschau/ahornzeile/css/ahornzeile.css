@@ -19,8 +19,10 @@
   --frei: #4E7A2E;
   --res: #C58A1E;
   --verk: #8C857D;
-  --slab: "Rockwell", "Rockwell Nova", "Roboto Slab", Georgia, serif;
-  --sans: "Gill Sans", "Gill Sans MT", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  /* Apple: Rockwell und Gill Sans. Windows 11: Rockwell Nova / Gill Sans Nova, mit Office Rockwell / Gill Sans MT, sonst Georgia / Segoe UI.
+     Android: Roboto Slab bzw. Noto Serif / Roboto. */
+  --slab: "Rockwell", "Rockwell Nova", "Roboto Slab", "Noto Serif", Georgia, serif;
+  --sans: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   --kopf: 66px;
   --rund: 10px;
   --schatten: 0 12px 30px rgba(42, 38, 35, .12), 0 2px 6px rgba(42, 38, 35, .06);
@@ -76,17 +78,20 @@ section[id] { scroll-margin-top: var(--kopf); }
 /* Hero: Bildband oben, darunter Text und Eckdaten */
 .hero { display: flex; flex-direction: column; height: calc(100svh - var(--kopf)); min-height: 600px; max-height: 960px; background: var(--grau); }
 .hero-bildfeld { position: relative; flex: 1 1 auto; min-height: 200px; overflow: hidden; background: #7E8A94; }
-.hero-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hero-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
 .hero-muster { top: 16px; left: 16px; }
 .hero-quelle { right: 16px; bottom: 12px; }
-.hero-band { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; align-items: center; max-width: 1264px; width: 100%; margin: 0 auto; padding: 18px 32px 20px; }
-.hero-ort { font-size: 15px; font-weight: 600; color: var(--ahorn-dunkel); margin-bottom: 6px; }
-.hero h1 { font-size: clamp(34px, 3.3vw, 48px); }
-.hero-sub { font-size: 16.5px; margin-top: 6px; max-width: 620px; color: #45403B; }
-.hero-knoepfe { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+/* Desktop: flaches Band in drei Spalten (Titel | Text und Knöpfe | Eckdaten), damit das Bild Dach, Terrasse und Garten zeigt */
+.hero-band { flex: none; display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 8fr); gap: 16px 32px; align-items: center; max-width: 1264px; width: 100%; margin: 0 auto; padding: 14px 32px 16px; }
+.hero-text { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "ort sub" "titel sub" "titel knoepfe"; column-gap: 28px; align-items: start; }
+.hero-ort { grid-area: ort; font-size: 15px; font-weight: 600; color: var(--ahorn-dunkel); margin-bottom: 4px; }
+.hero h1 { grid-area: titel; font-size: clamp(32px, 2.8vw, 42px); }
+.hero-sub { grid-area: sub; font-size: 15.5px; line-height: 1.42; color: #45403B; align-self: end; }
+.hero-knoepfe { grid-area: knoepfe; display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.hero-knoepfe .knopf { min-height: 42px; padding: 0 16px; font-size: 15px; }
 .eckdaten { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.eckdaten li { background: #fff; border-radius: var(--rund); padding: 10px 12px 11px; display: flex; flex-direction: column; box-shadow: 0 1px 0 var(--linie); }
-.eckdaten b { font-family: var(--slab); font-size: 21px; font-weight: 700; color: var(--ziegel); line-height: 1.15; white-space: nowrap; }
+.eckdaten li { background: #fff; border-radius: var(--rund); padding: 8px 10px 9px; display: flex; flex-direction: column; box-shadow: 0 1px 0 var(--linie); }
+.eckdaten b { font-family: var(--slab); font-size: 18px; font-weight: 700; color: var(--ziegel); line-height: 1.15; white-space: nowrap; }
 .eckdaten b small { font-size: .62em; margin-right: .2em; }
 .eckdaten span { font-size: 13.5px; color: var(--leise); }
 
@@ -155,7 +160,13 @@ section[id] { scroll-margin-top: var(--kopf); }
 .rp-haus.verkauft em { color: var(--leise); font-weight: 500; }
 .rp-haus:hover, .rp-haus.an { box-shadow: inset 0 0 0 2px var(--ziegel); z-index: 1; }
 .rp-haus.aus { opacity: .35; }
-.rp-garten { font-size: 11.5px; color: var(--ahorn-dunkel); background: var(--ahorn-hell); border-radius: 4px; text-align: center; padding: 3px 0; margin-top: 3px; }
+.rp-gaerten { position: relative; display: flex; height: 22px; margin-top: 3px; background: var(--ahorn-hell); border-radius: 4px; }
+.rp-gaerten em { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: normal; font-size: 11.5px; color: var(--ahorn-dunkel); }
+.rp-gaerten span { flex-basis: 0; position: relative; }
+.rp-gh { position: absolute; bottom: 3px; width: 12px; height: 10px; background: #93B064; box-shadow: inset 0 0 0 1.5px #A0744A; border-radius: 1px; }
+.rp-gaerten .rechts .rp-gh { right: 3px; }
+.rp-gaerten .links .rp-gh { left: 3px; }
+.legende .gh i { background: #93B064; box-shadow: inset 0 0 0 1.5px #A0744A; border-radius: 1px; }
 .k-hinweis { font-size: 15.5px; }
 .k-folgt { display: flex; align-items: center; gap: 9px; font-size: 14.5px; color: var(--leise); }
 .k-folgt::before { content: ""; width: 14px; height: 14px; border-radius: 4px; border: 1.5px dashed var(--ahorn); flex: none; }
@@ -220,6 +231,8 @@ section[id] { scroll-margin-top: var(--kopf); }
 .lp-nr text { font: 700 18px var(--slab); fill: var(--ziegel); }
 .lp-klein { font: 600 12px var(--sans); fill: var(--ahorn-dunkel); }
 .lp-leise { font: 13px var(--sans); fill: var(--leise); }
+.lp-gh rect { fill: #93B064; stroke: #A0744A; stroke-width: 1.5; }
+.lp-mini { font: 600 10px var(--sans); fill: #7A5A36; }
 .lp-str { font: 600 12px var(--sans); fill: #8C857D; letter-spacing: .04em; }
 
 .typen { background: var(--grau); }
@@ -442,9 +455,16 @@ section[id] { scroll-margin-top: var(--kopf); }
 
 /* Tablet hochkant: Band gestapelt */
 @media (max-width: 1100px) and (orientation: portrait), (max-width: 760px) {
-  .hero { min-height: 520px; max-height: none; }
-  .hero-bild img { object-position: 50% 60%; }
+  /* Hochkant: fast das ganze Querbild zeigen (Reihe mit Dach und Garten), Seite folgt direkt darunter */
+  .hero { height: auto; min-height: 0; max-height: none; }
+  .hero-bildfeld { flex: none; aspect-ratio: 390 / 230; min-height: 0; }
+  .hero-bild img { object-position: 50% 55%; }
   .hero-band { grid-template-columns: 1fr; gap: 14px; padding: 16px 24px 18px; }
+  .hero-text { display: block; }
+  .hero-sub { margin-top: 6px; }
+  .hero-knoepfe { margin-top: 12px; }
+  .hero-knoepfe .knopf { min-height: 46px; font-size: 16px; }
+  .eckdaten b { font-size: 20px; }
 }
 
 @media (max-width: 760px) {
