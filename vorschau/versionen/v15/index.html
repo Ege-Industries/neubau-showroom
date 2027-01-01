@@ -188,9 +188,9 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
       <a class="knopf" href="#vorschau">Kostenlose Vorschau</a>
     </div>
     <div class="buehne" id="buehne">
-      <picture><source media="(max-width:760px)" srcset="img/start-hoch.jpg"><img class="poster" src="img/start-quer.jpg" alt="" fetchpriority="high"></picture>
+      <picture><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=edcbae42"><img class="poster" src="img/start-quer.jpg?v=27e95416" alt="" fetchpriority="high"></picture>
       <canvas id="szene" aria-hidden="true"></canvas>
-      <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg"><img src="img/wohnen-quer.jpg" srcset="img/wohnen-quer-1280.jpg 1280w, img/wohnen-quer.jpg 1920w" sizes="(max-width:760px) 100vw, 70vw" alt="Wohnen, Essen, Kochen von WE 08, Musterprojekt FELDKANTE"></picture>
+      <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg?v=79394335"><img src="img/wohnen-quer.jpg?v=2b6936b9" srcset="img/wohnen-quer-1280.jpg?v=22569fd5 1280w, img/wohnen-quer.jpg?v=2b6936b9 1920w" sizes="(max-width:760px) 100vw, 70vw" alt="Wohnen, Essen, Kochen von WE 08, Musterprojekt FELDKANTE"></picture>
       <div class="oben"></div><div class="verlauf"></div>
       <div class="schilder" id="schilder" aria-hidden="true"></div>
       <div class="titel"><b>WE 08</b> · 3 Zimmer · 79,2 m²<small>Musterprojekt FELDKANTE, frei erfunden</small></div>
@@ -205,9 +205,9 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 <section data-block="beispiel" id="beispiel"><div class="huelle">
   <h2>So sehen es Ihre Käufer.</h2>
   <div class="drei">
-    <div class="schritt"><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
-    <div class="schritt"><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
-    <div class="schritt"><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+    <div class="schritt"><img src="img/schritt-haus.jpg?v=2e1a2b58" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div class="schritt"><img src="img/schritt-plan.jpg?v=5f71c657" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div class="schritt"><img src="img/schritt-raum.jpg?v=e27e6e42" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
   </div>
   <a class="mehr" href="../../hafenkrone/">Das ganze Beispiel sehen →</a>
   <p class="klein">Musterprojekt FELDKANTE, frei erfunden.</p>
@@ -661,11 +661,11 @@ async function los() {
   // ---------------------------------------------------------------- Laden
   const texturen = {}; let brauchHoch = () => {}, brauchQuer = () => {};
   const startHoch = istHoch();
-  const [eiche, tq, th] = await Promise.all([ladeTex('img/eiche.jpg'), startHoch ? null : ladeTex('img/projektion-quer.jpg'), startHoch ? ladeTex('img/projektion-hoch.jpg') : null]);
+  const [eiche, tq, th] = await Promise.all([ladeTex('img/eiche.jpg?v=c76e219c'), startHoch ? null : ladeTex('img/projektion-quer.jpg?v=5d4f5bf1'), startHoch ? ladeTex('img/projektion-hoch.jpg?v=ed40eb89') : null]);
   texturen.quer = tq; texturen.hoch = th;
   let hochLaedt = !!th, querLaedt = !!tq;
-  brauchQuer = () => { if (querLaedt) return; querLaedt = true; ladeTex('img/projektion-quer.jpg').then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; } texturen.quer = t; setzeProjektion(); }); };
-  brauchHoch = () => { if (hochLaedt) return; hochLaedt = true; ladeTex('img/projektion-hoch.jpg').then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; } texturen.hoch = t; if (hoch) setzeProjektion(); }); };
+  brauchQuer = () => { if (querLaedt) return; querLaedt = true; ladeTex('img/projektion-quer.jpg?v=5d4f5bf1').then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; } texturen.quer = t; setzeProjektion(); }); };
+  brauchHoch = () => { if (hochLaedt) return; hochLaedt = true; ladeTex('img/projektion-hoch.jpg?v=ed40eb89').then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; } texturen.hoch = t; if (hoch) setzeProjektion(); }); };
   for (const t of [tq, th]) if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; }
   if (eiche) { eiche.wrapS = eiche.wrapT = THREE.RepeatWrapping; eiche.anisotropy = 8; MAT.boden.map = eiche; MAT.boden.color.set('#e9ddcc'); MAT.boden.needsUpdate = true; }
   const fl = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#e4e3df'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#cfcdc8'; x.fillRect(0, 31, 64, 2); x.fillRect(31, 0, 2, 64);

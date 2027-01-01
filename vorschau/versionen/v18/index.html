@@ -11,9 +11,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js">
-<link rel="preload" as="image" href="img/start-quer.jpg" media="(min-width:861px)">
-<link rel="preload" as="image" href="img/start-hoch.jpg" media="(max-width:860px)">
+<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js?v=db338217">
+<link rel="preload" as="image" href="img/start-quer.jpg?v=90dc169b" media="(min-width:861px)">
+<link rel="preload" as="image" href="img/start-hoch.jpg?v=1ef9a62a" media="(max-width:860px)">
 <link rel="stylesheet" href="fonts/hanken.css">
 <style>
 /* Version 18 „Modell auf dem Tisch“: warmes Weiß, Holz, Anthrazit. Viel Weißraum. Eine Schrift: Hanken Grotesk. */
@@ -105,7 +105,7 @@ img{display:block;max-width:100%}
 <section class="start" data-block="start-modell" aria-label="Erster Bildschirm">
   <div class="titel"><h1><span>Wie das Modell im Verkaufsbüro.</span> <span>Nur online.</span></h1></div>
   <div class="buehne" id="buehne" role="group" aria-label="Musterhaus FELDKANTE als weißes Modell auf einem Holztisch, in 3D. Ziehen dreht das Modell. Tippen Sie eine Wohnung an, dann erscheinen Etage, Zimmer, Fläche, Preis und Status.">
-    <picture class="standbild"><source media="(max-width:860px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="Musterhaus FELDKANTE als weißes Modell auf einem Holztisch" fetchpriority="high"></picture>
+    <picture class="standbild"><source media="(max-width:860px)" srcset="img/start-hoch.jpg?v=1ef9a62a"><img src="img/start-quer.jpg?v=90dc169b" alt="Musterhaus FELDKANTE als weißes Modell auf einem Holztisch" fetchpriority="high"></picture>
     <div class="ebene3d" id="ebene3d"></div>
     <div class="schild" id="schild" aria-live="polite">
       <div class="s-kopf"><b id="s-nr">WE 08</b><span class="s-status" id="s-status">frei</span></div>
@@ -125,7 +125,7 @@ img{display:block;max-width:100%}
    Langsames Drehen von selbst; pausiert außerhalb des Bildes, im Hintergrund-Tab und bei prefers-reduced-motion. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js';
+import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js?v=db338217';
 
 const Q = new URLSearchParams(location.search);
 const FOTO = Q.has('foto'), STILL = FOTO || Q.has('still');
@@ -160,7 +160,7 @@ function los() {
 
   // ---------------------------------------------------------------- Tisch: runde, helle Eichenplatte (CC0-Furnier, 1024 px) mit weichem Schatten darunter
   let holzFertig; const holz = new Promise(r => { holzFertig = r; setTimeout(r, 5000); });
-  const tex = new THREE.TextureLoader().load(new URL('img/tisch.webp', location.href).href, t => { texRand.image = t.image; texRand.needsUpdate = true; holzFertig(); }, undefined, () => holzFertig());
+  const tex = new THREE.TextureLoader().load(new URL('img/tisch.webp?v=38cf32dd', location.href).href, t => { texRand.image = t.image; texRand.needsUpdate = true; holzFertig(); }, undefined, () => holzFertig());
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const texRand = new THREE.Texture(); texRand.colorSpace = THREE.SRGBColorSpace; texRand.wrapS = texRand.wrapT = THREE.RepeatWrapping; texRand.repeat.set(5, 0.04);
   const RT = 28.5, DT = 2.2;   // Tisch-Radius: Platte (Halbdiagonale 22,7 m) liegt in jedem Drehwinkel mit mind. 5,8 m Holzrand darauf
@@ -368,9 +368,9 @@ function los() {
 <div class="b-huelle">
   <h2>So sehen es Ihre Käufer.</h2>
   <div class="b-drei">
-    <div><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
-    <div><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
-    <div><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="500"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+    <div><img src="img/schritt-haus.jpg?v=2e1a2b58" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div><img src="img/schritt-plan.jpg?v=5f71c657" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div><img src="img/schritt-raum.jpg?v=e27e6e42" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="500"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
   </div>
   <p class="b-hinweis">Musterprojekt FELDKANTE, frei erfunden.</p>
 </div>

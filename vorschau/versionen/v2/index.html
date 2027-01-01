@@ -341,7 +341,7 @@ footer nav{display:flex;gap:22px}
     <!-- 1 Haus -->
     <div class="ansicht haus an" id="v-haus">
       <div class="buehne" id="buehne">
-        <img id="turm" src="img/turm-1400.webp" srcset="img/turm-1400.webp 1400w, img/turm-2400.webp 2400w" sizes="1600px" width="2880" height="1620" alt="Musterhaus am Wasser mit 30 Etagen" fetchpriority="high" draggable="false">
+        <img id="turm" src="img/turm-1400.webp?v=a4e67476" srcset="img/turm-1400.webp?v=a4e67476 1400w, img/turm-2400.webp?v=6b825d76 2400w" sizes="1600px" width="2880" height="1620" alt="Musterhaus am Wasser mit 30 Etagen" fetchpriority="high" draggable="false">
         <div id="etagen"></div>
         <div class="tipp" id="tipp">Hier tippen</div>
       </div>
@@ -649,7 +649,7 @@ document.querySelectorAll('[data-raum]').forEach(b => b.addEventListener('click'
 let geladen = false;
 function ladeRest() {
   if (geladen) return; geladen = true;
-  $('p-img').src = 'img/grundriss.webp';
+  $('p-img').src = 'img/grundriss.webp?v=d1448857';
   ['wohnen', 'schlaf', 'bad1'].forEach(r => { const i = new Image(); i.src = 'img/raum-' + r + '.webp'; });
 }
 addEventListener('load', () => setTimeout(ladeRest, 1200));

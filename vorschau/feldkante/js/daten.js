@@ -1,7 +1,7 @@
 // FELDKANTE: die EINE Datenquelle für Fassade, Liste, Karten, Grundriss, Typen und Anfrage.
 // Musterprojekt von Neubaublick. Projekt, Bauträger, Preise und Verfügbarkeiten sind frei erfunden.
 // Wohnfläche nach WoFlV, Balkon/Terrasse zu einem Viertel angerechnet. €/m² wird aus Preis und Fläche gerechnet, nicht gespeichert.
-// umriss: Wohnungs-Umriss auf der Südansicht (img/fassade-quer.webp bzw. fassade-hoch.webp), Koordinaten 0–1 ab oben links,
+// umriss: Wohnungs-Umriss auf der Südansicht (img/fassade-quer.webp?v=fee46e28 bzw. fassade-hoch.webp), Koordinaten 0–1 ab oben links,
 // übernommen aus raeume3d/renders/aussen/v2-quer-wohnungen.json und v2-hoch-wohnungen.json (31.12.2026).
 
 window.FELDKANTE = {
@@ -21,8 +21,8 @@ window.FELDKANTE = {
 
   // Bilder der Südansicht mit Größe in Pixeln (für den Ausschnitt um das Haus)
   fassade: {
-    quer: { bild: 'img/fassade-quer.webp', b: 1920, h: 1080 },
-    hoch: { bild: 'img/fassade-hoch.webp', b: 1080, h: 1350 },
+    quer: { bild: 'img/fassade-quer.webp?v=fee46e28', b: 1920, h: 1080 },
+    hoch: { bild: 'img/fassade-hoch.webp?v=0b20228f', b: 1080, h: 1350 },
   },
 
   // Grundrisse in 3D (Puppenhaus) je Typ, Raumpunkte aus raeume3d/renders/grundriss_typ_<x>_punkte.json (Raummitten 0–1 je Format).
@@ -38,9 +38,9 @@ window.FELDKANTE = {
         { name: 'Balkon bzw. Terrasse (¼)', qm: 2.5 },
       ],
       grundriss: {
-        quer: { bild: 'img/grundriss-a-quer.webp', b: 1600, h: 1000, punkte: { wohnen: [0.4621, 0.541], schlafen: [0.3584, 0.3366], diele: [0.6166, 0.3451], bad: [0.6205, 0.2525], abstell: [0.8097, 0.3157] }, lage: {} },
-        hoch: { bild: 'img/grundriss-a-hoch.webp', b: 1080, h: 1350, punkte: { wohnen: [0.607, 0.446], schlafen: [0.3193, 0.4616], diele: [0.5248, 0.2609], bad: [0.4387, 0.2243], abstell: [0.6219, 0.1233] }, lage: { bad: [-0.24, -0.03] } },
-        klein: 'img/grundriss-a-klein.webp',
+        quer: { bild: 'img/grundriss-a-quer.webp?v=170c4202', b: 1600, h: 1000, punkte: { wohnen: [0.4621, 0.541], schlafen: [0.3584, 0.3366], diele: [0.6166, 0.3451], bad: [0.6205, 0.2525], abstell: [0.8097, 0.3157] }, lage: {} },
+        hoch: { bild: 'img/grundriss-a-hoch.webp?v=c18b1f08', b: 1080, h: 1350, punkte: { wohnen: [0.607, 0.446], schlafen: [0.3193, 0.4616], diele: [0.5248, 0.2609], bad: [0.4387, 0.2243], abstell: [0.6219, 0.1233] }, lage: { bad: [-0.24, -0.03] } },
+        klein: 'img/grundriss-a-klein.webp?v=0a55a76e',
         vorlage: 'WE 06',
       },
     },
@@ -48,24 +48,24 @@ window.FELDKANTE = {
     B: {
       titel: '3 Zimmer', name: 'Typ B', zimmer: 3, flaeche: 79.2, lage: 'Ost-Ecke, Süd und Ost über Eck',
       raeume: [
-        { id: 'diele', name: 'Diele', qm: 8.3, foto: { quer: 'img/raum-diele.webp', hoch: null /* folgt: img/raum-diele-hoch.webp */, x: 0.5 } },
+        { id: 'diele', name: 'Diele', qm: 8.3, foto: { quer: 'img/raum-diele.webp?v=34f7f87b', hoch: null /* folgt: img/raum-diele-hoch.webp */, x: 0.5 } },
         { id: 'wohnen', name: 'Wohnen, Essen, Kochen', kurz: 'Wohnen', qm: 32.4,
-          foto: { quer: 'img/raum-wohnen.webp', hoch: 'img/raum-wohnen-hoch.webp', x: 0.5 } },
-        { id: 'schlafen', name: 'Schlafen', qm: 14.6, foto: { quer: 'img/raum-schlafen.webp', hoch: null /* folgt: img/raum-schlafen-hoch.webp */, x: 0.47 } },
-        { id: 'zimmer2', name: 'Zimmer 2', qm: 11.4, foto: { quer: 'img/raum-zimmer2.webp', hoch: null /* folgt: img/raum-zimmer2-hoch.webp */, x: 0.55 } },
-        { id: 'bad', name: 'Bad', qm: 7.2, foto: { quer: 'img/raum-bad.webp', hoch: null /* folgt: img/raum-bad-hoch.webp */, x: 0.56 } },
-        { id: 'abstell', name: 'Abstellraum', qm: 2.3, foto: { quer: 'img/raum-abstell.webp', hoch: null /* folgt: img/raum-abstell-hoch.webp */, x: 0.5 } },
+          foto: { quer: 'img/raum-wohnen.webp?v=30c2afc1', hoch: 'img/raum-wohnen-hoch.webp?v=8fd88026', x: 0.5 } },
+        { id: 'schlafen', name: 'Schlafen', qm: 14.6, foto: { quer: 'img/raum-schlafen.webp?v=038b3f83', hoch: null /* folgt: img/raum-schlafen-hoch.webp */, x: 0.47 } },
+        { id: 'zimmer2', name: 'Zimmer 2', qm: 11.4, foto: { quer: 'img/raum-zimmer2.webp?v=c1494b62', hoch: null /* folgt: img/raum-zimmer2-hoch.webp */, x: 0.55 } },
+        { id: 'bad', name: 'Bad', qm: 7.2, foto: { quer: 'img/raum-bad.webp?v=9d72f699', hoch: null /* folgt: img/raum-bad-hoch.webp */, x: 0.56 } },
+        { id: 'abstell', name: 'Abstellraum', qm: 2.3, foto: { quer: 'img/raum-abstell.webp?v=216094c2', hoch: null /* folgt: img/raum-abstell-hoch.webp */, x: 0.5 } },
         { name: 'Balkon bzw. Terrasse (¼)', qm: 3.0 },
       ],
       start: 'wohnen',   // „Räume ansehen“ beginnt hier
       // Puppenhaus von WE 08; Raumpunkte aus raeume3d/renders/grundriss_typ_b_punkte.json
       grundriss: {
-        quer: { bild: 'img/grundriss-b-quer.webp', b: 1600, h: 1000,
+        quer: { bild: 'img/grundriss-b-quer.webp?v=fea91d93', b: 1600, h: 1000,
           punkte: { wohnen: [0.3022, 0.3821], diele: [0.596, 0.342], schlafen: [0.5905, 0.5031], zimmer2: [0.72, 0.1681], bad: [0.8114, 0.4624], abstell: [0.8049, 0.3055] }, lage: {} },
-        hoch: { bild: 'img/grundriss-b-hoch.webp', b: 1080, h: 1350,
+        hoch: { bild: 'img/grundriss-b-hoch.webp?v=f6c478cd', b: 1080, h: 1350,
           punkte: { wohnen: [0.4283, 0.5325], diele: [0.5908, 0.2967], schlafen: [0.7252, 0.3532], zimmer2: [0.5159, 0.1568], bad: [0.8073, 0.2015], abstell: [0.6811, 0.1537] },
           lage: { zimmer2: 'l', diele: 'u', abstell: [-0.02, -0.117], bad: 'o', schlafen: 'r' } },
-        klein: 'img/grundriss-b-klein.webp',
+        klein: 'img/grundriss-b-klein.webp?v=eeaca683',
         vorlage: 'WE 08',
       },
     },
@@ -78,9 +78,9 @@ window.FELDKANTE = {
         { name: 'Balkon bzw. Terrasse (¼)', qm: 3.4 },
       ],
       grundriss: {
-        quer: { bild: 'img/grundriss-c-quer.webp', b: 1600, h: 1000, punkte: { wohnen: [0.2835, 0.4517], eltern: [0.4788, 0.3099], diele: [0.6072, 0.4444], wc: [0.4764, 0.6508], abstell: [0.5568, 0.6357], kind1: [0.7118, 0.2106], kind2: [0.7504, 0.4027], bad: [0.7879, 0.5892] }, lage: {} },
-        hoch: { bild: 'img/grundriss-c-hoch.webp', b: 1080, h: 1350, punkte: { wohnen: [0.5064, 0.5839], eltern: [0.5076, 0.4254], diele: [0.6714, 0.3899], wc: [0.7493, 0.5147], abstell: [0.7751, 0.4661], kind1: [0.5597, 0.2691], kind2: [0.7099, 0.3046], bad: [0.8422, 0.3358] }, lage: { abstell: [0.125, -0.03] } },
-        klein: 'img/grundriss-c-klein.webp',
+        quer: { bild: 'img/grundriss-c-quer.webp?v=e1a00da2', b: 1600, h: 1000, punkte: { wohnen: [0.2835, 0.4517], eltern: [0.4788, 0.3099], diele: [0.6072, 0.4444], wc: [0.4764, 0.6508], abstell: [0.5568, 0.6357], kind1: [0.7118, 0.2106], kind2: [0.7504, 0.4027], bad: [0.7879, 0.5892] }, lage: { abstell: [0.02, 0.1] } },
+        hoch: { bild: 'img/grundriss-c-hoch.webp?v=9e8f8adc', b: 1080, h: 1350, punkte: { wohnen: [0.5064, 0.5839], eltern: [0.5076, 0.4254], diele: [0.6714, 0.3899], wc: [0.7493, 0.5147], abstell: [0.7751, 0.4661], kind1: [0.5597, 0.2691], kind2: [0.7099, 0.3046], bad: [0.8422, 0.3358] }, lage: { abstell: [0.125, -0.03] } },
+        klein: 'img/grundriss-c-klein.webp?v=f7411202',
         vorlage: 'WE 05',
       },
     },
@@ -97,13 +97,13 @@ window.FELDKANTE = {
       grundriss: {
         // Die Quer-Aufnahme (grundriss-p-quer.webp) zeigt die Wohnung hochkant und klein. Bis eine neue kommt, zeigt der Mac
         // die Hoch-Aufnahme im Ausschnitt (dort liegt die Wohnung quer und füllt das Bild). Neue Quer-Aufnahme: bild/b/h/punkte tauschen, ausschnitt weg.
-        quer: { bild: 'img/grundriss-p-hoch.webp', b: 1080, h: 1350, ausschnitt: [0.025, 0.225, 0.975, 0.755],
+        quer: { bild: 'img/grundriss-p-hoch.webp?v=4bd3f6b9', b: 1080, h: 1350, ausschnitt: [0.025, 0.225, 0.975, 0.755],
           punkte: { wohnen: [0.4457, 0.4513], schlafen: [0.7422, 0.5142], bad: [0.7958, 0.4076], flur: [0.6942, 0.3968], entree: [0.4587, 0.3374], arbeiten: [0.3814, 0.3029], gaestebad: [0.3426, 0.3537] },
           lage: {} },
-        hoch: { bild: 'img/grundriss-p-hoch.webp', b: 1080, h: 1350, ausschnitt: [0.025, 0.225, 0.975, 0.755],
+        hoch: { bild: 'img/grundriss-p-hoch.webp?v=4bd3f6b9', b: 1080, h: 1350, ausschnitt: [0.025, 0.225, 0.975, 0.755],
           punkte: { wohnen: [0.4457, 0.4513], schlafen: [0.7422, 0.5142], bad: [0.7958, 0.4076], flur: [0.6942, 0.3968], entree: [0.4587, 0.3374], arbeiten: [0.3814, 0.3029], gaestebad: [0.3426, 0.3537] },
           lage: { arbeiten: 'o', gaestebad: [-0.2, -0.06], flur: [0.1, -0.11] } },
-        klein: 'img/grundriss-p-klein.webp',
+        klein: 'img/grundriss-p-klein.webp?v=77e0b171',
         vorlage: 'WE 13',
       },
     },

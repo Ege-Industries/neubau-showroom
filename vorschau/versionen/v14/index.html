@@ -11,9 +11,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js">
-<link rel="preload" as="image" href="img/start-quer.jpg" media="(min-width:861px)">
-<link rel="preload" as="image" href="img/start-hoch.jpg" media="(max-width:860px)">
+<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js?v=db338217">
+<link rel="preload" as="image" href="img/start-quer.jpg?v=0acee00e" media="(min-width:861px)">
+<link rel="preload" as="image" href="img/start-hoch.jpg?v=903ead9a" media="(max-width:860px)">
 <link rel="stylesheet" href="fonts/geist.css">
 <style>
 /* Version 14 „Öffnen“: Planpapier-Grau, Tinte, EIN Akzent (Orange) für Knopf, Hervorhebung und Linie. Eine Schrift: Geist. */
@@ -118,7 +118,7 @@ img{display:block;max-width:100%}
 <main>
 <section class="start" data-block="start-oeffnen" aria-label="Erster Bildschirm">
   <div class="buehne" id="buehne" role="group" aria-label="Musterhaus FELDKANTE in 3D. Die Geschosse gehen auseinander. Tippen Sie eine Wohnung an, dann erscheinen Etage, Zimmer, Fläche, Preis und Status.">
-    <picture class="standbild"><source media="(max-width:860px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="Musterhaus FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen" fetchpriority="high"></picture>
+    <picture class="standbild"><source media="(max-width:860px)" srcset="img/start-hoch.jpg?v=903ead9a"><img src="img/start-quer.jpg?v=0acee00e" alt="Musterhaus FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen" fetchpriority="high"></picture>
     <div class="ebene3d" id="ebene3d"></div>
     <svg class="linie" id="linie" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/><circle cx="0" cy="0" r="6"/></svg>
     <div class="karte" id="karte" aria-live="polite">
@@ -142,7 +142,7 @@ img{display:block;max-width:100%}
    Ziehen dreht das Haus (am Handy nur waagerecht; senkrecht scrollt die Seite weiter: touch-action pan-y).
    Bewegung pausiert außerhalb des Bildes, im Hintergrund-Tab und bei prefers-reduced-motion. */
 import * as THREE from 'three';
-import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js';
+import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js?v=db338217';
 
 const Q = new URLSearchParams(location.search);
 const FOTO = Q.has('foto');
@@ -394,9 +394,9 @@ function los() {
 <div class="b-huelle">
   <h2>So sehen es Ihre Käufer.</h2>
   <div class="b-drei">
-    <div><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
-    <div><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
-    <div><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="500"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+    <div><img src="img/schritt-haus.jpg?v=2e1a2b58" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div><img src="img/schritt-plan.jpg?v=5f71c657" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div><img src="img/schritt-raum.jpg?v=e27e6e42" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="500"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
   </div>
   <p class="b-hinweis">Musterprojekt FELDKANTE, frei erfunden.</p>
 </div>

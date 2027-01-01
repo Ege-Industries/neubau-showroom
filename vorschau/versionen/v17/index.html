@@ -169,9 +169,9 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 
 <section data-block="start" id="start" aria-label="Start">
   <div class="buehne" aria-hidden="true">
-    <picture class="poster"><source media="(max-width:760px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="" fetchpriority="high"></picture>
+    <picture class="poster"><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=0ac314cb"><img src="img/start-quer.jpg?v=65882f78" alt="" fetchpriority="high"></picture>
     <canvas id="szene"></canvas>
-    <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg"><img src="img/wohnen-quer.jpg" srcset="img/wohnen-quer-1280.jpg 1280w, img/wohnen-quer.jpg 1920w" sizes="100vw" alt=""></picture>
+    <picture class="endbild" id="endbild"><source media="(max-width:760px)" srcset="img/wohnen-hoch.jpg?v=79394335"><img src="img/wohnen-quer.jpg?v=2b6936b9" srcset="img/wohnen-quer-1280.jpg?v=22569fd5 1280w, img/wohnen-quer.jpg?v=2b6936b9 1920w" sizes="100vw" alt=""></picture>
     <div class="schleier"></div>
   </div>
   <div class="kopf"><a class="logo" href="./"><i></i>Neubaublick</a><span class="hinweis">Musterprojekt FELDKANTE, frei erfunden</span></div>
@@ -189,9 +189,9 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 <section data-block="beispiel" id="beispiel"><div class="huelle">
   <h2>So sehen es Ihre Käufer.</h2>
   <div class="drei">
-    <div class="schritt"><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
-    <div class="schritt"><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
-    <div class="schritt"><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+    <div class="schritt"><img src="img/schritt-haus.jpg?v=2e1a2b58" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div class="schritt"><img src="img/schritt-plan.jpg?v=5f71c657" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div class="schritt"><img src="img/schritt-raum.jpg?v=e27e6e42" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
   </div>
   <a class="mehr" href="../../hafenkrone/">Das ganze Beispiel sehen →</a>
   <p class="klein">Musterprojekt FELDKANTE, frei erfunden.</p>
@@ -340,7 +340,7 @@ if (ruhig) endzustandOhneBewegung(); else los().catch((e) => { console.warn('3D 
 
 async function los() {
   const THREE = await import('three');
-  const { erstelleHaus, erstelleGrundstueck, richteRendererEin, KAMERAS } = await import('../gemeinsam3d/feldkante3d.js');
+  const { erstelleHaus, erstelleGrundstueck, richteRendererEin, KAMERAS } = await import('../gemeinsam3d/feldkante3d.js?v=db338217');
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const glatt = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const sanft = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;          // ease-in-out (kubisch)
@@ -529,11 +529,11 @@ async function los() {
   // ---------------------------------------------------------------- Laden
   // Projektionsbild nur in der Fassung laden, die das Gerät zeigt (Hochformat fürs Handy)
   const startHoch = istHoch();
-  const [tq, th] = await Promise.all([startHoch ? null : ladeTex('img/projektion-quer.jpg'), startHoch ? ladeTex('img/projektion-hoch.jpg') : null]);
+  const [tq, th] = await Promise.all([startHoch ? null : ladeTex('img/projektion-quer.jpg?v=5d4f5bf1'), startHoch ? ladeTex('img/projektion-hoch.jpg?v=ed40eb89') : null]);
   texturen.quer = tq; texturen.hoch = th;
   let hochLaedt = !!th, querLaedt = !!tq;
-  brauchHoch = () => { if (hochLaedt) return; hochLaedt = true; ladeTex('img/projektion-hoch.jpg').then((t) => { texturen.hoch = t; setzeProjektion(hoch); projGesetzt = hoch; }); };
-  brauchQuer = () => { if (querLaedt) return; querLaedt = true; ladeTex('img/projektion-quer.jpg').then((t) => { texturen.quer = t; setzeProjektion(hoch); projGesetzt = hoch; }); };
+  brauchHoch = () => { if (hochLaedt) return; hochLaedt = true; ladeTex('img/projektion-hoch.jpg?v=ed40eb89').then((t) => { texturen.hoch = t; setzeProjektion(hoch); projGesetzt = hoch; }); };
+  brauchQuer = () => { if (querLaedt) return; querLaedt = true; ladeTex('img/projektion-quer.jpg?v=5d4f5bf1').then((t) => { texturen.quer = t; setzeProjektion(hoch); projGesetzt = hoch; }); };
   await Promise.all([haus.bereit, grund.bereit]);
 
   let zeit = fest ?? 0, laeuft = false, sichtbar = true, imBild = true, letzte = 0, gerendert = 0;

@@ -363,12 +363,12 @@ footer nav{display:flex;gap:22px}
   <a class="knopf" id="hauptknopf" href="#anfrage">Vorschau für <span class="null-euro">0 €</span> anfragen <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 
   <div class="fenster" id="fenster" data-v="haus">
-    <!-- 1 Haus: Bild aus Blender (img/haus-quer.jpg, img/haus-hoch.jpg) mit Umrissen aus img/haus-quer-wohnungen.json / img/haus-hoch-wohnungen.json -->
+    <!-- 1 Haus: Bild aus Blender (img/haus-quer.jpg?v=e9a99c32, img/haus-hoch.jpg?v=43670619) mit Umrissen aus img/haus-quer-wohnungen.json?v=8bd12f89 / img/haus-hoch-wohnungen.json?v=8718049a -->
     <div class="ansicht haus an" id="v-haus">
       <div class="buehne" id="buehne">
         <picture>
-          <source media="(max-width: 760px)" srcset="img/haus-hoch.jpg">
-          <img id="haus" src="img/haus-quer.jpg" alt="FELDKANTE von Süden, alle 13 Wohnungen" draggable="false">
+          <source media="(max-width: 760px)" srcset="img/haus-hoch.jpg?v=43670619">
+          <img id="haus" src="img/haus-quer.jpg?v=e9a99c32" alt="FELDKANTE von Süden, alle 13 Wohnungen" draggable="false">
         </picture>
         <div class="skizze" id="skizze" aria-hidden="true"></div>
         <svg class="flaechen" id="flaechen" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="group" aria-label="Wohnungen zum Antippen"></svg>
@@ -386,7 +386,7 @@ footer nav{display:flex;gap:22px}
       </div>
     </div>
 
-    <!-- 2 Grundriss (img/grundriss-b.jpg, bis dahin Platzhalter) -->
+    <!-- 2 Grundriss (img/grundriss-b.jpg?v=1155b20d, bis dahin Platzhalter) -->
     <div class="ansicht plan" id="v-plan">
       <div class="p-feld">
         <img id="p-img" alt="Grundriss von WE 08 in 3D" hidden>
@@ -398,7 +398,7 @@ footer nav{display:flex;gap:22px}
       </div>
     </div>
 
-    <!-- 3 Raum: Wohnen, Essen, Küche von WE 08 (img/raum-wohnen.jpg) -->
+    <!-- 3 Raum: Wohnen, Essen, Küche von WE 08 (img/raum-wohnen.jpg?v=b6df8260) -->
     <div class="ansicht raum" id="v-raum">
       <img id="r-img" alt="WE 08: Wohnen, Essen und Küche mit Blick ins Feld">
       <div class="r-platz" id="r-platz" hidden>Bild von FELDKANTE folgt</div>
@@ -801,10 +801,10 @@ function ladeRest() {
   if (geladen) return; geladen = true;
   const p = $('p-img');
   p.onload = () => { p.hidden = false; $('p-platz').hidden = true; };
-  p.src = 'img/grundriss-b.jpg';
+  p.src = 'img/grundriss-b.jpg?v=1155b20d';
   const r = $('r-img');
   r.onerror = () => { r.hidden = true; $('r-platz').hidden = false; };
-  r.src = 'img/raum-wohnen.jpg';
+  r.src = 'img/raum-wohnen.jpg?v=b6df8260';
 }
 addEventListener('load', () => setTimeout(ladeRest, 1000));
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (gewaehlt) legeKarte(); }).observe(fenster);

@@ -10,18 +10,18 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js">
+<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js?v=db338217">
 <!-- Texturen des Hauses gleich mitladen (sonst erst nach Three.js): erstes 3D-Bild kommt früher -->
-<link rel="preload" href="../gemeinsam3d/tex/klinker.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/klinker_n.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/laerche.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/putz.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/platten.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/pflaster.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/rasen.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/hecke.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/laub.webp" as="image" crossorigin>
-<link rel="preload" href="../gemeinsam3d/tex/rinde.webp" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/klinker.webp?v=6b637ab9" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/klinker_n.webp?v=f5beab98" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/laerche.webp?v=d2448430" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/putz.webp?v=f474bdf3" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/platten.webp?v=463b1f66" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/pflaster.webp?v=2363ca33" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/rasen.webp?v=97531e23" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/hecke.webp?v=6e771575" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/laub.webp?v=5c8be595" as="image" crossorigin>
+<link rel="preload" href="../gemeinsam3d/tex/rinde.webp?v=d619d438" as="image" crossorigin>
 <link rel="modulepreload" href="hero.js">
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 
@@ -204,8 +204,8 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 
 <section data-block="start" aria-label="Neubaublick: 3D-Projektseiten für Bauträger">
   <div class="buehne" id="buehne">
-    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg"><source media="(max-width:760px)" srcset="img/start-hoch.jpg"><img src="img/start-quer.jpg" alt="" fetchpriority="high"></picture>
-    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg"><img src="img/ende-quer.jpg" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
+    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg?v=0472884b"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg?v=de6c65c9"><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=31c52e18"><img src="img/start-quer.jpg?v=fb4c0f75" alt="" fetchpriority="high"></picture>
+    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg?v=0472884b"><img src="img/ende-quer.jpg?v=de6c65c9" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
   </div>
   <div class="pins" id="pins" aria-hidden="true"></div>
   <header class="kopf">
@@ -223,9 +223,9 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 <section data-block="kaeufer" id="kaeufer"><div class="huelle">
   <h2>So sehen es Ihre Käufer.</h2>
   <div class="drei">
-    <div class="karte"><img src="img/schritt-haus.jpg" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
-    <div class="karte"><img src="img/schritt-plan.jpg" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
-    <div class="karte"><img src="img/schritt-raum.jpg" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="450"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+    <div class="karte"><img src="img/schritt-haus.jpg?v=2e1a2b58" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
+    <div class="karte"><img src="img/schritt-plan.jpg?v=5f71c657" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
+    <div class="karte"><img src="img/schritt-raum.jpg?v=e27e6e42" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="450"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
   </div>
   <p class="musterhinweis">Musterprojekt FELDKANTE, frei erfunden.</p>
 </div></section>

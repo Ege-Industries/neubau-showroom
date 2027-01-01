@@ -367,8 +367,8 @@ footer a:hover{color:var(--tinte)}
       <div class="haus" id="haus">
         <span class="platzhalter">Bild von FELDKANTE folgt</span>
         <picture>
-          <source media="(max-width:699px)" srcset="img/haus-hoch.jpg">
-          <img src="img/haus-quer.jpg" alt="Musterhaus FELDKANTE mit Preis und Status an den Wohnungen" fetchpriority="high" decoding="async" draggable="false" onload="this.closest('.haus').classList.add('da');this.closest('.haus').classList.remove('fehlt')" onerror="this.closest('.haus').classList.add('fehlt')">
+          <source media="(max-width:699px)" srcset="img/haus-hoch.jpg?v=ae0e8d59">
+          <img src="img/haus-quer.jpg?v=bf5cbff2" alt="Musterhaus FELDKANTE mit Preis und Status an den Wohnungen" fetchpriority="high" decoding="async" draggable="false" onload="this.closest('.haus').classList.add('da');this.closest('.haus').classList.remove('fehlt')" onerror="this.closest('.haus').classList.add('fehlt')">
         </picture>
         <svg class="umrisse" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="schilder" aria-hidden="true"></div>
@@ -447,7 +447,7 @@ footer a:hover{color:var(--tinte)}
           <figure>
             <div class="bild">
               <span class="platzhalter">Bild von FELDKANTE folgt</span>
-              <img src="img/haus-schritt.jpg" alt="Musterhaus FELDKANTE, eine Wohnung ist gewählt" loading="lazy" width="1600" height="1000" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')">
+              <img src="img/haus-schritt.jpg?v=708d480d" alt="Musterhaus FELDKANTE, eine Wohnung ist gewählt" loading="lazy" width="1600" height="1000" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')">
               <span class="marke-wohnung" aria-hidden="true"><b>WE 08 · 1. OG</b><span><i class="punkt f-p"></i>frei · 411.900 €</span></span>
             </div>
             <figcaption>Musterprojekt FELDKANTE, frei erfunden</figcaption>
@@ -493,8 +493,8 @@ footer a:hover{color:var(--tinte)}
           </div>
           <figure>
             <div class="zwei-bilder">
-              <div class="bild"><span class="platzhalter">Grundriss von FELDKANTE folgt</span><img src="img/grundriss-b.jpg" alt="Grundriss in 3D, Wohnung WE 08" loading="lazy" width="1600" height="1200" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')"></div>
-              <div class="bild"><span class="platzhalter">Bild von FELDKANTE folgt</span><img src="img/raum-wohnen.jpg" alt="Wohnen und Essen in WE 08, wie im Foto" loading="lazy" width="960" height="540" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')"></div>
+              <div class="bild"><span class="platzhalter">Grundriss von FELDKANTE folgt</span><img src="img/grundriss-b.jpg?v=1155b20d" alt="Grundriss in 3D, Wohnung WE 08" loading="lazy" width="1600" height="1200" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')"></div>
+              <div class="bild"><span class="platzhalter">Bild von FELDKANTE folgt</span><img src="img/raum-wohnen.jpg?v=b6df8260" alt="Wohnen und Essen in WE 08, wie im Foto" loading="lazy" width="960" height="540" onload="this.parentNode.classList.add('da')" onerror="this.parentNode.classList.add('fehlt')"></div>
             </div>
             <figcaption>Musterprojekt FELDKANTE, frei erfunden</figcaption>
           </figure>
@@ -600,9 +600,9 @@ footer a:hover{color:var(--tinte)}
 <script>
 // ===================== FELDKANTE: Schilder am Haus =====================
 // Punkt auf der Wohnung in Bildkoordinaten 0–1 (x von links, y von oben), je Bild:
-// quer = img/haus-quer.jpg (Desktop), hoch = img/haus-hoch.jpg (Handy).
+// quer = img/haus-quer.jpg?v=bf5cbff2 (Desktop), hoch = img/haus-hoch.jpg?v=ae0e8d59 (Handy).
 // Kommt das echte Bild, nur diese Zahlen nachziehen. Steht null drin und gibt es
-// img/haus-quer-wohnungen.json bzw. img/haus-hoch-wohnungen.json, sitzt das Schild in der Mitte des Umrisses.
+// img/haus-quer-wohnungen.json?v=0f3b2176 bzw. img/haus-hoch-wohnungen.json?v=b988700a, sitzt das Schild in der Mitte des Umrisses.
 const SCHILDER = [
   { we: 'WE 13', ort: 'Penthouse', status: 'frei', preis: '776.900 €', quer: [0.60, 0.29], hoch: [0.62, 0.37] },
   { we: 'WE 08', ort: '1. OG', status: 'frei', preis: '411.900 €', quer: null, hoch: null },

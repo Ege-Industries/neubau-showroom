@@ -8,8 +8,8 @@
 <title>Neubaublick · 3D-Wohnungsfinder für Bauträger</title>
 <meta name="description" content="Ihre Käufer gehen durch die Wohnung, bevor sie gebaut ist. Kostenlose Vorschau in 48 h.">
 <link rel="preload" href="fonts/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59CxCis4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="img/film-breit.webp" media="(min-aspect-ratio: 4/5)">
-<link rel="preload" as="image" href="img/film-hoch.webp" media="(max-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="img/film-breit.webp?v=dd57217c" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="img/film-hoch.webp?v=f6a1c2f5" media="(max-aspect-ratio: 4/5)">
 <style>
 /* Eine Schrift: Hanken Grotesk, selbst gehostet (SIL Open Font License) */
 @font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/ieVn2YZDLWuGJpnzaiwFXS9tYtpT59CxCis4UvI.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -37,7 +37,7 @@ section{padding:clamp(64px,9vw,120px) 0}
 .pfeil{font-weight:400}
 
 /* ---------- Film: erster Bildschirm ---------- */
-.film{position:relative;height:100vh;height:100svh;min-height:500px;overflow:hidden;color:#FBF7F1;background:var(--nacht) url(img/film-breit.webp) 50% 50%/cover no-repeat}
+.film{position:relative;height:100vh;height:100svh;min-height:500px;overflow:hidden;color:#FBF7F1;background:var(--nacht) url(img/film-breit.webp?v=dd57217c) 50% 50%/cover no-repeat}
 .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .film::after{content:"";position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(to top,rgba(18,14,11,.8) 0%,rgba(18,14,11,.4) 30%,rgba(18,14,11,0) 54%),
@@ -161,7 +161,7 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
 
 /* ---------- Handy ---------- */
 @media (max-aspect-ratio:4/5){
-  .film{background-image:url(img/film-hoch.webp)}
+  .film{background-image:url(img/film-hoch.webp?v=f6a1c2f5)}
 }
 @media (max-width:760px){
   body{font-size:17px}
@@ -234,8 +234,8 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
   var ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var angehalten = ruhig, sichtbar = true;
   v.muted = true;
-  function datei() { return hoch.matches ? 'film/gang-hoch.mp4' : 'film/gang-breit.mp4'; }
-  function bild() { return hoch.matches ? 'img/film-hoch.webp' : 'img/film-breit.webp'; }
+  function datei() { return hoch.matches ? 'film/gang-hoch.mp4?v=edcd4af3' : 'film/gang-breit.mp4?v=60649f92'; }
+  function bild() { return hoch.matches ? 'img/film-hoch.webp?v=f6a1c2f5' : 'img/film-breit.webp?v=dd57217c'; }
   function laden() { v.poster = bild(); if (!angehalten || v.getAttribute('src')) { if (v.getAttribute('src') !== datei()) v.setAttribute('src', datei()); } }
   function lauf() { if (!angehalten && sichtbar) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
   function zeige() { knopf.classList.toggle('spielen', angehalten); knopf.setAttribute('aria-label', angehalten ? 'Film abspielen' : 'Film anhalten'); }
@@ -252,17 +252,17 @@ footer b{color:var(--tinte);font-weight:600;margin-right:10px}
   <h2>So sehen es Ihre Käufer.</h2>
 
   <article class="kapitel">
-    <figure><img src="img/kapitel-turm-1200.webp" srcset="img/kapitel-turm-760.webp 760w, img/kapitel-turm-1200.webp 1200w" sizes="(min-width: 761px) 640px, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Hochhaus am Wasser, eine Etage ist markiert"><figcaption>Musterprojekt, frei erfunden</figcaption></figure>
+    <figure><img src="img/kapitel-turm-1200.webp?v=080321c2" srcset="img/kapitel-turm-760.webp?v=af1778c9 760w, img/kapitel-turm-1200.webp?v=080321c2 1200w" sizes="(min-width: 761px) 640px, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Hochhaus am Wasser, eine Etage ist markiert"><figcaption>Musterprojekt, frei erfunden</figcaption></figure>
     <div><span class="nr">1</span><h3>Wohnung am Haus wählen.</h3><p>Ein Klick auf die Etage zeigt Preis und Status.</p></div>
   </article>
 
   <article class="kapitel">
-    <figure><img src="img/kapitel-plan-1200.webp" srcset="img/kapitel-plan-760.webp 760w, img/kapitel-plan-1200.webp 1200w" sizes="(min-width: 761px) 640px, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Grundriss der Wohnung in 3D"><figcaption>Musterprojekt, frei erfunden</figcaption></figure>
+    <figure><img src="img/kapitel-plan-1200.webp?v=12957c3e" srcset="img/kapitel-plan-760.webp?v=130ccd2c 760w, img/kapitel-plan-1200.webp?v=12957c3e 1200w" sizes="(min-width: 761px) 640px, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Grundriss der Wohnung in 3D"><figcaption>Musterprojekt, frei erfunden</figcaption></figure>
     <div><span class="nr">2</span><h3>Grundriss in 3D.</h3><p>Größe und Schnitt auf einen Blick.</p></div>
   </article>
 
   <article class="kapitel">
-    <figure><img src="img/kapitel-raum-1200.webp" srcset="img/kapitel-raum-760.webp 760w, img/kapitel-raum-1200.webp 1200w" sizes="(min-width: 761px) 640px, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Wohnzimmer mit Küche am Abend"><figcaption>Musterprojekt, frei erfunden</figcaption></figure>
+    <figure><img src="img/kapitel-raum-1200.webp?v=ef1e1457" srcset="img/kapitel-raum-760.webp?v=f71c9c0e 760w, img/kapitel-raum-1200.webp?v=ef1e1457 1200w" sizes="(min-width: 761px) 640px, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Wohnzimmer mit Küche am Abend"><figcaption>Musterprojekt, frei erfunden</figcaption></figure>
     <div><span class="nr">3</span><h3>Räume wie im Foto.</h3><p>Mit Rundgang und dem Blick aus genau dieser Etage.</p></div>
   </article>
 
