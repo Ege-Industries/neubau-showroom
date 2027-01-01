@@ -48,7 +48,7 @@ window.FELDKANTE = {
     B: {
       titel: '3 Zimmer', name: 'Typ B', zimmer: 3, flaeche: 79.2, lage: 'Ost-Ecke, Süd und Ost über Eck',
       raeume: [
-        { id: 'diele', name: 'Diele', qm: 8.3, foto: { quer: 'img/raum-diele.webp?v=363ea6d1', hoch: 'img/raum-diele-hoch.webp?v=827eeb5f', x: 0.5 } },
+        { id: 'diele', name: 'Diele', qm: 8.3, foto: { quer: 'img/raum-diele.webp?v=4c864ec2', hoch: 'img/raum-diele-hoch.webp?v=fdf4516f', x: 0.5 } },
         { id: 'wohnen', name: 'Wohnen, Essen, Kochen', kurz: 'Wohnen', qm: 32.4,
           foto: { quer: 'img/raum-wohnen.webp?v=30c2afc1', hoch: 'img/raum-wohnen-hoch.webp?v=8fd88026', x: 0.5 } },
         { id: 'schlafen', name: 'Schlafen', qm: 14.6, foto: { quer: 'img/raum-schlafen.webp?v=038b3f83', hoch: 'img/raum-schlafen-hoch.webp?v=a62bc47b', x: 0.47 } },
