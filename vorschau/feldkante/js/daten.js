@@ -25,33 +25,45 @@ window.FELDKANTE = {
     hoch: { bild: 'img/fassade-hoch.webp', b: 1080, h: 1350 },
   },
 
+  // Grundrisse in 3D (Puppenhaus) je Typ, Raumpunkte aus raeume3d/renders/grundriss_typ_<x>_punkte.json (Raummitten 0–1 je Format).
+  // Angezeigte Flächen = Sollflächen aus dem Konzept (Summe = Wohnfläche). lage: Schild am Punkt (u unter, o über, l links, r rechts).
+  // Raumfotos (foto) gibt es bisher nur für Typ B; x = Bildausschnitt, wenn das Querformat-Foto hochkant gezeigt wird.
   typen: {
     A: {
       titel: '2 Zimmer', name: 'Typ A', zimmer: 2, flaeche: 56.4, lage: 'mittig, nur nach Süden',
       raeume: [
-        { name: 'Wohnen, Essen, Kochen', qm: 26.5 }, { name: 'Schlafen', qm: 13.8 }, { name: 'Diele', qm: 6.2 },
-        { name: 'Duschbad', qm: 5.5 }, { name: 'Abstellraum', qm: 1.9 }, { name: 'Balkon bzw. Terrasse (¼)', qm: 2.5 },
+        { id: 'wohnen', name: 'Wohnen, Essen, Kochen', kurz: 'Wohnen', qm: 26.5 }, { id: 'schlafen', name: 'Schlafen', qm: 13.8 },
+        { id: 'diele', name: 'Diele', qm: 6.2 }, { id: 'bad', name: 'Duschbad', qm: 5.5 }, { id: 'abstell', name: 'Abstellraum', qm: 1.9 },
+        { name: 'Balkon bzw. Terrasse (¼)', qm: 2.5 },
       ],
+      grundriss: {
+        quer: { bild: 'img/grundriss-a-quer.webp', b: 1600, h: 1000, punkte: { wohnen: [0.4621, 0.541], schlafen: [0.3584, 0.3366], diele: [0.6166, 0.3451], bad: [0.6205, 0.2525], abstell: [0.8097, 0.3157] }, lage: {} },
+        hoch: { bild: 'img/grundriss-a-hoch.webp', b: 1080, h: 1350, punkte: { wohnen: [0.607, 0.446], schlafen: [0.3193, 0.4616], diele: [0.5248, 0.2609], bad: [0.4387, 0.2243], abstell: [0.6219, 0.1233] }, lage: { diele: 'r', bad: 'l' } },
+        klein: 'img/grundriss-a-klein.webp',
+        vorlage: 'WE 06',
+      },
     },
-    'A*': { gleichWie: 'A', name: 'Typ A*', hinweis: 'Typ A gespiegelt' },
+    'A*': { gleichWie: 'A', name: 'Typ A*', gespiegelt: true, hinweis: 'Typ A gespiegelt' },
     B: {
       titel: '3 Zimmer', name: 'Typ B', zimmer: 3, flaeche: 79.2, lage: 'Ost-Ecke, Süd und Ost über Eck',
       raeume: [
+        { id: 'diele', name: 'Diele', qm: 8.3, foto: { quer: 'img/raum-diele.webp', x: 0.5 } },
         { id: 'wohnen', name: 'Wohnen, Essen, Kochen', kurz: 'Wohnen', qm: 32.4,
           foto: { quer: 'img/raum-wohnen.webp', hoch: 'img/raum-wohnen-hoch.webp', x: 0.5 } },
         { id: 'schlafen', name: 'Schlafen', qm: 14.6, foto: { quer: 'img/raum-schlafen.webp', x: 0.47 } },
+        { id: 'zimmer2', name: 'Zimmer 2', qm: 11.4, foto: { quer: 'img/raum-zimmer2.webp', x: 0.55 } },
         { id: 'bad', name: 'Bad', qm: 7.2, foto: { quer: 'img/raum-bad.webp', x: 0.56 } },
-        { id: 'zimmer2', name: 'Zimmer 2', qm: 11.4 },
-        { id: 'diele', name: 'Diele', qm: 8.3 },
-        { id: 'abstell', name: 'Abstellraum', qm: 2.3 },
+        { id: 'abstell', name: 'Abstellraum', qm: 2.3, foto: { quer: 'img/raum-abstell.webp', x: 0.5 } },
         { name: 'Balkon bzw. Terrasse (¼)', qm: 3.0 },
       ],
-      // Puppenhaus (Grundriss in 3D) von WE 08; Raumpunkte aus raeume3d/renders/grundriss_typ_b_punkte.json
+      start: 'wohnen',   // „Räume ansehen“ beginnt hier
+      // Puppenhaus von WE 08; Raumpunkte aus raeume3d/renders/grundriss_typ_b_punkte.json
       grundriss: {
         quer: { bild: 'img/grundriss-b-quer.webp', b: 1600, h: 1000,
-          punkte: { wohnen: [0.3022, 0.3821], diele: [0.596, 0.342], schlafen: [0.5905, 0.5031], zimmer2: [0.72, 0.1681], bad: [0.8114, 0.4624], abstell: [0.8049, 0.3055] } },
+          punkte: { wohnen: [0.3022, 0.3821], diele: [0.596, 0.342], schlafen: [0.5905, 0.5031], zimmer2: [0.72, 0.1681], bad: [0.8114, 0.4624], abstell: [0.8049, 0.3055] }, lage: {} },
         hoch: { bild: 'img/grundriss-b-hoch.webp', b: 1080, h: 1350,
-          punkte: { wohnen: [0.4283, 0.5325], diele: [0.5908, 0.2967], schlafen: [0.7252, 0.3532], zimmer2: [0.5159, 0.1568], bad: [0.8073, 0.2015], abstell: [0.6811, 0.1537] } },
+          punkte: { wohnen: [0.4283, 0.5325], diele: [0.5908, 0.2967], schlafen: [0.7252, 0.3532], zimmer2: [0.5159, 0.1568], bad: [0.8073, 0.2015], abstell: [0.6811, 0.1537] },
+          lage: { zimmer2: 'l', diele: 'l', abstell: 'o', bad: 'u' } },
         klein: 'img/grundriss-b-klein.webp',
         vorlage: 'WE 08',
       },
@@ -59,18 +71,38 @@ window.FELDKANTE = {
     C: {
       titel: '4 Zimmer', name: 'Typ C', zimmer: 4, flaeche: 95.6, lage: 'West-Ecke, Süd und West, Abendsonne',
       raeume: [
-        { name: 'Wohnen, Essen, Kochen', qm: 34.8 }, { name: 'Eltern', qm: 14.2 }, { name: 'Kind 1', qm: 10.8 },
-        { name: 'Kind 2', qm: 10.6 }, { name: 'Diele', qm: 9.8 }, { name: 'Bad', qm: 7.4 }, { name: 'Gäste-WC', qm: 2.4 },
-        { name: 'Abstellraum', qm: 2.2 }, { name: 'Balkon bzw. Terrasse (¼)', qm: 3.4 },
+        { id: 'wohnen', name: 'Wohnen, Essen, Kochen', kurz: 'Wohnen', qm: 34.8 }, { id: 'eltern', name: 'Eltern', qm: 14.2 },
+        { id: 'kind1', name: 'Kind 1', qm: 10.8 }, { id: 'kind2', name: 'Kind 2', qm: 10.6 }, { id: 'diele', name: 'Diele', qm: 9.8 },
+        { id: 'bad', name: 'Bad', qm: 7.4 }, { id: 'wc', name: 'Gäste-WC', qm: 2.4 }, { id: 'abstell', name: 'Abstellraum', qm: 2.2 },
+        { name: 'Balkon bzw. Terrasse (¼)', qm: 3.4 },
       ],
+      grundriss: {
+        quer: { bild: 'img/grundriss-c-quer.webp', b: 1600, h: 1000, punkte: { wohnen: [0.2835, 0.4517], eltern: [0.4788, 0.3099], diele: [0.6072, 0.4444], wc: [0.4764, 0.6508], abstell: [0.5568, 0.6357], kind1: [0.7118, 0.2106], kind2: [0.7504, 0.4027], bad: [0.7879, 0.5892] }, lage: { wc: 'l' } },
+        hoch: { bild: 'img/grundriss-c-hoch.webp', b: 1080, h: 1350, punkte: { wohnen: [0.5064, 0.5839], eltern: [0.5076, 0.4254], diele: [0.6714, 0.3899], wc: [0.7493, 0.5147], abstell: [0.7751, 0.4661], kind1: [0.5597, 0.2691], kind2: [0.7099, 0.3046], bad: [0.8422, 0.3358] }, lage: { kind1: 'o', kind2: 'o', diele: 'l', eltern: 'l', abstell: 'r' } },
+        klein: 'img/grundriss-c-klein.webp',
+        vorlage: 'WE 05',
+      },
     },
     P: {
-      titel: 'Penthouse', name: 'Typ P', zimmer: 3, flaeche: 118.4, lage: 'Staffelgeschoss, rundum Dachterrasse',
+      titel: 'Penthouse', name: 'Typ P', zimmer: 3, flaeche: 127.4, lage: 'Staffelgeschoss, rundum Dachterrasse',
+      // Räume 105,0 m² + ¼ von 89,6 m² Holzdeck = 127,4 m² (raeume3d/renders/grundriss_typ_p_punkte.json, kennzahlen)
       raeume: [
-        { name: 'Wohnen, Essen, Kochinsel', qm: 44.2 }, { name: 'Schlafen', qm: 16.8 }, { name: 'Arbeiten / Gast', qm: 11.2 },
-        { name: 'Entrée', qm: 9.7 }, { name: 'Bad en suite', qm: 9.4 }, { name: 'Ankleide', qm: 4.6 }, { name: 'Gäste-Duschbad', qm: 4.2 },
-        { name: 'Hauswirtschaft', qm: 3.8 }, { name: 'Dachterrasse (¼)', qm: 14.5 },
+        { id: 'wohnen', name: 'Wohnen, Essen, Kochen', kurz: 'Wohnen', qm: 44.1 }, { id: 'schlafen', name: 'Schlafen', qm: 18.8 },
+        { id: 'bad', name: 'Bad en suite', qm: 13.5 }, { id: 'arbeiten', name: 'Arbeiten / Gast', qm: 10.8 }, { id: 'entree', name: 'Entrée', qm: 8.8 },
+        { id: 'flur', name: 'Flur', qm: 5.6 }, { id: 'gaestebad', name: 'Gäste-Duschbad', qm: 3.4 },
+        { name: 'Dachterrasse (¼)', qm: 22.4 },
       ],
+      extra: 'Technikraum 4,7 m² (keine Wohnfläche)',
+      grundriss: {
+        quer: { bild: 'img/grundriss-p-quer.webp', b: 1600, h: 1000,
+          punkte: { wohnen: [0.4422, 0.333], schlafen: [0.4882, 0.6437], bad: [0.6341, 0.6158], flur: [0.6004, 0.5082], entree: [0.5662, 0.2545], arbeiten: [0.5718, 0.1652], gaestebad: [0.5036, 0.1763] },
+          lage: { gaestebad: 'l' } },
+        hoch: { bild: 'img/grundriss-p-hoch.webp', b: 1080, h: 1350,
+          punkte: { wohnen: [0.4457, 0.4513], schlafen: [0.7422, 0.5142], bad: [0.7958, 0.4076], flur: [0.6942, 0.3968], entree: [0.4587, 0.3374], arbeiten: [0.3814, 0.3029], gaestebad: [0.3426, 0.3537] },
+          lage: { arbeiten: 'o', gaestebad: 'l', entree: 'r', flur: 'o', bad: 'u' } },
+        klein: 'img/grundriss-p-klein.webp',
+        vorlage: 'WE 13',
+      },
     },
   },
 
@@ -111,7 +143,7 @@ window.FELDKANTE = {
     { nr: 'WE 12', etage: '2. OG', ebene: 2, typ: 'B', lage: 'Ost-Ecke', zimmer: 3, flaeche: 79.2, aussen: 'Balkon 12 m²', status: 'verkauft', preis: 419900,
       umriss: { quer: [[0.6742,0.2606],[0.9075,0.2616],[0.9075,0.3681],[0.9148,0.3699],[0.9685,0.3755],[0.9685,0.4375],[0.7591,0.4384],[0.7534,0.4356],[0.6742,0.4366],[0.6742,0.2616]],
                 hoch: [[0.6727,0.6537],[0.9171,0.6537],[0.9171,0.7041],[0.9782,0.7048],[0.9782,0.7337],[0.9403,0.7359],[0.6727,0.7352],[0.6727,0.6544]] } },
-    { nr: 'WE 13', etage: 'Staffelgeschoss', ebene: 3, typ: 'P', lage: 'rundum', zimmer: 3, flaeche: 118.4, aussen: 'Dachterrasse 58 m²', status: 'frei', preis: 721900,
+    { nr: 'WE 13', etage: 'Staffelgeschoss', ebene: 3, typ: 'P', lage: 'rundum', zimmer: 3, flaeche: 127.4, aussen: 'Dachterrasse 90 m²', status: 'frei', preis: 776900,
       umriss: { quer: [[0.2852,0.1255],[0.718,0.1292],[0.718,0.2597],[0.2852,0.2588],[0.2852,0.1264]],
                 hoch: [[0.2782,0.5959],[0.7218,0.5959],[0.7218,0.653],[0.2782,0.653],[0.2782,0.5967]] } },
   ],

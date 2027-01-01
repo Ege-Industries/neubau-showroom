@@ -149,8 +149,9 @@
   function karteZeigen(w) {
     const t = typ(w.typ), frei = w.status === 'frei', plan = hatPlan(w);
     const preis = frei ? euro(w.preis) : STATUS[w.status];
+    const fotos = t.raeume.some(r => r.foto);
     let knoepfe = plan
-      ? `<button class="knopf knopf-rand" data-tat="plan">Grundriss in 3D</button><button class="knopf knopf-rand" data-tat="raeume">Räume ansehen</button>`
+      ? `<button class="knopf knopf-rand" data-tat="plan">Grundriss in 3D</button>` + (fotos ? `<button class="knopf knopf-rand" data-tat="raeume">Räume ansehen</button>` : `<p class="k-folgt">Raumfotos folgen</p>`)
       : `<p class="k-folgt">Grundriss in 3D folgt</p>`;
     if (w.status !== 'verkauft') knoepfe += `<button class="knopf knopf-gruen" data-tat="anfrage">${frei ? 'Diese Wohnung anfragen' : 'Auf die Warteliste'}</button>`;
     let notiz = '';
@@ -238,11 +239,14 @@
   const raumEl = $('#anRaum'), foto = $('#anFoto'), raumTitel = $('#anRaumTitel'), tabs = $('#anTabs'), info = $('#anInfo');
   const A = { offen: false, w: null, modus: 'plan', raum: null, busy: false, ausloeser: null, fmt: 'quer' };
 
-  // Beschriftung der Raumpunkte: Lage des Schilds je Format (u = unter, o = über, l = links, r = rechts vom Punkt)
-  const SCHILD = { quer: {}, hoch: { zimmer2: 'l', diele: 'l', abstell: 'o', bad: 'u' } };
-
+  // Beschriftung der Raumpunkte: Lage des Schilds je Format steht in daten.js (grundriss.<format>.lage).
+  // Gespiegelte Typen (A*): Bild per scaleX(-1), Punkte x → 1 − x, links/rechts getauscht.
   const fotoRaeume = w => typ(w.typ).raeume.filter(r => r.foto);
-  const ersterRaum = w => (fotoRaeume(w)[0] || {}).id;
+  const ersterRaum = w => { const t = typ(w.typ), f = fotoRaeume(w); return (f.find(r => r.id === t.start) || f[0] || {}).id; };
+  function punktXY(w, fmt, id) {
+    const t = typ(w.typ), g = t.grundriss[fmt].punkte[id]; if (!g) return null;
+    return t.gespiegelt ? [1 - g[0], g[1]] : g;
+  }
   const raumDaten = (w, id) => typ(w.typ).raeume.find(r => r.id === id);
 
   function blende(el, an1, ms) {
@@ -260,20 +264,26 @@
     const g = G[A.fmt];
     planbox.classList.toggle('hoch', A.fmt === 'hoch');
     if (planBild.getAttribute('src') !== g.bild) planBild.src = g.bild;
-    planBild.alt = `Grundriss in 3D von ${t.name}, ${t.zimmer} Zimmer, ${qm(t.flaeche)}, von oben`;
+    planBild.alt = `Grundriss in 3D von ${t.name}, ${t.zimmer} Zimmer, ${qm(t.flaeche)}, von oben${t.gespiegelt ? ', gespiegelt' : ''}`;
+    planBild.classList.toggle('gespiegelt', !!t.gespiegelt);
+    $('#anSpiegel').hidden = !t.gespiegelt;
+    const tausch = { l: 'r', r: 'l' };
     punkte.innerHTML = t.raeume.filter(r => r.id && g.punkte[r.id]).map(r => {
-      const [x, y] = g.punkte[r.id], lage = SCHILD[A.fmt][r.id] || 'u', kurzName = A.fmt === 'hoch' && r.kurz ? r.kurz : r.name;
+      const [x, y] = punktXY(w, A.fmt, r.id), l0 = (g.lage || {})[r.id] || 'u', lage = t.gespiegelt ? (tausch[l0] || l0) : l0;
+      const kurzName = A.fmt === 'hoch' && r.kurz ? r.kurz : r.name;
       const style = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`;
       return r.foto
         ? `<button class="punkt foto ${lage}" style="${style}" data-raum="${r.id}" aria-label="${r.name}, ${qm(r.qm)}, Foto ansehen"><span class="punkt-dot"></span><span class="punkt-text">${kurzName}<small>${qm(r.qm)} · Foto</small></span></button>`
-        : `<span class="punkt ohne ${lage}" style="${style}"><span class="punkt-mini"></span><span class="punkt-text">${r.name}<small>${qm(r.qm)}</small></span></span>`;
+        : `<span class="punkt ohne ${lage}" style="${style}"><span class="punkt-mini"></span><span class="punkt-text">${kurzName}<small>${qm(r.qm)}</small></span></span>`;
     }).join('');
   }
 
   function infoBauen() {
     const w = A.w, t = typ(w.typ), frei = w.status === 'frei', G = t.grundriss;
+    const basisName = typ(basis(w.typ)).name;
     const vorlageHinweis = G && G.vorlage !== w.nr
-      ? `<p class="ai-notiz">Grundriss ${t.name}, gezeigt an ${G.vorlage}. ${w.ebene === 0 ? 'Im Erdgeschoss mit Terrasse und Garten statt Balkon.' : 'Gleicher Grundriss.'}</p>` : '';
+      ? `<p class="ai-notiz">Grundriss ${basisName}, gezeigt an ${G.vorlage}${t.gespiegelt ? ', hier gespiegelt' : ''}. ${w.ebene === 0 && w.typ !== 'P' ? 'Im Erdgeschoss mit Terrasse und Garten statt Balkon.' : 'Gleicher Grundriss.'}</p>` : '';
+    const fotoHinweis = t.raeume.some(r => r.foto) ? '' : '<p class="ai-notiz">Raumfotos folgen.</p>';
     info.innerHTML = `<div class="ai-kopf"><b>${w.nr}</b>${chip(w.status)}</div>
       <p class="ai-meta">${etageLang(w)} · ${w.lage} · ${t.name}</p>
       <dl class="ai-fakten">
@@ -285,7 +295,8 @@
       <ul class="ai-raeume">${t.raeume.map(r => r.foto
         ? `<li><button data-raum="${r.id}"><span>${r.name}<em>Foto</em></span><span class="qm">${qm(r.qm)}</span></button></li>`
         : `<li><span class="zeile2"><span>${r.name}</span><span class="qm">${qm(r.qm)}</span></span></li>`).join('')}</ul>
-      ${vorlageHinweis}
+      ${t.extra ? `<p class="ai-notiz">${t.extra}</p>` : ''}
+      ${vorlageHinweis}${fotoHinweis}
       <p class="ai-notiz">Visualisierung, Möblierung beispielhaft.</p>
       <div class="ai-knoepfe">${w.status !== 'verkauft' ? `<button class="knopf knopf-gruen" data-tat="anfrage">${frei ? 'Diese Wohnung anfragen' : 'Auf die Warteliste'}</button>` : ''}
         <button class="knopf knopf-rand ai-zurueck" data-tat="zu">Zurück zum Haus</button></div>`;
@@ -293,8 +304,12 @@
 
   function tabsBauen() {
     const w = A.w;
+    const f = fotoRaeume(w);
     tabs.innerHTML = `<button data-raum="" aria-current="${A.modus === 'plan'}">Grundriss</button>` +
-      fotoRaeume(w).map(r => `<button data-raum="${r.id}" aria-current="${A.modus === 'raum' && A.raum === r.id}">${r.kurz || r.name}</button>`).join('');
+      (f.length ? f.map(r => `<button data-raum="${r.id}" aria-current="${A.modus === 'raum' && A.raum === r.id}">${r.kurz || r.name}</button>`).join('')
+        : '<span class="an-folgt">Raumfotos folgen</span>');
+    const akt = tabs.querySelector('[aria-current="true"]');
+    if (akt && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = akt.offsetLeft - (tabs.clientWidth - akt.offsetWidth) / 2;
   }
 
   function fotoSetzen(id) {
@@ -377,7 +392,7 @@
     if (A.modus === 'raum' && A.raum === id) return;
     A.busy = true;
     if (A.modus === 'plan' && !ruhig) {
-      const g = typ(A.w.typ).grundriss[A.fmt].punkte[id];
+      const g = punktXY(A.w, A.fmt, id);
       if (g) {
         planbox.classList.remove('rein');
         planbox.style.transformOrigin = `${g[0] * 100}% ${g[1] * 100}%`;
@@ -481,15 +496,16 @@
     $('#typenReihe').innerHTML = gruppen.map(([k, ts]) => {
       const t = typ(k), alle = W.filter(w => ts.includes(w.typ)), fr = alle.filter(w => w.status === 'frei');
       const ab = fr.length ? 'ab ' + euro(Math.min(...fr.map(w => w.preis))) : 'derzeit nichts frei';
-      const kopfbild = t.grundriss
-        ? `<button class="typ-bild" data-plan="${t.grundriss.vorlage}"><img src="${t.grundriss.klein}" alt="Grundriss in 3D von ${t.name}" loading="lazy" decoding="async" width="720" height="450"><span>Grundriss in 3D ansehen</span></button>`
-        : `<div class="typ-folgt-bild"><b>${qm(t.flaeche)}</b><span>Grundriss in 3D folgt</span></div>`;
+      // zeigt den Grundriss an einer freien Wohnung dieses Typs (sonst an der Vorlage)
+      const zeige = (fr.find(w => w.nr === t.grundriss.vorlage) || fr.find(w => w.typ === k) || fr[0] || { nr: t.grundriss.vorlage }).nr;
+      const fotos = t.raeume.filter(r => r.foto).length;
+      const kopfbild = `<button class="typ-bild" data-plan="${zeige}"><img src="${t.grundriss.klein}" alt="Grundriss in 3D von ${t.name}" loading="lazy" decoding="async" width="720" height="450"><span>${fotos ? `Grundriss und ${fotos} Raumfotos` : 'Grundriss in 3D ansehen'}</span></button>`;
       return `<article class="typ">${kopfbild}
         <p class="typ-zimmer">${t.titel}</p>
         <h3>${ts.map(x => 'Typ ' + x).join(' und ')}</h3>
         <p class="typ-meta">${qm(t.flaeche)} · ${t.lage}${k === 'A' ? ' · A* ist gespiegelt' : ''}</p>
         <p class="typ-preis">${ab}</p>
-        <ul class="typ-raeume">${t.raeume.map(r => `<li><span>${r.name}</span><b>${qm(r.qm)}</b></li>`).join('')}</ul>
+        <ul class="typ-raeume">${t.raeume.map(r => `<li><span>${r.name}</span><b>${qm(r.qm)}</b></li>`).join('')}${t.extra ? `<li class="typ-extra">${t.extra}</li>` : ''}</ul>
         <p class="typ-frei">${fr.length ? 'Frei: ' + fr.map(w => `<button data-wahl="${w.nr}">${w.nr}</button>`).join('') : 'Alle Wohnungen dieses Typs sind vergeben.'}</p>
       </article>`;
     }).join('');
