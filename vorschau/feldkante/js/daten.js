@@ -64,7 +64,7 @@ window.FELDKANTE = {
           punkte: { wohnen: [0.3022, 0.3821], diele: [0.596, 0.342], schlafen: [0.5905, 0.5031], zimmer2: [0.72, 0.1681], bad: [0.8114, 0.4624], abstell: [0.8049, 0.3055] }, lage: {} },
         hoch: { bild: 'img/grundriss-b-hoch.webp?v=7b64c2c7', b: 1080, h: 1350,
           punkte: { wohnen: [0.4283, 0.5325], diele: [0.5908, 0.2967], schlafen: [0.7252, 0.3532], zimmer2: [0.5159, 0.1568], bad: [0.8073, 0.2015], abstell: [0.6811, 0.1537] },
-          lage: { zimmer2: 'l', diele: 'u', abstell: [-0.02, -0.117], bad: 'o', schlafen: 'r' } },
+          lage: { zimmer2: 'l', diele: 'u', abstell: [-0.09, -0.117], bad: 'o', schlafen: 'r' } },
         klein: 'img/grundriss-b-klein.webp?v=7ffa94d7',
         vorlage: 'WE 08',
       },

@@ -58,7 +58,7 @@ export const WOHNUNGEN = Object.freeze([
   we('WE 10', '2. OG', 2, 'A', 'Süd', 2, 56.4, 'Balkon 10 m²', 'verkauft', 318900, 5654),
   we('WE 11', '2. OG', 2, 'A*', 'Süd', 2, 56.4, 'Balkon 10 m²', 'frei', 318900, 5654),
   we('WE 12', '2. OG', 2, 'B', 'Ost-Ecke', 3, 79.2, 'Balkon 12 m²', 'verkauft', 419900, 5302),
-  we('WE 13', 'Staffelgeschoss', 3, 'P', 'rundum', 3, 127.4, 'Dachterrasse 90 m²', 'frei', 776900, 6098),
+  we('WE 13', 'Staffelgeschoss', 3, 'P', 'Süd, West, Ost', 3, 127.4, 'Dachterrasse 90 m²', 'frei', 776900, 6098),
 ]);
 /** Statusfarben fürs Overlay (dürfen vor setzeStatusFarben() geändert werden). */
 export const STATUS_FARBEN = { frei: new THREE.Color('#2fb36b'), reserviert: new THREE.Color('#f2b01e'), verkauft: new THREE.Color('#8b9096') };

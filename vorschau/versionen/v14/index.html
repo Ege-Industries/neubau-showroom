@@ -11,7 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js?v=db338217">
+<link rel="modulepreload" href="../gemeinsam3d/feldkante3d.js?v=6744d962">
 <link rel="preload" as="image" href="img/start-quer.jpg?v=0acee00e" media="(min-width:861px)">
 <link rel="preload" as="image" href="img/start-hoch.jpg?v=903ead9a" media="(max-width:860px)">
 <link rel="stylesheet" href="fonts/geist.css">
@@ -142,7 +142,7 @@ img{display:block;max-width:100%}
    Ziehen dreht das Haus (am Handy nur waagerecht; senkrecht scrollt die Seite weiter: touch-action pan-y).
    Bewegung pausiert außerhalb des Bildes, im Hintergrund-Tab und bei prefers-reduced-motion. */
 import * as THREE from 'three';
-import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js?v=db338217';
+import { erstelleHaus, richteRendererEin } from '../gemeinsam3d/feldkante3d.js?v=6744d962';
 
 const Q = new URLSearchParams(location.search);
 const FOTO = Q.has('foto');

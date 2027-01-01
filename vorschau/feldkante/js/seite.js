@@ -1,5 +1,5 @@
 // FELDKANTE: Seite, Wohnungsfinder, Liste, Grundriss in 3D, Räume und Anfrage.
-// Alles liest aus window.FELDKANTE (js/daten.js?v=f0ef58df). Übergänge über kurzes Schwarz (Ebenen per Zoom + Schwarz).
+// Alles liest aus window.FELDKANTE (js/daten.js?v=e30d3473). Übergänge über kurzes Schwarz (Ebenen per Zoom + Schwarz).
 // Testzugang: window.FK (waehle, ansicht, oeffne, raum, schliesse, filter, anfrage, eingangZeigen).
 // Anfrage ist eine Vorführung: Es wird nichts gesendet oder gespeichert (kein mailto, kein fetch, kein tel:).
 (() => {
@@ -27,6 +27,10 @@
   const wohnung = nr => W.find(w => w.nr === nr || nrKurz(w) === String(nr).padStart(2, '0'));
   const freie = () => W.filter(w => w.status === 'frei');
   const chip = s => `<span class="chip ${s}"><i></i>${STATUS[s]}</span>`;
+  // Musterwohnung mit Raumfotos (derzeit WE 08): Wohnungen ohne eigene Fotos verweisen dorthin statt „Raumfotos folgen“
+  const MUSTER = (() => { const k = Object.keys(D.typen).find(k => !D.typen[k].gleichWie && D.typen[k].raeume.some(r => r.foto)); return k ? W.find(w => w.nr === D.typen[k].grundriss.vorlage) : null; })();
+  const musterText = () => `Räume in ${MUSTER.nr} ansehen`;
+  const musterNotiz = () => `${MUSTER.nr} ist eine andere Wohnung im selben Haus (${MUSTER.zimmer} Zimmer, ${typ(MUSTER.typ).name}).`;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- Eckdaten im Hero aus den Daten
@@ -151,7 +155,7 @@
     const preis = frei ? euro(w.preis) : STATUS[w.status];
     const fotos = t.raeume.some(r => r.foto);
     let knoepfe = plan
-      ? `<button class="knopf knopf-rand" data-tat="plan">Grundriss in 3D</button>` + (fotos ? `<button class="knopf knopf-rand" data-tat="raeume">Räume ansehen</button>` : `<p class="k-folgt">Raumfotos folgen</p>`)
+      ? `<button class="knopf knopf-rand" data-tat="plan">Grundriss in 3D</button>` + (fotos ? `<button class="knopf knopf-rand" data-tat="raeume">Räume ansehen</button>` : MUSTER ? `<button class="knopf knopf-rand" data-tat="muster">${musterText()}</button>` : '')
       : `<p class="k-folgt">Grundriss in 3D folgt</p>`;
     if (w.status !== 'verkauft') knoepfe += `<button class="knopf knopf-gruen" data-tat="anfrage">${frei ? 'Diese Wohnung anfragen' : 'Auf die Warteliste'}</button>`;
     let notiz = '';
@@ -161,6 +165,7 @@
         ? (gleich.length ? `Verkauft. ${t.titel} gibt es noch frei: ${gleich.map(x => `<button data-wahl="${x.nr}">${x.nr}</button>`).join(', ')}` : 'Diese Wohnung ist verkauft.')
         : 'Reserviert. Springt die Reservierung ab, melden wir uns bei Ihnen.';
     }
+    if (!notiz && plan && !fotos && MUSTER) notiz = musterNotiz();
     karte.className = 'karte';
     karte.innerHTML = `<div class="karte-voll">
       <div class="k-links"><div class="k-kopf"><b class="k-nr">${w.nr}</b>${chip(w.status)}</div>
@@ -183,6 +188,7 @@
     if (b.dataset.wahl) return waehle(b.dataset.wahl);
     if (b.dataset.tat === 'plan') return oeffne(w.nr, 'plan', b);
     if (b.dataset.tat === 'raeume') return oeffne(w.nr, ersterRaum(w), b);
+    if (b.dataset.tat === 'muster') return oeffne(MUSTER.nr, ersterRaum(MUSTER), b);
     if (b.dataset.tat === 'anfrage') return anfrage(w.nr);
   });
 
@@ -247,10 +253,10 @@
   // Gespiegelte Typen (A*): Bildrahmen per scaleX(-1), Punkte x → 1 − x, links/rechts und dx getauscht.
   const fotoRaeume = w => typ(w.typ).raeume.filter(r => r.foto);
   const ersterRaum = w => { const t = typ(w.typ), f = fotoRaeume(w); return (f.find(r => r.id === t.start) || f[0] || {}).id; };
-  function ausschnitt(g) { return g.ausschnitt || [0, 0, 1, 1]; }
+  function planAusschnitt(g) { return g.ausschnitt || [0, 0, 1, 1]; }
   function punktXY(w, fmt, id) {
     const t = typ(w.typ), g = t.grundriss[fmt], p0 = g.punkte[id]; if (!p0) return null;
-    const [x0, y0, x1, y1] = ausschnitt(g);
+    const [x0, y0, x1, y1] = planAusschnitt(g);
     const x = (p0[0] - x0) / (x1 - x0), y = (p0[1] - y0) / (y1 - y0);
     return t.gespiegelt ? [1 - x, y] : [x, y];
   }
@@ -268,7 +274,7 @@
 
   function planBauen() {
     const w = A.w, t = typ(w.typ), G = t.grundriss; A.fmt = planFormat();
-    const g = G[A.fmt], [x0, y0, x1, y1] = ausschnitt(g);
+    const g = G[A.fmt], [x0, y0, x1, y1] = planAusschnitt(g);
     const ar = ((x1 - x0) * g.b) / ((y1 - y0) * g.h);
     planbox.classList.toggle('hoch', A.fmt === 'hoch');
     planbox.style.setProperty('--ar', ar.toFixed(4));
@@ -327,7 +333,8 @@
     const basisName = typ(basis(w.typ)).name;
     const vorlageHinweis = G && G.vorlage !== w.nr
       ? `<p class="ai-notiz">Grundriss ${basisName}, gezeigt an ${G.vorlage}${t.gespiegelt ? ', hier gespiegelt' : ''}. ${egHinweis(w) ? egHinweis(w) + '.' : 'Gleicher Grundriss.'}</p>` : '';
-    const fotoHinweis = t.raeume.some(r => r.foto) ? '' : '<p class="ai-notiz">Raumfotos folgen.</p>';
+    const fotoHinweis = t.raeume.some(r => r.foto) || !MUSTER ? ''
+      : `<button class="knopf knopf-rand ai-muster" data-tat="muster">${musterText()}</button><p class="ai-notiz">${musterNotiz()}</p>`;
     info.innerHTML = `<div class="ai-kopf"><b>${w.nr}</b>${chip(w.status)}</div>
       <p class="ai-meta">${etageLang(w)} · ${w.lage} · ${t.name}</p>
       <dl class="ai-fakten">
@@ -353,7 +360,7 @@
     const f = fotoRaeume(w);
     tabs.innerHTML = `<button data-raum="" aria-current="${A.modus === 'plan'}">Grundriss</button>` +
       (f.length ? f.map(r => `<button data-raum="${r.id}" aria-current="${A.modus === 'raum' && A.raum === r.id}">${r.kurz || r.name}</button>`).join('')
-        : '<span class="an-folgt">Raumfotos folgen</span>');
+        : MUSTER ? `<button data-muster="1">${musterText()}</button>` : '');
     const akt = tabs.querySelector('[aria-current="true"]');
     if (akt && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = akt.offsetLeft - (tabs.clientWidth - akt.offsetWidth) / 2;
   }
@@ -466,6 +473,24 @@
     history.replaceState(null, '', `#we-${nrKurz(A.w)}/${id}`);
   }
 
+  // Aus einer Wohnung ohne Fotos in die Räume der Musterwohnung wechseln (bleibt im Vollbild)
+  async function zuMuster() {
+    if (!A.offen || A.busy || !MUSTER) return;
+    A.busy = true;
+    await blende(anSchwarz, true, ruhig ? 100 : 190);
+    A.w = MUSTER; waehle(MUSTER.nr); vorladen(MUSTER);
+    const id = ersterRaum(MUSTER);
+    A.modus = 'raum'; A.raum = id; an.dataset.modus = 'raum';
+    planBauen(); infoBauen(); tabsBauen(); titelSetzen(); fotoSetzen(id); flaechenMessen();
+    planbox.style.transition = 'none'; planbox.style.transform = '';
+    await geladen(foto);
+    einblenden();
+    await blende(anSchwarz, false, ruhig ? 120 : 340);
+    wischHinweis();
+    A.busy = false;
+    history.replaceState(null, '', `#we-${nrKurz(MUSTER)}/${id}`);
+  }
+
   async function zuPlan() {
     if (!A.offen || A.busy || A.modus === 'plan') return;
     A.busy = true;
@@ -495,11 +520,12 @@
 
   $('#anZu').addEventListener('click', schliesse);
   $('#anZurueck').addEventListener('click', () => (A.modus === 'plan' ? schliesse() : zuPlan()));
-  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) zuRaum(b.dataset.raum); });
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.muster ? zuMuster() : zuRaum(b.dataset.raum); });
   punkte.addEventListener('click', e => { const b = e.target.closest('.punkt.foto'); if (b) zuRaum(b.dataset.raum); });
   info.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.raum) return zuRaum(b.dataset.raum);
+    if (b.dataset.tat === 'muster') return zuMuster();
     if (b.dataset.tat === 'zu') return schliesse();
     if (b.dataset.tat === 'anfrage') { const nr = A.w.nr; schliesse().then(() => anfrage(nr)); }
   });
