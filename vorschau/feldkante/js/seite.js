@@ -1,5 +1,5 @@
 // FELDKANTE: Seite, Wohnungsfinder, Liste, Grundriss in 3D, Räume und Anfrage.
-// Alles liest aus window.FELDKANTE (js/daten.js?v=c46eff9b). Übergänge über kurzes Schwarz (Ebenen per Zoom + Schwarz).
+// Alles liest aus window.FELDKANTE (js/daten.js?v=f0ef58df). Übergänge über kurzes Schwarz (Ebenen per Zoom + Schwarz).
 // Testzugang: window.FK (waehle, ansicht, oeffne, raum, schliesse, filter, anfrage, eingangZeigen).
 // Anfrage ist eine Vorführung: Es wird nichts gesendet oder gespeichert (kein mailto, kein fetch, kein tel:).
 (() => {

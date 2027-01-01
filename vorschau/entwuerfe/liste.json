@@ -163,14 +163,14 @@
  },
  {
   "bild": "img/20261231-225141-vergleich_referenz_cycles4spp_eevee.jpg",
-  "titel": "Test Spiele-Weg: oben echt, Mitte/unten gebacken",
-  "satz": "Licht einmal eingebacken: 34 s statt 10 Min. je Bild. Wände gut, Möbel noch fleckig.",
+  "titel": "Verworfen: Test Spiele-Weg: oben echt, Mitte/unten gebacken",
+  "satz": "Ege: unten viel schlechter. Alle Bilder bleiben voll in Cycles. Licht einmal eingebacken: 34 s statt 10 Min. je Bild. Wände gut, Möbel noch fleckig.",
   "zeit": "31.12. 22:51"
  },
  {
   "bild": "img/20261231-232029-vergleich_referenz_oben_backtest2_unten.jpg",
-  "titel": "Test 2 Spiele-Weg: oben echt, unten gebacken",
-  "satz": "Möbel jetzt sauber. Fertig gebacken wären es ca. 7 s statt 10 Min. je Bild.",
+  "titel": "Verworfen: Test 2 Spiele-Weg: oben echt, unten gebacken",
+  "satz": "Ege: unten viel schlechter. Alle Bilder bleiben voll in Cycles. Möbel jetzt sauber. Fertig gebacken wären es ca. 7 s statt 10 Min. je Bild.",
   "zeit": "31.12. 23:20"
  }
 ]
