@@ -300,11 +300,11 @@
       if (Array.isArray(l0)) {   // abgesetztes Schild mit Linie
         const dx = (t.gespiegelt ? -l0[0] : l0[0]), dy = l0[1] * ar;   // dy von Breiten- in Höhenanteile
         const lx = x + dx, ly = y + dy;
-        linien.push(`<line x1="${(x * 100).toFixed(2)}" y1="${(y * 100).toFixed(2)}" x2="${(lx * 100).toFixed(2)}" y2="${(ly * 100).toFixed(2)}"/>`);
+        linien.push(`<line data-linie="${r.id}" x1="${(x * 100).toFixed(2)}" y1="${(y * 100).toFixed(2)}" x2="${(lx * 100).toFixed(2)}" y2="${(ly * 100).toFixed(2)}" data-x2="${(lx * 100).toFixed(2)}" data-y2="${(ly * 100).toFixed(2)}"/>`);
         const stil = `left:${(lx * 100).toFixed(2)}%;top:${(ly * 100).toFixed(2)}%`, pstil = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`;
         return r.foto
-          ? `<span class="punkt ohne" style="${pstil}"><span class="punkt-mini"></span></span><button class="punkt foto m" style="${stil}" data-raum="${r.id}" aria-label="${r.name}, ${qm(r.qm)}, Foto ansehen"><span class="punkt-text">${text}</span></button>`
-          : `<span class="punkt ohne" style="${pstil}"><span class="punkt-mini"></span></span><span class="punkt ohne m" style="${stil}"><span class="punkt-text">${text}</span></span>`;
+          ? `<span class="punkt ohne" style="${pstil}"><span class="punkt-mini"></span></span><button class="punkt foto m" style="${stil}" data-raum="${r.id}" data-linie="${r.id}" aria-label="${r.name}, ${qm(r.qm)}, Foto ansehen"><span class="punkt-text">${text}</span></button>`
+          : `<span class="punkt ohne" style="${pstil}"><span class="punkt-mini"></span></span><span class="punkt ohne m" style="${stil}" data-linie="${r.id}"><span class="punkt-text">${text}</span></span>`;
       }
       const lage = t.gespiegelt ? (tausch[l0] || l0) : l0;
       const style = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`;
@@ -313,7 +313,58 @@
         : `<span class="punkt ohne ${lage}" style="${style}"><span class="punkt-mini"></span><span class="punkt-text">${text}</span></span>`;
     }).join('');
     $('#anLinien').innerHTML = linien.join('');
+    entzerrenSpaeter();
   }
+
+  // Schilder entzerren: nach dem Platzieren alle Schilder messen und überlappende auseinanderschieben.
+  // Ein verschobenes Schild bekommt eine Linie zu seinem Raumpunkt. Gerechnet wird in ungedrehten px,
+  // weil der Grundriss beim Öffnen kurz skaliert ist (k rechnet Bildschirm-px zurück).
+  let entzerrId = 0;
+  function entzerrenSpaeter() { cancelAnimationFrame(entzerrId); entzerrId = requestAnimationFrame(() => { entzerrId = requestAnimationFrame(schilderEntzerren); }); }
+  function schilderEntzerren() {
+    const svgL = $('#anLinien'), els = $$('.punkt-text', punkte);
+    els.forEach(el => { el.style.translate = ''; });
+    $$('line.auto', svgL).forEach(l => l.remove());
+    $$('line[data-linie]', svgL).forEach(l => { l.setAttribute('x2', l.dataset.x2); l.setAttribute('y2', l.dataset.y2); });
+    const box = punkte.getBoundingClientRect(), bw = punkte.offsetWidth, bh = punkte.offsetHeight;
+    if (!els.length || !box.width || !bw || !bh) return;
+    const k = bw / box.width, luft = 4;
+    const minX = (6 - box.left) * k, maxX = (innerWidth - 6 - box.left) * k;
+    const s = els.map(el => { const r = el.getBoundingClientRect(); return { el, x: (r.left - box.left) * k, y: (r.top - box.top) * k, w: r.width * k, h: r.height * k, dx: 0, dy: 0 }; });
+    for (let runde = 0; runde < 120; runde++) {
+      let bewegt = false;
+      for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) {
+        const a = s[i], b = s[j], ax = a.x + a.dx, ay = a.y + a.dy, bx = b.x + b.dx, by = b.y + b.dy;
+        const ox = Math.min(ax + a.w, bx + b.w) - Math.max(ax, bx) + luft;
+        const oy = Math.min(ay + a.h, by + b.h) - Math.max(ay, by) + luft;
+        if (ox <= 0 || oy <= 0) continue;
+        bewegt = true;
+        // in die Richtung schieben, in der die Überlappung kleiner ist, beide je zur Hälfte
+        if (oy <= ox * 1.6) { const sg = ay + a.h / 2 <= by + b.h / 2 ? -1 : 1; a.dy += sg * oy / 2; b.dy -= sg * oy / 2; }
+        else { const sg = ax + a.w / 2 <= bx + b.w / 2 ? -1 : 1; a.dx += sg * ox / 2; b.dx -= sg * ox / 2; }
+      }
+      s.forEach(o => { const x = o.x + o.dx; if (x < minX) o.dx += minX - x; else if (x + o.w > maxX) o.dx -= x + o.w - maxX; });
+      if (!bewegt) break;
+    }
+    const neu = [];
+    s.forEach(o => {
+      if (Math.abs(o.dx) < 0.5 && Math.abs(o.dy) < 0.5) return;
+      o.el.style.translate = `${o.dx.toFixed(1)}px ${o.dy.toFixed(1)}px`;
+      const p = o.el.parentElement, id = p.dataset.linie;
+      if (id) {   // Schild hatte schon eine Linie: Ende mitziehen
+        const l = svgL.querySelector(`line[data-linie="${id}"]`);
+        if (l) { l.setAttribute('x2', (+l.dataset.x2 + o.dx / bw * 100).toFixed(2)); l.setAttribute('y2', (+l.dataset.y2 + o.dy / bh * 100).toFixed(2)); }
+        return;
+      }
+      if (Math.hypot(o.dx, o.dy) < 6) return;
+      const px = parseFloat(p.style.left) / 100 * bw, py = parseFloat(p.style.top) / 100 * bh;
+      const nx = Math.min(Math.max(px, o.x + o.dx), o.x + o.dx + o.w), ny = Math.min(Math.max(py, o.y + o.dy), o.y + o.dy + o.h);
+      neu.push(`<line class="auto" x1="${(px / bw * 100).toFixed(2)}" y1="${(py / bh * 100).toFixed(2)}" x2="${(nx / bw * 100).toFixed(2)}" y2="${(ny / bh * 100).toFixed(2)}"/>`);
+    });
+    if (neu.length) svgL.insertAdjacentHTML('beforeend', neu.join(''));
+  }
+  if (window.ResizeObserver) new ResizeObserver(entzerrenSpaeter).observe(punkte);
+  if (document.fonts) document.fonts.ready.then(entzerrenSpaeter);
 
   // Platz für Hinweise oben und (am Handy) für die Infozeile unten freihalten, damit der Grundriss nie darunter liegt
   function flaechenMessen() {
@@ -322,6 +373,7 @@
     an.style.setProperty('--oben', Math.round(hh) + 'px');
     const r = info.getBoundingClientRect();
     if (r.height) an.style.setProperty('--unten', Math.round(innerHeight - r.top + 6) + 'px');
+    entzerrenSpaeter();
   }
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => flaechenMessen()); ro.observe(info); ro.observe($('#anHinweise')); }
 
@@ -434,7 +486,7 @@
     await blende(anSchwarz, false, ruhig ? 150 : 380);
     if (A.modus === 'raum') wischHinweis();
     $('#anZu').focus({ preventScroll: true });
-    A.busy = false;
+    A.busy = false; if (A.modus === 'plan') entzerrenSpaeter();
     history.replaceState(null, '', `#we-${nrKurz(w)}/${A.modus === 'plan' ? 'grundriss' : A.raum}`);
   }
 
@@ -500,7 +552,7 @@
     await geladen(planBild);
     einblenden();
     await blende(anSchwarz, false, ruhig ? 120 : 340);
-    A.busy = false;
+    A.busy = false; entzerrenSpaeter();
     history.replaceState(null, '', `#we-${nrKurz(A.w)}/grundriss`);
   }
 
