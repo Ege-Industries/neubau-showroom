@@ -378,14 +378,21 @@ section[id] { scroll-margin-top: var(--kopf); }
 .an-titel { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ansicht[data-modus="raum"] .an-titel { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
 .an-buehne { position: absolute; inset: 0; }
-.an-plan { position: absolute; top: 64px; bottom: 84px; left: 0; right: 380px; display: grid; place-items: center; }
+.an-plan { position: absolute; top: calc(64px + var(--oben, 0px)); bottom: 84px; left: 0; right: 380px; display: grid; place-items: center; container-type: size; }
 .ansicht[data-modus="raum"] .an-plan { visibility: hidden; }
-.an-planbox { position: relative; width: min(94%, calc((100svh - 160px) * 1.6)); aspect-ratio: 1600 / 1000; transform-origin: 50% 50%; }
-.an-planbox.hoch { width: min(100%, calc((100svh - 200px) * .8)); aspect-ratio: 1080 / 1350; }
-.an-planbox img { width: 100%; height: 100%; object-fit: contain; }
-.an-planbox img.gespiegelt { transform: scaleX(-1); }
-.an-spiegel { position: absolute; z-index: 2; top: 6px; left: 50%; transform: translateX(-50%); margin: 0; background: rgba(255, 255, 255, .9); color: var(--gruen); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
-.an-spiegel[hidden] { display: none; }
+/* Grundriss so groß wie die freie Fläche erlaubt (Container-Einheiten), Seitenverhältnis aus dem Bild bzw. Ausschnitt */
+.an-planbox { position: relative; width: min(94cqw, calc(94cqh * var(--ar, 1.6))); aspect-ratio: var(--ar, 1.6); transform-origin: 50% 50%; }
+.an-planbox.hoch { width: min(100cqw, calc(100cqh * var(--ar, .8))); }
+/* Bildrahmen schneidet den Ausschnitt zu; Schilder liegen darüber und werden nicht abgeschnitten */
+.an-planrahmen { position: absolute; inset: 0; overflow: hidden; }
+.an-planrahmen.gespiegelt { transform: scaleX(-1); }
+.an-planrahmen img { position: absolute; left: var(--ix, 0%); top: var(--iy, 0%); width: var(--iw, 100%); height: var(--ih, 100%); max-width: none; }
+.an-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.an-linien line { stroke: rgba(31, 38, 34, .6); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ansicht[data-modus="raum"] .an-hinweise { display: none; }
+.an-hinweise { position: absolute; z-index: 6; top: 66px; left: calc((100% - 380px) / 2); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 94%; pointer-events: none; }
+.an-hinweise:empty { display: none; }
+.an-hinweise span { background: rgba(255, 255, 255, .92); color: var(--gruen); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
 .an-folgt { display: inline-flex; align-items: center; padding: 0 14px; font-size: 14px; color: var(--leise); white-space: nowrap; }
 .an-punkte { position: absolute; inset: 0; }
 .punkt { position: absolute; width: 0; height: 0; border: 0; background: none; padding: 0; color: var(--tinte); }
@@ -401,6 +408,8 @@ section[id] { scroll-margin-top: var(--kopf); }
 .punkt.r .punkt-text { left: 15px; top: 0; transform: translateY(-50%); }
 .punkt.ohne.l .punkt-text { right: 9px; }
 .punkt.ohne.r .punkt-text { left: 9px; }
+.punkt.m .punkt-text, .punkt.ohne.m .punkt-text { left: 0; top: 0; bottom: auto; transform: translate(-50%, -50%); }
+.punkt.ohne.m .punkt-mini { display: none; }
 .punkt-text small { display: block; font-weight: 500; color: var(--leise); font-size: 11.5px; }
 .punkt.foto { cursor: pointer; }
 .punkt.foto .punkt-text { background: var(--gruen); color: #fff; }
@@ -416,7 +425,9 @@ section[id] { scroll-margin-top: var(--kopf); }
 .an-raum img { width: 100%; height: 100%; object-fit: cover; object-position: var(--x, 50%) 50%; user-select: none; -webkit-user-select: none; }
 .an-raum.zieh { cursor: grab; touch-action: pan-y; }
 .an-raum img.langsam { animation: langsam 18s ease-out forwards; }
-.an-raum.band img { position: absolute; left: 0; width: 100%; height: 62svh; top: calc(50% - 31svh); }
+.an-raum { --bandh: min(62svh, calc(100svh - 300px)); }
+.an-raum.band img { position: absolute; left: 0; width: 100%; height: var(--bandh); top: calc(50% - var(--bandh) / 2); }
+.an-raum.band .an-raumtitel { top: auto; bottom: calc(50% + var(--bandh) / 2 + 10px); }
 @keyframes langsam { from { transform: scale(1); } to { transform: scale(1.05); } }
 .an-raumtitel { position: absolute; z-index: 3; left: 20px; top: 70px; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .an-raumtitel b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 600; }
@@ -424,7 +435,7 @@ section[id] { scroll-margin-top: var(--kopf); }
 .an-raumtitel small { display: block; font-size: 12px; opacity: .85; margin-top: 2px; }
 .an-wisch { position: absolute; z-index: 3; left: 50%; bottom: 96px; transform: translateX(-50%); background: rgba(14, 17, 16, .72); color: #fff; font-size: 13px; padding: 7px 14px; border-radius: 999px; white-space: nowrap; transition: opacity .4s; }
 
-.an-info { position: absolute; z-index: 5; top: 64px; right: 16px; bottom: 84px; width: 360px; background: var(--sand); border-radius: 16px; box-shadow: var(--schatten); padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.an-info { position: absolute; z-index: 5; top: 64px; right: 16px; bottom: 84px; width: 360px; background: var(--sand); border-radius: 16px; box-shadow: var(--schatten); padding: 22px; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
 .ansicht[data-modus="raum"] .an-info { display: none; }
 .ai-kopf { display: flex; align-items: center; gap: 10px; }
 .ai-kopf b { font-family: var(--serif); font-size: 28px; color: var(--gruen); line-height: 1; }
@@ -440,7 +451,8 @@ section[id] { scroll-margin-top: var(--kopf); }
 .ai-raeume em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--gruen); color: #fff; border-radius: 999px; padding: 2px 7px; margin-left: 6px; }
 .ai-raeume .qm { white-space: nowrap; color: var(--tinte); font-weight: 500; }
 .ai-notiz { font-size: 13px; color: var(--leise); }
-.ai-knoepfe { display: grid; gap: 8px; margin-top: auto; }
+.ai-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; }
+.ai-knoepfe { display: grid; gap: 8px; margin-top: auto; flex: none; padding-top: 4px; }
 
 .an-tabs { position: absolute; z-index: 6; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: var(--schatten); max-width: calc(100% - 24px); overflow-x: auto; }
 .ansicht[data-modus="plan"] .an-tabs { left: calc((100% - 380px) / 2); }
@@ -641,10 +653,11 @@ section[id] { scroll-margin-top: var(--kopf); }
   .an-zurueck { padding: 0 12px; font-size: 13.5px; min-height: 38px; }
   .an-zu { width: 38px; min-height: 38px; }
   .an-titel { font-size: 13.5px; }
-  .an-plan { top: 56px; right: 0; bottom: 150px; }
-  .an-planbox.hoch { width: min(100%, calc((100svh - 206px) * .8)); }
+  .an-plan { top: calc(56px + var(--oben, 0px)); right: 0; bottom: var(--unten, 150px); }
+  .an-hinweise { top: 60px; left: 50%; }
   .an-info { top: auto; left: 0; right: 0; bottom: 70px; width: auto; border-radius: 0; box-shadow: none; padding: 10px 14px; background: transparent; gap: 8px; overflow: visible; }
-  .an-info .ai-raeume, .an-info .ai-notiz, .an-info .ai-meta, .an-info .ai-zurueck { display: none; }
+  .an-info .ai-scroll, .an-info .ai-meta, .an-info .ai-zurueck { display: none; }
+  .an-hinweise span { font-size: 12px; padding: 4px 10px; }
   .ai-kopf b { font-size: 22px; }
   .ai-fakten { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 10px; }
   .ai-fakten dd { font-size: 14px; }
@@ -663,9 +676,9 @@ section[id] { scroll-margin-top: var(--kopf); }
 }
 
 @media (orientation: portrait) and (min-width: 761px) and (max-width: 1100px) {
-  .an-plan { right: 0; bottom: 230px; }
+  .an-plan { right: 0; bottom: var(--unten, 230px); }
   .an-info { top: auto; left: 16px; right: 16px; bottom: 80px; width: auto; max-height: 140px; }
-  .an-info .ai-raeume, .an-info .ai-notiz { display: none; }
+  .an-info .ai-scroll { display: none; }
   .ansicht[data-modus="plan"] .an-tabs { left: 50%; }
 }
 

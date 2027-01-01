@@ -239,13 +239,20 @@
   const raumEl = $('#anRaum'), foto = $('#anFoto'), raumTitel = $('#anRaumTitel'), tabs = $('#anTabs'), info = $('#anInfo');
   const A = { offen: false, w: null, modus: 'plan', raum: null, busy: false, ausloeser: null, fmt: 'quer' };
 
-  // Beschriftung der Raumpunkte: Lage des Schilds je Format steht in daten.js (grundriss.<format>.lage).
-  // Gespiegelte Typen (A*): Bild per scaleX(-1), Punkte x → 1 − x, links/rechts getauscht.
+  // Beschriftung der Raumpunkte steht in daten.js (grundriss.<format>.lage):
+  //   'u' unter, 'o' über, 'l' links, 'r' rechts vom Punkt, 'm' mittig auf dem Punkt (Punkte sind Raummitten),
+  //   [dx, dy] Schild abgesetzt mit Linie (dx, dy in Anteilen der Bildbreite), für kleine Räume.
+  //   Standard: Räume mit Foto 'u', Räume ohne Foto 'm'.
+  // ausschnitt [x0, y0, x1, y1]: nur dieser Teil des Bildes wird gezeigt (Anteile 0–1), die Punkte rechnen mit.
+  // Gespiegelte Typen (A*): Bildrahmen per scaleX(-1), Punkte x → 1 − x, links/rechts und dx getauscht.
   const fotoRaeume = w => typ(w.typ).raeume.filter(r => r.foto);
   const ersterRaum = w => { const t = typ(w.typ), f = fotoRaeume(w); return (f.find(r => r.id === t.start) || f[0] || {}).id; };
+  function ausschnitt(g) { return g.ausschnitt || [0, 0, 1, 1]; }
   function punktXY(w, fmt, id) {
-    const t = typ(w.typ), g = t.grundriss[fmt].punkte[id]; if (!g) return null;
-    return t.gespiegelt ? [1 - g[0], g[1]] : g;
+    const t = typ(w.typ), g = t.grundriss[fmt], p0 = g.punkte[id]; if (!p0) return null;
+    const [x0, y0, x1, y1] = ausschnitt(g);
+    const x = (p0[0] - x0) / (x1 - x0), y = (p0[1] - y0) / (y1 - y0);
+    return t.gespiegelt ? [1 - x, y] : [x, y];
   }
   const raumDaten = (w, id) => typ(w.typ).raeume.find(r => r.id === id);
 
@@ -261,28 +268,65 @@
 
   function planBauen() {
     const w = A.w, t = typ(w.typ), G = t.grundriss; A.fmt = planFormat();
-    const g = G[A.fmt];
+    const g = G[A.fmt], [x0, y0, x1, y1] = ausschnitt(g);
+    const ar = ((x1 - x0) * g.b) / ((y1 - y0) * g.h);
     planbox.classList.toggle('hoch', A.fmt === 'hoch');
+    planbox.style.setProperty('--ar', ar.toFixed(4));
+    const rahmen = $('#anPlanRahmen');
+    rahmen.classList.toggle('gespiegelt', !!t.gespiegelt);
+    planBild.style.setProperty('--iw', (100 / (x1 - x0)).toFixed(3) + '%');
+    planBild.style.setProperty('--ih', (100 / (y1 - y0)).toFixed(3) + '%');
+    planBild.style.setProperty('--ix', (-100 * x0 / (x1 - x0)).toFixed(3) + '%');
+    planBild.style.setProperty('--iy', (-100 * y0 / (y1 - y0)).toFixed(3) + '%');
     if (planBild.getAttribute('src') !== g.bild) planBild.src = g.bild;
     planBild.alt = `Grundriss in 3D von ${t.name}, ${t.zimmer} Zimmer, ${qm(t.flaeche)}, von oben${t.gespiegelt ? ', gespiegelt' : ''}`;
-    planBild.classList.toggle('gespiegelt', !!t.gespiegelt);
-    $('#anSpiegel').hidden = !t.gespiegelt;
-    const tausch = { l: 'r', r: 'l' };
+    // Hinweise über dem Grundriss (auch am Handy)
+    const hinweise = [];
+    if (t.gespiegelt) hinweise.push(`${t.name} · Grundriss gespiegelt`);
+    if (egHinweis(w)) hinweise.push(egHinweis(w));
+    $('#anHinweise').innerHTML = hinweise.map(h => `<span>${h}</span>`).join('');
+    const tausch = { l: 'r', r: 'l' }, linien = [];
     punkte.innerHTML = t.raeume.filter(r => r.id && g.punkte[r.id]).map(r => {
-      const [x, y] = punktXY(w, A.fmt, r.id), l0 = (g.lage || {})[r.id] || 'u', lage = t.gespiegelt ? (tausch[l0] || l0) : l0;
+      const [x, y] = punktXY(w, A.fmt, r.id);
+      let l0 = (g.lage || {})[r.id] || (r.foto ? 'u' : 'm');
       const kurzName = A.fmt === 'hoch' && r.kurz ? r.kurz : r.name;
+      const text = r.foto ? `${kurzName}<small>${qm(r.qm)} · Foto</small>` : `${kurzName}<small>${qm(r.qm)}</small>`;
+      if (Array.isArray(l0)) {   // abgesetztes Schild mit Linie
+        const dx = (t.gespiegelt ? -l0[0] : l0[0]), dy = l0[1] * ar;   // dy von Breiten- in Höhenanteile
+        const lx = x + dx, ly = y + dy;
+        linien.push(`<line x1="${(x * 100).toFixed(2)}" y1="${(y * 100).toFixed(2)}" x2="${(lx * 100).toFixed(2)}" y2="${(ly * 100).toFixed(2)}"/>`);
+        const stil = `left:${(lx * 100).toFixed(2)}%;top:${(ly * 100).toFixed(2)}%`, pstil = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`;
+        return r.foto
+          ? `<span class="punkt ohne" style="${pstil}"><span class="punkt-mini"></span></span><button class="punkt foto m" style="${stil}" data-raum="${r.id}" aria-label="${r.name}, ${qm(r.qm)}, Foto ansehen"><span class="punkt-text">${text}</span></button>`
+          : `<span class="punkt ohne" style="${pstil}"><span class="punkt-mini"></span></span><span class="punkt ohne m" style="${stil}"><span class="punkt-text">${text}</span></span>`;
+      }
+      const lage = t.gespiegelt ? (tausch[l0] || l0) : l0;
       const style = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`;
       return r.foto
-        ? `<button class="punkt foto ${lage}" style="${style}" data-raum="${r.id}" aria-label="${r.name}, ${qm(r.qm)}, Foto ansehen"><span class="punkt-dot"></span><span class="punkt-text">${kurzName}<small>${qm(r.qm)} · Foto</small></span></button>`
-        : `<span class="punkt ohne ${lage}" style="${style}"><span class="punkt-mini"></span><span class="punkt-text">${kurzName}<small>${qm(r.qm)}</small></span></span>`;
+        ? `<button class="punkt foto ${lage}" style="${style}" data-raum="${r.id}" aria-label="${r.name}, ${qm(r.qm)}, Foto ansehen"><span class="punkt-dot"></span><span class="punkt-text">${text}</span></button>`
+        : `<span class="punkt ohne ${lage}" style="${style}"><span class="punkt-mini"></span><span class="punkt-text">${text}</span></span>`;
     }).join('');
+    $('#anLinien').innerHTML = linien.join('');
   }
+
+  // Platz für Hinweise oben und (am Handy) für die Infozeile unten freihalten, damit der Grundriss nie darunter liegt
+  function flaechenMessen() {
+    if (!A.offen) return;
+    const h = $('#anHinweise'), hh = h.childElementCount ? h.getBoundingClientRect().height + 8 : 0;
+    an.style.setProperty('--oben', Math.round(hh) + 'px');
+    const r = info.getBoundingClientRect();
+    if (r.height) an.style.setProperty('--unten', Math.round(innerHeight - r.top + 6) + 'px');
+  }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => flaechenMessen()); ro.observe(info); ro.observe($('#anHinweise')); }
+
+  // Erdgeschoss: Das Puppenhaus zeigt die Wohnung im Obergeschoss (mit Balkon)
+  function egHinweis(w) { return w.ebene === 0 && w.typ !== 'P' ? 'Im Erdgeschoss mit Terrasse und Garten statt Balkon' : ''; }
 
   function infoBauen() {
     const w = A.w, t = typ(w.typ), frei = w.status === 'frei', G = t.grundriss;
     const basisName = typ(basis(w.typ)).name;
     const vorlageHinweis = G && G.vorlage !== w.nr
-      ? `<p class="ai-notiz">Grundriss ${basisName}, gezeigt an ${G.vorlage}${t.gespiegelt ? ', hier gespiegelt' : ''}. ${w.ebene === 0 && w.typ !== 'P' ? 'Im Erdgeschoss mit Terrasse und Garten statt Balkon.' : 'Gleicher Grundriss.'}</p>` : '';
+      ? `<p class="ai-notiz">Grundriss ${basisName}, gezeigt an ${G.vorlage}${t.gespiegelt ? ', hier gespiegelt' : ''}. ${egHinweis(w) ? egHinweis(w) + '.' : 'Gleicher Grundriss.'}</p>` : '';
     const fotoHinweis = t.raeume.some(r => r.foto) ? '' : '<p class="ai-notiz">Raumfotos folgen.</p>';
     info.innerHTML = `<div class="ai-kopf"><b>${w.nr}</b>${chip(w.status)}</div>
       <p class="ai-meta">${etageLang(w)} · ${w.lage} · ${t.name}</p>
@@ -292,12 +336,14 @@
         <div><dt>Außen</dt><dd>${w.aussen.replace(' + Terrasse', ' + Terr.')}</dd></div>
         <div><dt>Kaufpreis</dt><dd>${frei ? euro(w.preis) : STATUS[w.status]}</dd></div>
       </dl>
+      <div class="ai-scroll">
       <ul class="ai-raeume">${t.raeume.map(r => r.foto
         ? `<li><button data-raum="${r.id}"><span>${r.name}<em>Foto</em></span><span class="qm">${qm(r.qm)}</span></button></li>`
         : `<li><span class="zeile2"><span>${r.name}</span><span class="qm">${qm(r.qm)}</span></span></li>`).join('')}</ul>
       ${t.extra ? `<p class="ai-notiz">${t.extra}</p>` : ''}
       ${vorlageHinweis}${fotoHinweis}
       <p class="ai-notiz">Visualisierung, Möblierung beispielhaft.</p>
+      </div>
       <div class="ai-knoepfe">${w.status !== 'verkauft' ? `<button class="knopf knopf-gruen" data-tat="anfrage">${frei ? 'Diese Wohnung anfragen' : 'Auf die Warteliste'}</button>` : ''}
         <button class="knopf knopf-rand ai-zurueck" data-tat="zu">Zurück zum Haus</button></div>`;
   }
@@ -312,9 +358,16 @@
     if (akt && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = akt.offsetLeft - (tabs.clientWidth - akt.offsetWidth) / 2;
   }
 
+  // Hochformat je Raum (raum-<name>-hoch.webp): fehlt die Datei noch, nimmt die Seite das Querformat als Band
+  const fehlt = new Set();
+  foto.addEventListener('error', () => {
+    const src = foto.getAttribute('src'); if (!src || fehlt.has(src) || !A.raum) return;
+    const f = raumDaten(A.w, A.raum).foto; if (src !== f.hoch) return;
+    fehlt.add(src); fotoSetzen(A.raum);
+  });
   function fotoSetzen(id) {
     const w = A.w, r = raumDaten(w, id), f = r.foto;
-    const hochFoto = (hochkant() || innerWidth < 761) && f.hoch;
+    const hochFoto = (hochkant() || innerWidth < 761) && f.hoch && !fehlt.has(f.hoch);
     const src = hochFoto ? f.hoch : f.quer;
     foto.classList.remove('langsam', 'rein');
     if (foto.getAttribute('src') !== src) foto.src = src;
@@ -336,7 +389,7 @@
 
   function vorladen(w) {
     const hoch = hochkant() || innerWidth < 761;
-    fotoRaeume(w).forEach(r => { const i = new Image(); i.decoding = 'async'; i.src = hoch && r.foto.hoch ? r.foto.hoch : r.foto.quer; });
+    fotoRaeume(w).forEach(r => { const i = new Image(); i.decoding = 'async'; i.src = hoch && r.foto.hoch && !fehlt.has(r.foto.hoch) ? r.foto.hoch : r.foto.quer; });
   }
 
   // Zoom an der Fassade auf die Wohnung, dann Schwarz
@@ -366,7 +419,7 @@
     planBauen(); infoBauen(); tabsBauen(); titelSetzen();
     if (A.modus === 'raum') fotoSetzen(A.raum);
     await blende(anSchwarz, true, 0);
-    an.hidden = false; A.offen = true; document.documentElement.classList.add('gesperrt');
+    an.hidden = false; A.offen = true; document.documentElement.classList.add('gesperrt'); flaechenMessen();
     svg.style.transition = 'none'; svg.style.transform = '';
     await blende(seitenSchwarz, false, 0);
     await geladen(A.modus === 'raum' ? foto : planBild);
@@ -591,7 +644,7 @@
   filterAnwenden();
   fassadeZeichnen();
   bezugSetzen();
-  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fassadeZeichnen(); if (A.offen) { planBauen(); if (A.modus === 'raum') { fotoSetzen(A.raum); wischHinweis(); } } }); });
+  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fassadeZeichnen(); if (A.offen) { planBauen(); flaechenMessen(); if (A.modus === 'raum') { fotoSetzen(A.raum); wischHinweis(); } } }); });
   gestapelt.addEventListener('change', () => { if (S.gewaehlt) karteZeigen(wohnung(S.gewaehlt)); else karteLeer(); });
 
   // Direktlinks: #we-08, #we-08/grundriss, #we-08/wohnen
