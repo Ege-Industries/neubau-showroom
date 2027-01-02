@@ -27,7 +27,7 @@ const RAEUME = [
 ];
 const WORT = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'], $ = i => document.getElementById(i);
 const schmal = matchMedia('(max-width:760px)').matches, buehne = $('r'); let R = null, jetzt = null, lauf = 0;
-const url = (r, k) => `img/${r.bild}${k ? '-klein' : ''}.webp?v=3`;
+const url = (r, k) => `img/${r.bild}${k ? '-klein' : ''}.webp?v=4`;
 function blick(h) { $('nadel').setAttribute('transform', `rotate(${(-h).toFixed(1)} 22 22)`); const w = 'Blick nach ' + WORT[Math.round(h / 45) % 8]; if ($('richtung').textContent !== w) $('richtung').textContent = w; }
 async function zeige(r, sofort) {
   if (r === jetzt) return; jetzt = r; const n = ++lauf;
