@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Importmap vor allen modulepreload-Zeilen (sonst beim Neuladen aus dem Cache: „Failed to resolve module specifier three“) -->
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <title>3D-Wohnungsfinder & Projektwebsite für Bauträger | Neubaublick</title>
 <meta name="description" content="Ihre Käufer wählen ihre Wohnung am Haus, gehen durch die Räume und fragen an. Kostenlose Vorschau in 48 Stunden, live in 4 Werktagen.">
 <link rel="canonical" href="https://neubaublick.de/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#faf6f0">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Ege Pürgül">
 <meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="Neubaublick">
@@ -18,202 +18,582 @@
 <link rel="alternate" hreflang="de" href="https://neubaublick.de/"><link rel="alternate" hreflang="en" href="https://offplanview.com/"><link rel="alternate" hreflang="x-default" href="https://offplanview.com/">
 <script>try{if(/[?&]lang=de/.test(location.search))localStorage.setItem("lang","de");if(!/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)&&!localStorage.getItem("lang")&&!(navigator.languages||[navigator.language]).some(function(l){return /^de/i.test(l)}))location.replace("https://offplanview.com/")}catch(e){}</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"ProfessionalService","name":"Neubaublick","url":"https://neubaublick.de/","image":"https://neubaublick.de/og.jpg","description":"3D-Projektseiten für Bauträger: Wohnung am Haus wählen, Grundriss in 3D, fotoechte Räume, Anfrage. Kostenlose Vorschau in 48 Stunden, live in 4 Werktagen.","email":"ege@neubaublick.de","areaServed":["DE","AT","CH"],"address":{"@type":"PostalAddress","streetAddress":"Ludwig-Jolly-Straße 50","postalCode":"68169","addressLocality":"Mannheim","addressCountry":"DE"},"founder":{"@type":"Person","name":"Ege Pürgül"},"makesOffer":[{"@type":"Offer","name":"3D-Projektseite für Bauträger","description":"Gebäude in 3D, Wohnungsfinder mit Status und Preis, Grundrisse in 3D, fotoechte Räume, Anfrage-Strecke."},{"@type":"Offer","name":"Kostenlose 3D-Vorschau Ihres Neubauprojekts","description":"Ihr Projekt als 3D-Seite in 48 Stunden, unverbindlich.","price":"0","priceCurrency":"EUR"}],"logo":"https://neubaublick.de/favicon.svg"},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was ist ein Wohnungsfinder?","acceptedAnswer":{"@type":"Answer","text":"Er zeigt alle Wohnungen direkt am Haus. Man klickt eine Etage an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu."}},{"@type":"Question","name":"Lohnt sich eine eigene Projektwebsite neben den Portalen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Im Portal ist Ihr Projekt eins von vielen. Auf Ihrer Seite sieht man alle Wohnungen am Haus. Und jede Anfrage nennt die Wohnung."}},{"@type":"Question","name":"Was brauchen Sie von uns?","acceptedAnswer":{"@type":"Answer","text":"Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt."}},{"@type":"Question","name":"Was kostet eine Projektseite?","acceptedAnswer":{"@type":"Answer","text":"Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich."}},{"@type":"Question","name":"Läuft die Seite unter unserer Adresse?","acceptedAnswer":{"@type":"Answer","text":"Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu."}},{"@type":"Question","name":"Was ist, wenn es Neubaublick nicht mehr gibt?","acceptedAnswer":{"@type":"Answer","text":"Ihre Seite besteht nur aus Dateien. Es gibt keine Datenbank und kein Programm auf dem Server. So kann sie auch unter Ihrer Adresse laufen."}},{"@type":"Question","name":"Wer pflegt Preise und Status?","acceptedAnswer":{"@type":"Answer","text":"Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite."}},{"@type":"Question","name":"Läuft das auch am Handy?","acceptedAnswer":{"@type":"Answer","text":"Ja. Die Seite ist fürs Handy gebaut, mit Rundgang und Grundriss."}},{"@type":"Question","name":"Das Projekt ist schon zur Hälfte verkauft. Lohnt sich das noch?","acceptedAnswer":{"@type":"Answer","text":"Gerade dann. Die letzten Wohnungen sind oft die schwersten. Die Seite zeigt nur, was noch frei ist."}},{"@type":"Question","name":"Wie steht es um den Datenschutz?","acceptedAnswer":{"@type":"Answer","text":"Es gibt keine Cookies fürs Tracking. Schrift und Programm kommen nicht von fremden Servern. Jede Anfrage geht direkt an Ihren Vertrieb."}}]},{"@context":"https://schema.org","@type":"WebSite","name":"Neubaublick","url":"https://neubaublick.de/","inLanguage":"de-DE"}]</script>
-<link rel="stylesheet" href="fonts/manrope.css">
+<meta name="theme-color" content="#0d172d">
+<link rel="icon" href="start3d/favicon.svg?v=02bdea25" type="image/svg+xml">
+<link rel="preload" href="start3d/fonts/geist.woff2?v=f4634c3b" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
+<link rel="modulepreload" href="gemeinsam3d/feldkante3d.js">
+<!-- Texturen des Hauses gleich mitladen (sonst erst nach Three.js): erstes 3D-Bild kommt früher -->
+<link rel="preload" href="gemeinsam3d/tex/klinker.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/klinker_n.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/laerche.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/putz.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/platten.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/pflaster.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/rasen.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/hecke.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/laub.webp" as="image" crossorigin>
+<link rel="preload" href="gemeinsam3d/tex/rinde.webp" as="image" crossorigin>
+<link rel="modulepreload" href="start3d/hero.js?v=d07f6d1b">
+
+<!-- ===== Grundlage: Schrift, Farben, Hülle, Knopf (von allen Blöcken genutzt) ===== -->
 <style>
-/* Farben: warmes Off-White, Sand, Dunkelbraun, EIN Akzent (Terrakotta) nur für Knöpfe, Häkchen und kleine Details. Kontrast geprüft (WCAG AA). */
-:root{--tinte:#2b231d;--leise:#6a5e54;--linie:#e4dacb;--grund:#faf6f0;--flaeche:#f1eadf;--sand2:#e8dfd1;--akzent:#a3492b;--akzent-dunkel:#893c23;--rand:clamp(16px,4vw,56px)}
+@font-face{font-family:'Geist';font-style:normal;font-weight:300 800;font-display:swap;src:url(start3d/fonts/geist-ext.woff2?v=49215a3b) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Geist';font-style:normal;font-weight:300 800;font-display:swap;src:url(start3d/fonts/geist.woff2?v=f4634c3b) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Farben: helles Morgenlicht, Schiefer-Grün als Schrift, EIN Akzent (Grün wie „frei“ am Haus) */
+:root{--tinte:#1b2622;--leise:#59655f;--linie:#dde2da;--grund:#f7f7f2;--flaeche:#edf0e8;--weiss:#fff;--akzent:#1d7a4e;--akzent-dunkel:#155f3c;--frei:#2fb36b;--rand:clamp(18px,4.2vw,64px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img{display:block;max-width:100%}
-.huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand)}
-.knopf{display:inline-flex;align-items:center;gap:10px;background:var(--akzent);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:15px 24px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
-.knopf:hover{background:var(--akzent-dunkel)}
-.knopf.leise{background:var(--sand2);color:var(--tinte)}
-.knopf.leise:hover{background:#ded3c2}
-.knopf .play{width:22px;height:22px;border-radius:50%;background:var(--akzent);position:relative;flex:none}
-.knopf .play::after{content:'';position:absolute;left:8px;top:6px;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
-.klein{font-size:14px;color:var(--leise)}
-
-/* Kopf */
-header{position:sticky;top:0;z-index:10;background:rgba(250,246,240,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
-header.unten{border-bottom-color:var(--linie)}
-header .huelle{display:flex;align-items:center;justify-content:space-between;height:72px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
-.logo i{width:12px;height:12px;border-radius:50%;background:var(--akzent)}
-header nav{display:flex;align-items:center;gap:28px}
-header nav a.n{text-decoration:none;font-size:15px;font-weight:500;color:var(--leise)}
-header nav a.n:hover{color:var(--tinte)}
-header .knopf{padding:11px 18px;font-size:15px}
-
-/* Start */
-.start{padding:clamp(40px,7vw,96px) 0 32px}
-.start .zeile{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:end}
-h1.begriff{font-size:15px;font-weight:600;color:var(--leise);letter-spacing:0;margin-bottom:16px}
-.start p.claim{font-size:clamp(40px,6.2vw,80px);line-height:1.02;font-weight:700;letter-spacing:-.04em;color:var(--tinte);max-width:none;margin:0}
-.start p{font-size:clamp(17px,1.6vw,20px);color:var(--leise);max-width:460px;margin-bottom:18px}
-.haken{list-style:none;display:grid;gap:6px;margin:0 0 26px;font-size:16px;font-weight:500}
-.haken li{display:flex;gap:10px;align-items:center}
-.haken li::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;background:var(--akzent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.5L13 6.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
-.start .knoepfe{display:flex;gap:10px;flex-wrap:wrap}
-.bild{display:block;position:relative;margin-top:clamp(32px,5vw,64px);border-radius:24px;overflow:hidden;aspect-ratio:16/9;background:#1d2c45}
-.leinwand{position:absolute;inset:0}
-.leinwand img{width:100%;height:100%;object-fit:cover}
-.pin{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:0;pointer-events:none}
-.pin::before{content:'';width:clamp(18px,3vw,44px);height:1px;background:rgba(255,255,255,.85)}
-.pin span{background:#fff;color:var(--tinte);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}
-.pin span small{display:block;font-size:12px;font-weight:500;color:var(--leise)}
-.pin.frei span small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fae66;margin-right:6px;vertical-align:1px}
-.bild .hinweis{position:absolute;left:16px;bottom:14px;font-size:12px;color:rgba(255,255,255,.75)}
-
-/* Abschnitte */
-section{padding:clamp(64px,9vw,120px) 0}
-section.grau{background:var(--flaeche)}
-h2{font-size:clamp(30px,4vw,48px);line-height:1.08;font-weight:700;letter-spacing:-.03em;max-width:760px}
-.unter{font-size:18px;color:var(--leise);max-width:560px;margin-top:14px}
-.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
-.schritt img{border-radius:18px;aspect-ratio:4/3;object-fit:cover;width:100%;background:var(--sand2)}
-.schritt b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:16px}
-.schritt span{display:block;color:var(--leise);font-size:16px;margin-top:4px}
-.mehr{display:inline-flex;align-items:center;gap:8px;margin-top:36px;font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--akzent);padding-bottom:2px}
-.zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
-.zahl{border-top:1.5px solid var(--tinte);padding-top:20px}
-.zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:700;letter-spacing:-.04em}
-.zahl span{display:block;color:var(--leise);margin-top:10px;max-width:280px}
-.geld{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:44px}
-.geld div{border-top:1.5px solid var(--tinte);padding-top:20px}
-.geld b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.geld span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
-.garantie{margin-top:56px;background:var(--grund);border-radius:20px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
-.garantie i{width:44px;height:44px;border-radius:50%;background:var(--akzent);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
-.garantie b{display:block;font-size:20px;letter-spacing:-.01em;margin-bottom:6px}
-.garantie p{color:var(--leise)}
-.ablauf{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;counter-reset:s}
-.ablauf div{padding:26px;background:var(--grund);border-radius:18px}
-.ablauf div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sand2);font-weight:700;font-size:15px;margin-bottom:18px}
-.ablauf b{display:block;font-size:19px;letter-spacing:-.01em}
-.ablauf span{display:block;color:var(--leise);margin-top:6px;font-size:16px}
-.fragenzeile{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
-.faq details{border-bottom:1px solid var(--linie);padding:18px 0}
-.faq details:first-child{border-top:1px solid var(--linie)}
-.faq summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:'+';font-weight:400;font-size:22px;line-height:1;color:var(--akzent)}
-.faq details[open] summary::after{content:'–'}
-.faq p{color:var(--leise);margin-top:10px;max-width:640px}
-
-/* Vorschau anfragen */
-.anfrage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
-form{display:grid;gap:12px}
-input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid var(--linie);border-radius:14px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s}
-input::placeholder{color:var(--leise);opacity:1}
-input:focus{border-color:var(--tinte)}
-.feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-form .knopf{justify-content:center;margin-top:6px;padding:17px}
-.schritt1{display:grid;gap:12px}
-.schritt2{display:none;gap:12px}
-form.zwei .schritt2{display:grid}
-form.zwei #weiter{display:none}
-.danach{display:none;background:var(--grund);border-radius:16px;padding:22px;margin-top:14px}
-.danach.an{display:block}
 [hidden]{display:none!important}
-.danach b{display:block;font-size:18px;margin-bottom:6px}
-.danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.danach .knopf{padding:11px 16px;font-size:14px}
-.oder{margin-top:28px;padding-top:24px;border-top:1px solid var(--linie);display:grid;gap:10px}
-.oder a{font-weight:600}
+.huelle{max-width:1240px;margin:0 auto;padding:0 var(--rand)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--akzent);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:15px 26px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
+.knopf:hover{background:var(--akzent-dunkel)}
+.knopf:focus-visible{outline:3px solid #9fd8b8;outline-offset:3px}
+.knopf.leise{background:var(--flaeche);color:var(--tinte)}
+.knopf.leise:hover{background:#e2e7dc}
+.klein{font-size:14px;color:var(--leise)}
+h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.035em;max-width:760px}
+@media (max-width:760px){body{font-size:16px}}
+</style>
 
-footer{border-top:1px solid var(--linie);padding:32px 0 48px;font-size:14px;color:var(--leise)}
-footer .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
-footer nav{display:flex;gap:20px;flex-wrap:wrap}
-footer a{text-decoration:none}
-footer a:hover{color:var(--tinte)}
-
-@media (max-width:1100px){.geld{grid-template-columns:repeat(2,1fr);gap:28px 20px}}
-@media (max-width:860px){
-  header nav a.n{display:none}
-  .start .zeile{grid-template-columns:1fr;gap:20px}
-  .bild{aspect-ratio:4/5;border-radius:20px}
-  .leinwand{left:50%;right:auto;width:auto;height:100%;aspect-ratio:16/9;transform:translateX(-50%)}
-  .pin::before{width:10px}
-  .pin span{padding:5px 8px;font-size:12px}
-  .pin span small{font-size:11px}
-  .drei,.zahlen,.ablauf,.anfrage,.fragenzeile,.geld{grid-template-columns:1fr}
-  .drei{gap:28px}
-  .geld{gap:24px}
-  .garantie{grid-template-columns:1fr;gap:14px}
+<!-- ===== Block: start (erster Bildschirm mit 3D-Haus, das Geschoss für Geschoss entsteht) ===== -->
+<style>
+[data-block="start"]{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1200px;overflow:hidden;background:linear-gradient(#0d172d,#17264a 55%,#1a2b50);color:#f3f5f9}
+[data-block="start"] .buehne{position:absolute;inset:0}
+[data-block="start"] .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.002;transition:opacity .45s ease}
+[data-block="start"] .buehne canvas.an{opacity:1}
+[data-block="start"] .buehne canvas:active{cursor:grabbing}
+[data-block="start"] .standbild{position:absolute;inset:0}
+[data-block="start"] .standbild img{width:100%;height:100%;object-fit:cover}
+[data-block="start"] .standbild-ende{display:none}
+html.ohne3d [data-block="start"] .standbild-start{display:none}
+html.ohne3d [data-block="start"] .standbild-ende{display:block}
+[data-block="start"] .pins{position:absolute;inset:0;z-index:1;pointer-events:none}
+[data-block="start"] .pins i{position:absolute;left:0;top:0;width:0;height:0}
+[data-block="start"] .pins i::before{content:'';position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#17b262;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(23,178,98,.3),0 2px 8px rgba(8,40,22,.35);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+[data-block="start"] .pins i::after{content:'';position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2px solid #2fd47c;opacity:0}
+[data-block="start"] .pins.an i::before{transform:scale(1)}
+[data-block="start"] .pins.an i::after{animation:pin-ring 1.5s ease-out .15s 1}
+[data-block="start"] .pins i:nth-child(2)::before{transition-delay:.07s}[data-block="start"] .pins i:nth-child(3)::before{transition-delay:.14s}[data-block="start"] .pins i:nth-child(4)::before{transition-delay:.21s}[data-block="start"] .pins i:nth-child(5)::before{transition-delay:.28s}[data-block="start"] .pins i:nth-child(6)::before{transition-delay:.35s}
+@keyframes pin-ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){[data-block="start"] .pins i::before{transition:none}[data-block="start"] .pins.an i::after{animation:none}}
+[data-block="start"] .kopf{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 var(--rand)}
+[data-block="start"] .logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+[data-block="start"] .logo i{width:12px;height:12px;border-radius:3px;background:var(--akzent)}
+[data-block="start"] .kopf nav{display:flex;gap:30px}
+[data-block="start"] .logo{color:#fff}
+[data-block="start"] .logo i{background:#2fb36b}
+[data-block="start"] .kopf nav a{font-size:15px;font-weight:500;color:#c9d2e3;text-decoration:none}
+[data-block="start"] .kopf nav a:hover{color:#fff}
+[data-block="start"] .text{position:absolute;z-index:2;left:var(--rand);top:50%;transform:translateY(-58%);width:min(36vw,600px);pointer-events:none}
+[data-block="start"] h1{color:#fff;font-size:clamp(44px,4.6vw,84px);line-height:1.0;font-weight:650;letter-spacing:-.045em;margin-bottom:34px;text-wrap:balance}
+[data-block="start"] .text .knopf{pointer-events:auto;font-size:clamp(16px,1.12vw,21px);padding:1em 1.65em}
+[data-block="start"] .knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+[data-block="start"] .knopf.hell{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+[data-block="start"] .knopf.hell:hover{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px #fff}
+[data-block="start"] .hinweis{position:absolute;z-index:2;right:var(--rand);bottom:22px;display:flex;align-items:center;gap:8px;font-size:13px;color:#dfe5ef;opacity:0;transition:opacity 1s ease}
+[data-block="start"] .hinweis.an{opacity:1}
+[data-block="start"] .hinweis i{width:9px;height:9px;border-radius:50%;background:var(--frei);box-shadow:0 0 0 3px rgba(47,179,107,.22)}
+[data-block="start"] .hinweis span{color:#aab5c8}
+@media (prefers-reduced-motion:no-preference){
+  [data-block="start"] .text{animation:start-hoch .9s cubic-bezier(.2,.7,.2,1) both .1s}
+  @keyframes start-hoch{from{opacity:0;transform:translateY(-52%)}to{opacity:1;transform:translateY(-58%)}}
 }
+@media (max-width:760px){
+  [data-block="start"]{min-height:600px;max-height:none}
+  [data-block="start"] .kopf{height:60px}
+  [data-block="start"] .kopf nav{display:none}
+  [data-block="start"] .text{position:absolute;inset:0;transform:none;width:auto;padding:76px var(--rand) 26px;display:flex;flex-direction:column;justify-content:space-between}
+  [data-block="start"] h1{font-size:clamp(32px,9vw,44px);line-height:1.04;margin:0;max-width:12em}
+  [data-block="start"] .text .knopf{width:100%;padding:17px 20px}
+  [data-block="start"] .knoepfe{flex-direction:column;gap:8px}
+  [data-block="start"] .text .knopf.hell{padding:11px 20px;font-size:15px}
+  [data-block="start"] .hinweis{left:var(--rand);right:auto;bottom:146px;font-size:12px}
+  @media (prefers-reduced-motion:no-preference){
+    [data-block="start"] .text{animation:start-hoch-h .9s cubic-bezier(.2,.7,.2,1) both .1s}
+    @keyframes start-hoch-h{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  }
+}
+</style>
+
+<!-- ===== Block: kaeufer (So sehen es Ihre Käufer) ===== -->
+<style>
+/* 02.01.2027: weicher Übergang aus dem Navy der Startbühne + drei Live-Beispiele als große, ganz klickbare Karten */
+[data-block="kaeufer"]{padding:calc(clamp(64px,9vw,120px) + 70px) 0 clamp(64px,9vw,120px);background:linear-gradient(#17244b 0,#43527a 40px,#c9cfd4 105px,var(--flaeche) 150px)}
+[data-block="kaeufer"] .unter{margin-top:14px;color:var(--leise);font-size:18px;max-width:40em}
+[data-block="kaeufer"] .schritte{display:flex;flex-wrap:wrap;gap:8px 10px;margin:22px 0 0;padding:0;list-style:none}
+[data-block="kaeufer"] .schritte li{font-size:14.5px;font-weight:550;background:#fff;border-radius:999px;padding:7px 14px 7px 12px;box-shadow:0 1px 0 var(--linie)}
+[data-block="kaeufer"] .schritte li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--frei);margin-right:8px;vertical-align:1px}
+[data-block="kaeufer"] .beispiele{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px;margin-top:34px}
+[data-block="kaeufer"] .bsp{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;text-decoration:none;color:var(--tinte);box-shadow:0 1px 0 var(--linie),0 10px 30px -18px rgba(20,35,60,.35);transition:transform .25s ease,box-shadow .25s ease}
+[data-block="kaeufer"] .bsp:hover{transform:translateY(-3px);box-shadow:0 1px 0 var(--linie),0 18px 40px -18px rgba(20,35,60,.45)}
+[data-block="kaeufer"] .bsp:focus-visible{outline:3px solid #9fd8b8;outline-offset:3px}
+[data-block="kaeufer"] .bsp figure{position:relative;margin:0}
+[data-block="kaeufer"] .bsp img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#dfe4da}
+[data-block="kaeufer"] .bsp figure span{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;background:rgba(255,255,255,.92);color:#38423e;border-radius:6px;padding:3px 8px}
+[data-block="kaeufer"] .bsp .inhalt{display:flex;flex-direction:column;gap:4px;padding:18px 20px 20px;flex:1}
+[data-block="kaeufer"] .bsp b{font-size:21px;font-weight:700;letter-spacing:.04em}
+[data-block="kaeufer"] .bsp .zeile{color:var(--leise);font-size:16px}
+[data-block="kaeufer"] .bsp .los{margin-top:auto;padding-top:16px}
+[data-block="kaeufer"] .bsp .los i{display:inline-flex;align-items:center;gap:8px;font-style:normal;background:var(--akzent);color:#fff;border-radius:999px;padding:11px 18px;font-size:15.5px;font-weight:600;transition:background .2s}
+[data-block="kaeufer"] .bsp:hover .los i{background:var(--akzent-dunkel)}
+[data-block="kaeufer"] .musterhinweis{margin-top:22px;font-size:13px;color:var(--leise)}
+@media (max-width:1100px){[data-block="kaeufer"] .beispiele{grid-template-columns:1fr 1fr}[data-block="kaeufer"] .bsp:first-child{grid-column:1 / -1}[data-block="kaeufer"] .bsp:first-child img{aspect-ratio:21/9}}
+@media (max-width:760px){
+  [data-block="kaeufer"]{padding:118px 0 56px;background:linear-gradient(#142047 0,#43527a 30px,#c9cfd4 80px,var(--flaeche) 116px)}
+  [data-block="kaeufer"] .unter{font-size:16px}
+  [data-block="kaeufer"] .schritte{margin-top:16px;gap:6px}
+  [data-block="kaeufer"] .schritte li{font-size:13px;padding:5px 11px 5px 10px}
+  [data-block="kaeufer"] .beispiele{gap:12px;margin-top:22px}
+  [data-block="kaeufer"] .bsp{border-radius:14px}
+  [data-block="kaeufer"] .bsp:first-child img{aspect-ratio:16/9}
+  [data-block="kaeufer"] .bsp .inhalt{padding:12px 13px 14px}
+  [data-block="kaeufer"] .bsp b{font-size:16px}
+  [data-block="kaeufer"] .bsp .zeile{font-size:13.5px;line-height:1.35}
+  [data-block="kaeufer"] .bsp .los{padding-top:10px}
+  [data-block="kaeufer"] .bsp .los i{padding:8px 12px;font-size:13.5px}
+  [data-block="kaeufer"] .bsp:first-child .inhalt{padding:14px 16px 16px}
+  [data-block="kaeufer"] .bsp:first-child b{font-size:19px}
+  [data-block="kaeufer"] .bsp:first-child .zeile{font-size:15px}
+  [data-block="kaeufer"] .bsp:first-child .los i{padding:10px 16px;font-size:15px}
+  [data-block="kaeufer"] .bsp figure span{font-size:11px;left:8px;top:8px;padding:2px 6px}
+  [data-block="kaeufer"] .bsp:not(:first-child) .los i{display:flex;justify-content:center;width:100%;padding:9px 4px;font-size:12.5px;white-space:nowrap}
+  [data-block="kaeufer"] .bsp:not(:first-child) .los i span{display:none}
+}
+@media (max-width:380px){[data-block="kaeufer"] .bsp:not(:first-child) .inhalt{padding:11px 9px 12px}[data-block="kaeufer"] .bsp:not(:first-child) .los i{font-size:11.5px;padding:9px 2px}}
+/* Bildzoom beim Darüberfahren (nur PARKWEIDE/AHORNZEILE; bei FELDKANTE sitzt das Preisschild fest auf der Wohnung) */
+[data-block="kaeufer"] .bsp figure{overflow:hidden}
+@media (hover:hover){[data-block="kaeufer"] .bsp:not(:first-child) img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}[data-block="kaeufer"] .bsp:not(:first-child):hover img{transform:scale(1.045)}}
+/* FELDKANTE: ein Finger tippt auf WE 08 (1. OG, Ost-Ecke), Punkt + Preisschild wie im Live-Beispiel. Werte aus beispiele/feldkante/js/daten.js */
+[data-block="kaeufer"] .tipp{position:absolute;left:81.5%;top:59%;width:0;height:0;pointer-events:none}
+[data-block="kaeufer"] .tipp .punkt{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#2fb36b;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(47,179,107,.32),0 2px 6px rgba(8,30,20,.3)}
+[data-block="kaeufer"] .tipp .punkt::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid #2fd47c;opacity:0}
+[data-block="kaeufer"] .tipp .schild{position:absolute;left:0;bottom:17px;transform:translateX(-74%);transform-origin:74% 100%;background:#fff;color:var(--tinte);border-radius:9px;padding:7px 11px 8px;font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;box-shadow:0 8px 20px -6px rgba(10,20,40,.38)}
+[data-block="kaeufer"] .tipp .schild::after{content:'';position:absolute;left:74%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#fff;transform:rotate(45deg)}
+[data-block="kaeufer"] .tipp .schild em{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb36b;margin:0 7px 1px 0;vertical-align:middle}
+[data-block="kaeufer"] .tipp .schild small{display:block;font-size:12.5px;font-weight:500;color:var(--leise)}
+[data-block="kaeufer"] .tipp .schild strong{color:var(--tinte);font-weight:650}
+[data-block="kaeufer"] .tipp .finger{position:absolute;left:-11.7px;top:-2.5px;width:30px;height:35px;transform:translate(9px,13px);transform-origin:11.7px 2.5px}
+html.anim [data-block="kaeufer"] figure:not(.da) .tipp>*{opacity:0}
+[data-block="kaeufer"] .da .finger{animation:k-finger 1.7s cubic-bezier(.3,.6,.25,1) .3s both}
+[data-block="kaeufer"] .da .punkt{animation:k-auf .45s cubic-bezier(.3,1.6,.5,1) 1.32s both}
+[data-block="kaeufer"] .da .punkt::after{animation:k-ring 1.2s ease-out 1.4s 1 both}
+[data-block="kaeufer"] .da .schild{animation:k-schild .5s cubic-bezier(.2,.9,.3,1.2) 1.5s both}
+@keyframes k-finger{0%{opacity:0;transform:translate(50px,56px)}18%{opacity:1}56%{transform:translate(0,0) scale(1)}66%{transform:translate(0,0) scale(.86)}76%{transform:translate(0,0) scale(1)}100%{opacity:1;transform:translate(9px,13px)}}
+@keyframes k-auf{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes k-ring{0%{opacity:0;transform:scale(1)}2%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
+@keyframes k-schild{from{opacity:0;transform:translateX(-74%) translateY(8px) scale(.94)}to{opacity:1;transform:translateX(-74%)}}
+@media (max-width:1100px){[data-block="kaeufer"] .tipp{top:63.4%}}
+@media (max-width:760px){[data-block="kaeufer"] .tipp{top:60.2%}[data-block="kaeufer"] .tipp .schild{font-size:12.5px;padding:6px 10px 7px}[data-block="kaeufer"] .tipp .schild small{font-size:12px}}
+</style>
+
+<!-- ===== Zeichnungen: EIN Strich für alle Grafiken unter der Bühne (Navy, Grün, Weiß; gleich dicke Linien, runde Enden) ===== -->
+<!-- Startzustände gelten nur mit html.anim (setzt das Einblend-Skript unten). Ohne JS oder bei „weniger Bewegung“: sofort das Endbild. -->
+<style>
+.z{display:block;overflow:visible;--z-l:#17244b;--z-g:#1d7a4e;--z-gp:#2fb36b;--z-gf:rgba(47,179,107,.24);--z-w:#fff;--z-leise:rgba(23,36,75,.3);--z-bf:rgba(23,36,75,.1);--z-t2:#5d6a80;--z-sw:1.75;--z-fs:10.5px}
+.z .s{fill:none;stroke:var(--z-l);stroke-width:var(--z-sw);stroke-linecap:round;stroke-linejoin:round}
+.z .g{stroke:var(--z-g)}
+.z .leise{stroke:var(--z-leise)}
+.z .gestr{stroke-dasharray:3 4.2}
+.z .w{fill:var(--z-w)}
+.z .bf{fill:var(--z-bf)}
+.z .gf{fill:var(--z-gf);stroke:var(--z-g);stroke-width:var(--z-sw);stroke-linejoin:round}
+.z .gp{fill:var(--z-gp);stroke:var(--z-w);stroke-width:calc(var(--z-sw) * .9)}
+.z .ring{fill:none;stroke:var(--z-gp);stroke-width:var(--z-sw);opacity:0;transform-box:fill-box;transform-origin:center}
+.z text{font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:var(--z-fs);font-weight:600;fill:var(--z-l)}
+.z .t2{fill:var(--z-t2);font-weight:500}
+.z .tg{fill:var(--z-g)}
+.z .gross{font-size:calc(var(--z-fs) * 1.6);font-weight:700;letter-spacing:.01em}
+/* Bewegungen: zieh = Strich zeichnet sich, blend = blendet ein, auf = springt auf, wachs = wächst von unten */
+.z .zieh{stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset var(--d,.8s) cubic-bezier(.45,.05,.25,1) var(--v,0s)}
+.z .blend{transition:opacity var(--d,.6s) ease var(--v,0s)}
+[data-block="garantie"] .striche .blend{--d:.22s}
+.z .auf{transform-box:fill-box;transform-origin:center;transition:opacity .35s ease var(--v,0s),transform .55s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+.z .wachs{transform-box:fill-box;transform-origin:50% 100%;transition:transform var(--d,.6s) cubic-bezier(.3,.9,.3,1.05) var(--v,0s)}
+html.anim [data-zeichnen]:not(.da) .zieh{stroke-dashoffset:1}
+html.anim [data-zeichnen]:not(.da) .blend{opacity:0}
+html.anim [data-zeichnen]:not(.da) .auf{opacity:0;transform:scale(.3)}
+html.anim [data-zeichnen]:not(.da) .wachs{transform:scaleY(0)}
+[data-zeichnen].da .ring{animation:z-ring 1.3s ease-out var(--v,0s) 1 both}
+@keyframes z-ring{0%{opacity:0;transform:scale(1)}2%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+html.still [data-zeichnen],html.still [data-zeichnen] *,html.still [data-zeichnen] *::after{transition:none!important}
+</style>
+
+<!-- ===== Block: geld (Warum das funktioniert) ===== -->
+<style>
+/* 02.01.2027: je Punkt eine kleine Zeichnung auf weißer Kachel (Baufeld wird Haus, Hamburg → Baustelle, Anfrage kommt an, Zinsbalken) */
+[data-block="geld"]{padding:clamp(64px,9vw,120px) 0;background:linear-gradient(var(--flaeche),var(--grund) 160px)}
+[data-block="geld"] .vier{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
+[data-block="geld"] .vier>div{display:flex;flex-direction:column}
+[data-block="geld"] .bild{display:grid;place-items:center;height:176px;margin-bottom:22px;background:#fff;border-radius:16px;box-shadow:0 1px 0 var(--linie),0 14px 30px -26px rgba(20,35,60,.4);font-style:normal}
+[data-block="geld"] .bild svg{width:200px;height:140px;--z-sw:1.45;--z-fs:9px}
+[data-block="geld"] .vier b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em;line-height:1.3;text-wrap:balance}
+[data-block="geld"] .vier span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
+[data-block="geld"] .vier small{display:block;color:var(--leise);font-size:13.5px;line-height:1.5;margin-top:12px}
+[data-block="geld"] .vier small a{white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2.5px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:color .2s,text-decoration-color .2s}
+[data-block="geld"] .vier small a:hover{color:var(--tinte);text-decoration-color:currentColor}
+@media (max-width:1100px){[data-block="geld"] .vier{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
+@media (max-width:760px){
+  /* Handy (02.01.2027): etwa ein Bildschirm. Zeichnung, Aussage und Beleg bleiben sichtbar, die Erklärung klappt beim Antippen auf. */
+  [data-block="geld"]{padding:52px 0 50px;background:linear-gradient(var(--flaeche),var(--grund) 110px)}
+  [data-block="geld"] .vier{grid-template-columns:1fr;gap:22px;margin-top:22px}
+  [data-block="geld"] .vier>div{display:grid;grid-template-columns:1fr 146px;column-gap:14px;align-items:center}
+  [data-block="geld"] .bild{grid-column:2;grid-row:1;width:146px;height:102px;margin:0;border-radius:13px}
+  [data-block="geld"] .bild svg{width:136px;height:95px;--z-sw:2.1;--z-fs:14.5px}
+  [data-block="geld"] .vier b{grid-column:1;grid-row:1;font-size:17.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  [data-block="geld"] .vier b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid var(--akzent);border-bottom:2px solid var(--akzent);transform:translateY(-3px) rotate(45deg);transition:transform .3s ease}
+  [data-block="geld"] .vier>div.auf b::after{transform:translateY(1px) rotate(-135deg)}
+  [data-block="geld"] .vier span,[data-block="geld"] .vier small{grid-column:1 / -1}
+  [data-block="geld"] .vier span{display:none;margin-top:10px;font-size:15.5px}
+  [data-block="geld"] .vier>div.auf span{display:block;animation:geld-auf .35s ease both}
+  [data-block="geld"] .vier small{margin-top:9px;font-size:13px}
+  @keyframes geld-auf{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
+[data-block="geld"] .rein{transform-box:fill-box;transform-origin:center;transition:opacity .5s ease .15s,transform .85s cubic-bezier(.2,.9,.3,1.12) .15s}
+html.anim [data-block="geld"] [data-zeichnen]:not(.da) .rein{opacity:0;transform:translate(34px,-14px) rotate(4deg)}
+</style>
+
+<!-- ===== Block: ablauf (Erst sehen, dann entscheiden) ===== -->
+<style>
+/* 02.01.2027: Zahlen zählen einmal hoch; darunter verbindet eine Linie Plan → Vorschau am Handy → live, je mit kleiner Zeichnung */
+[data-block="ablauf"]{padding:clamp(64px,9vw,120px) 0 clamp(56px,7vw,96px);background:linear-gradient(var(--grund),var(--flaeche) 160px)}
+[data-block="ablauf"] .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+[data-block="ablauf"] .zahl{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="ablauf"] .zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+[data-block="ablauf"] .zahl b i{font-style:normal}
+[data-block="ablauf"] .zahl span{display:block;color:var(--leise);margin-top:10px;max-width:280px}
+[data-block="ablauf"] .zahl:nth-child(3) b{transition:opacity .6s ease .45s,transform .7s cubic-bezier(.2,.8,.2,1) .45s}
+html.anim [data-block="ablauf"] .zahlen:not(.da) .zahl:nth-child(3) b{opacity:0;transform:translateY(12px)}
+[data-block="ablauf"] .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px;counter-reset:s;list-style:none}
+[data-block="ablauf"] .schritte li{position:relative}
+[data-block="ablauf"] .schritte .bild{position:relative;z-index:1;display:grid;place-items:center;width:88px;height:88px;margin-bottom:22px;border-radius:50%;background:#fff;box-shadow:0 1px 0 var(--linie),0 10px 24px -16px rgba(20,35,60,.4);font-style:normal;transition:opacity .4s ease var(--v,0s),transform .55s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+[data-block="ablauf"] .schritte .bild svg{width:72px;height:72px;--z-sw:1.55}
+[data-block="ablauf"] .schritte li::before{counter-increment:s;content:counter(s);position:absolute;z-index:2;left:66px;top:-2px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tinte);color:#fff;font-weight:650;font-size:12px;box-shadow:0 0 0 3px var(--flaeche)}
+[data-block="ablauf"] .schritte li:not(:last-child)::after{content:'';position:absolute;left:102px;top:43px;width:calc(100% - 94px);height:1.75px;border-radius:2px;background:rgba(23,36,75,.3);transform-origin:left center;transition:transform .6s cubic-bezier(.45,.05,.25,1) var(--lv,0s)}
+[data-block="ablauf"] .schritte li:nth-child(1)::after{--lv:.55s}[data-block="ablauf"] .schritte li:nth-child(2)::after{--lv:1.45s}
+html.anim [data-block="ablauf"] .schritte:not(.da) li::after{transform:scaleX(0)}
+html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-block="ablauf"] .schritte:not(.da) .bild{opacity:0;transform:scale(.6)}
+[data-block="ablauf"] .schritte li::before{transition:opacity .3s ease var(--v,0s),transform .45s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+[data-block="ablauf"] .schritte li:nth-child(1){--v:0s}[data-block="ablauf"] .schritte li:nth-child(2){--v:.95s}[data-block="ablauf"] .schritte li:nth-child(3){--v:1.85s}
+[data-block="ablauf"] .schritte b{display:block;font-size:19px;letter-spacing:-.015em;font-weight:650}
+[data-block="ablauf"] .schritte span{display:block;color:var(--leise);margin-top:6px;font-size:16px;max-width:300px}
+@media (max-width:760px){
+  [data-block="ablauf"]{background:linear-gradient(var(--grund),var(--flaeche) 110px)}
+  [data-block="ablauf"] .zahlen{grid-template-columns:1fr;gap:12px;margin-top:26px}
+  [data-block="ablauf"] .zahl{display:flex;align-items:baseline;gap:16px;padding-top:12px}
+  [data-block="ablauf"] .zahl b{font-size:40px;min-width:3.1em}
+  [data-block="ablauf"] .zahl span{margin-top:0}
+  [data-block="ablauf"] .schritte{grid-template-columns:1fr;gap:16px;margin-top:28px}
+  [data-block="ablauf"] .schritte li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-content:start;min-height:56px}
+  [data-block="ablauf"] .schritte .bild{grid-row:span 2;width:56px;height:56px;margin:0}
+  [data-block="ablauf"] .schritte .bild svg{width:48px;height:48px;--z-sw:2.3}
+  [data-block="ablauf"] .nurgross{display:none}
+  [data-block="ablauf"] .schritte li::before{left:38px;top:-5px;width:20px;height:20px;font-size:11px}
+  [data-block="ablauf"] .schritte li:not(:last-child)::after{left:27px;top:62px;width:1.75px;height:calc(100% - 52px);transform-origin:center top}
+  html.anim [data-block="ablauf"] .schritte:not(.da) li::after{transform:scaleY(0)}
+  [data-block="ablauf"] .schritte b{font-size:17px;padding-top:4px}
+  [data-block="ablauf"] .schritte span{margin-top:2px;font-size:15px}
+}
+</style>
+
+<!-- ===== Block: garantie ===== -->
+<style>
+/* 02.01.2027: Navy-Band mit weichen Übergängen; Siegel aus 60 Strichen (einer je Tag) füllt sich grün, dann zeichnet sich der Haken */
+[data-block="garantie"]{padding:calc(120px + clamp(36px,4.5vw,64px)) 0;color:#fff;background:linear-gradient(var(--flaeche) 0,#c9cfd4 24px,#43527a 57px,#17244b 80px,#17244b calc(100% - 80px),#43527a calc(100% - 57px),#cfd4d4 calc(100% - 24px),var(--grund) 100%)}
+[data-block="garantie"] .karte{display:grid;grid-template-columns:132px 1fr;gap:clamp(28px,4vw,52px);align-items:center;max-width:900px;margin:0 auto}
+[data-block="garantie"] .siegel{font-style:normal}
+[data-block="garantie"] .siegel svg{width:132px;height:132px;--z-l:#fff;--z-sw:1.6}
+[data-block="garantie"] .karte b{display:block;font-size:clamp(23px,2.3vw,30px);line-height:1.18;letter-spacing:-.025em;margin-bottom:12px;font-weight:650;color:#fff;text-wrap:balance}
+[data-block="garantie"] .karte p{color:#b7c2d7;max-width:700px}
+[data-block="garantie"] .striche{stroke:rgba(255,255,255,.2)}
+[data-block="garantie"] .striche.gruen{stroke:#2fb36b}
+[data-block="garantie"] .scheibe{fill:rgba(47,179,107,.16)}
+@media (max-width:760px){
+  [data-block="garantie"]{padding:calc(104px + 30px) 0;background:linear-gradient(var(--flaeche) 0,#c9cfd4 20px,#43527a 48px,#17244b 68px,#17244b calc(100% - 68px),#43527a calc(100% - 48px),#cfd4d4 calc(100% - 20px),var(--grund) 100%)}
+  [data-block="garantie"] .karte{grid-template-columns:84px 1fr;gap:16px 18px}
+  [data-block="garantie"] .siegel svg{width:84px;height:84px;--z-sw:2.4}
+  [data-block="garantie"] .karte b{font-size:21px;margin:0}
+  [data-block="garantie"] .karte>div{display:contents}
+  [data-block="garantie"] .karte p{grid-column:1 / -1}
+}
+</style>
+
+<!-- ===== Block: fragen ===== -->
+<style>
+/* 02.01.2027: links eine ruhige Strichzeichnung von FELDKANTE (zeichnet sich einmal), Antworten öffnen sich weich, + dreht sich zu – */
+[data-block="fragen"]{padding:clamp(48px,6vw,88px) 0 clamp(64px,9vw,120px)}
+[data-block="fragen"] .zeile{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
+[data-block="fragen"] .haus{margin-top:48px}
+[data-block="fragen"] .haus svg{width:360px;height:240px}
+[data-block="fragen"] details{border-bottom:1px solid var(--linie);padding:18px 0}
+[data-block="fragen"] details:first-child{border-top:1px solid var(--linie)}
+[data-block="fragen"] summary{position:relative;display:block;cursor:pointer;list-style:none;font-weight:600;font-size:17px;padding-right:40px}
+[data-block="fragen"] summary::-webkit-details-marker{display:none}
+[data-block="fragen"] summary::before,[data-block="fragen"] summary::after{content:'';position:absolute;right:4px;top:13px;width:14px;height:1.75px;margin-top:-.9px;border-radius:2px;background:var(--akzent);transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+[data-block="fragen"] summary::before{transform:rotate(90deg)}
+[data-block="fragen"] details[open] summary::before{transform:rotate(0deg)}
+[data-block="fragen"] summary:hover{color:#000}
+[data-block="fragen"] summary:focus-visible{outline:3px solid #9fd8b8;outline-offset:4px;border-radius:4px}
+[data-block="fragen"] p{color:var(--leise);margin-top:10px;max-width:640px}
+[data-block="fragen"] details[open] p{animation:f-auf .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes f-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:1100px){[data-block="fragen"] .haus svg{width:240px;height:160px;--z-sw:2.6}}
+@media (max-width:760px){
+  [data-block="fragen"] .zeile{grid-template-columns:1fr;gap:20px}
+  [data-block="fragen"] .links{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  [data-block="fragen"] .haus{margin:0 -4px 0 0;flex:none}
+  [data-block="fragen"] .haus svg{width:132px;height:88px;--z-sw:4.6}
+  [data-block="fragen"] .haus .fenster{display:none}
+  [data-block="fragen"] details{padding:15px 0}
+  [data-block="fragen"] summary{font-size:16px;padding-right:34px}
+  [data-block="fragen"] summary::before,[data-block="fragen"] summary::after{top:12.5px}
+}
+@media (prefers-reduced-motion:reduce){[data-block="fragen"] details[open] p{animation:none}[data-block="fragen"] summary::before{transition:none}}
+</style>
+
+<!-- ===== Block: anfrage (Formular: Telefon Pflicht, E-Mail kein Muss) ===== -->
+<style>
+/* 02.01.2027: Navy wie die Bühne (Klammer oben/unten), unter dem Formular wird ein Plan-Blatt zum Haus; nach dem Absenden fertig gezeichnet */
+[data-block="anfrage"]{padding:calc(150px + clamp(20px,3vw,48px)) 0 clamp(64px,8vw,104px);color:#fff;background:linear-gradient(var(--grund) 0,#cfd4d4 30px,#43527a 73px,#17244b 100px)}
+[data-block="anfrage"] h2{color:#fff}
+[data-block="anfrage"] .klein{color:#a3afc4}
+[data-block="anfrage"] .zeile{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
+[data-block="anfrage"] .unter{font-size:18px;color:#b7c2d7;max-width:540px;margin-top:14px}
+[data-block="anfrage"] form{display:grid;gap:12px}
+[data-block="anfrage"] input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid transparent;border-radius:14px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s,box-shadow .2s}
+[data-block="anfrage"] input::placeholder{color:var(--leise);opacity:1}
+[data-block="anfrage"] input:focus{border-color:var(--tinte);box-shadow:0 0 0 3px rgba(47,179,107,.55)}
+[data-block="anfrage"] .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+[data-block="anfrage"] form .knopf{margin-top:6px;padding:17px}
+[data-block="anfrage"] .schritt1{display:grid;gap:12px}
+[data-block="anfrage"] .schritt2{display:none;gap:12px}
+[data-block="anfrage"] form.zwei .schritt2{display:grid}
+[data-block="anfrage"] form.zwei #weiter{display:none}
+[data-block="anfrage"] .danach{display:none;background:rgba(255,255,255,.07);border-radius:16px;padding:22px;margin-top:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+[data-block="anfrage"] .danach.an{display:block}
+[data-block="anfrage"] .danach b{display:block;font-size:18px;margin-bottom:6px}
+[data-block="anfrage"] .danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+[data-block="anfrage"] .danach .knopf{padding:11px 16px;font-size:14px}
+[data-block="anfrage"] .danach .knopf.leise{background:rgba(255,255,255,.12);color:#fff}
+[data-block="anfrage"] .danach .knopf.leise:hover{background:rgba(255,255,255,.2)}
+[data-block="anfrage"] .oder{margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:10px}
+[data-block="anfrage"] .oder a{font-weight:600;color:#fff;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+[data-block="anfrage"] .oder a:hover{text-decoration-color:#fff}
+/* Plan-Blatt → Haus: Stufe A beim Hereinscrollen (Plan, Erdgeschoss, oben gestrichelt), Stufe B sobald .danach.an steht */
+[data-block="anfrage"] .plan{display:flex;justify-content:center;margin-top:30px}
+[data-block="anfrage"] .plan svg{width:400px;height:250px;--z-sw:1.4;--z-l:#e6ebf5;--z-w:#1f305d;--z-leise:rgba(230,235,245,.38);--z-g:#2fb36b;--z-gf:rgba(47,179,107,.34);--z-gp:#2fb36b}
+[data-block="anfrage"] .plan .blatt{fill:rgba(255,255,255,.045)}
+[data-block="anfrage"] .plan .gp{stroke:#fff}
+[data-block="anfrage"] .plan .b.zieh{stroke-dashoffset:1}
+[data-block="anfrage"] .plan .b-blend{opacity:0;transition:opacity var(--d,.6s) ease var(--v,0s)}
+[data-block="anfrage"] .plan .b-auf{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .35s ease var(--v,0s),transform .55s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+[data-block="anfrage"] .plan .geist{transition:opacity .5s ease var(--v,0s)}
+[data-block="anfrage"]:has(.danach.an) .plan .b.zieh{stroke-dashoffset:0}
+[data-block="anfrage"]:has(.danach.an) .plan .b-blend,[data-block="anfrage"]:has(.danach.an) .plan .b-auf{opacity:1;transform:none}
+[data-block="anfrage"]:has(.danach.an) .plan .geist{opacity:0;--v:0s}
+[data-block="anfrage"]:has(.danach.an) .plan .b-ring{animation:z-ring 1.3s ease-out 1.75s 1 both}
+@media (max-width:760px){
+  [data-block="anfrage"]{padding:calc(88px + 26px) 0 56px;background:linear-gradient(var(--grund) 0,#cfd4d4 28px,#43527a 64px,#17244b 88px)}
+  /* Handy: Überschrift, Text, gleich das Feld; „Lieber erst sprechen?“ danach, Zeichnung zuletzt (02.01.2027) */
+  [data-block="anfrage"] .zeile{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  [data-block="anfrage"] .zeile > div{display:contents}
+  [data-block="anfrage"] h2{order:1}
+  [data-block="anfrage"] .unter{order:2;font-size:17px;margin-bottom:22px}
+  [data-block="anfrage"] form,[data-block="anfrage"] .danach{order:3}
+  [data-block="anfrage"] .oder{order:4;margin-top:26px;padding-top:18px}
+  [data-block="anfrage"] .plan{order:5;margin-top:18px}
+  [data-block="anfrage"] .plan svg{width:216px;height:135px;--z-sw:2.6}
+}
+@media (prefers-reduced-motion:reduce){[data-block="anfrage"] .plan *{transition:none!important;animation:none!important}}
+</style>
+
+<!-- ===== Block: fusszeile ===== -->
+<style>
+[data-block="fusszeile"]{background:#121d3b;border-top:1px solid rgba(255,255,255,.07);padding:28px 0 44px;font-size:14px;color:#98a4bb}
+[data-block="fusszeile"] .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+[data-block="fusszeile"] .marke{display:inline-block;width:9px;height:9px;border-radius:2px;background:#2fb36b;margin-right:9px;vertical-align:1px}
+[data-block="fusszeile"] nav{display:flex;gap:20px;flex-wrap:wrap}
+[data-block="fusszeile"] a{text-decoration:none;color:#c3cce0}
+[data-block="fusszeile"] a:hover{color:#fff}
 </style>
 </head>
 <body>
-<header id="kopf"><div class="huelle">
-  <a class="logo" href="./"><i></i>Neubaublick</a>
-  <nav><a class="n" href="#beispiel">Beispiel</a><a class="n" href="#ablauf">Ablauf</a><a class="knopf" href="#vorschau">Kostenlose Vorschau</a></nav>
-</div></header>
-
 <main>
-<div class="start"><div class="huelle">
-  <div class="zeile">
-    <div><h1 class="begriff">3D-Wohnungsfinder &amp; Projektwebsite für Bauträger</h1><p class="claim">Käufer wählen ihre Wohnung direkt am Haus.</p></div>
-    <div>
-      <p>Dort sehen sie gleich, was frei ist. Sie gehen durch die Räume. Dann fragen sie an. Ganz ohne <span style="white-space:nowrap">PDF-Liste</span> und Rückfragen.</p>
-      <ul class="haken"><li>Jede Wohnung mit Preis und Status</li><li>Grundriss in 3D</li><li>Räume wie im Foto, mit Rundgang</li><li>Jede Anfrage nennt die Wohnung</li></ul>
-      <div class="knoepfe"><a class="knopf" href="#vorschau">Vorschau anfragen</a><a class="knopf leise" href="hafenkrone/"><i class="play"></i>Beispiel sehen</a></div>
-    </div>
-  </div>
-  <a class="bild" href="hafenkrone/" aria-label="Musterprojekt Hafenkrone ansehen">
-    <div class="leinwand">
-      <img src="img/s-turm-2400.jpg" srcset="img/s-turm-1200.jpg 1200w, img/s-turm-2400.jpg 2400w" sizes="(max-width:860px) 220vw, 1240px" alt="Musterprojekt Hafenkrone: Wohnturm am Wasser zur blauen Stunde" fetchpriority="high">
-      <div class="pin frei" style="left:57.7%;top:30%"><span>25. Etage<small>frei · 1,55 Mio. €</small></span></div>
-      <div class="pin frei" style="left:57.7%;top:45.9%"><span>18. Etage<small>frei · 1,45 Mio. €</small></span></div>
-      <div class="pin frei" style="left:57.8%;top:64.5%"><span>10. Etage<small>frei · 1,35 Mio. €</small></span></div>
-    </div>
-    <span class="hinweis">Musterprojekt Hafenkrone, frei erfunden</span>
-  </a>
-</div></div>
 
-<section class="grau" id="beispiel"><div class="huelle">
+<section data-block="start" aria-label="Neubaublick: 3D-Projektseiten für Bauträger">
+  <div class="buehne" id="buehne">
+    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="start3d/img/ende-hoch.jpg?v=4685f51e"><source media="(prefers-reduced-motion: reduce)" srcset="start3d/img/ende-quer.jpg?v=ac09ba0d"><source media="(max-width:760px)" srcset="start3d/img/start-hoch.jpg?v=5ada6ddc"><img src="start3d/img/start-quer.jpg?v=903ab445" alt="" fetchpriority="high"></picture>
+    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="start3d/img/ende-hoch.jpg?v=4685f51e"><img src="start3d/img/ende-quer.jpg?v=ac09ba0d" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
+  </div>
+  <div class="pins" id="pins" aria-hidden="true"></div>
+  <header class="kopf">
+    <a class="logo" href="/"><i></i>Neubaublick</a>
+    <nav aria-label="Seite"><a href="#kaeufer">Live-Beispiele</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a></nav>
+  </header>
+  <div class="text">
+    <h1>Zeigen Sie Ihr Haus, bevor es steht.</h1>
+    <div class="knoepfe"><a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a><a class="knopf hell" href="/feldkante/">Live-Beispiel ansehen</a></div>
+  </div>
+  <p class="hinweis" id="hinweis"><i></i>frei <span>· Musterprojekt FELDKANTE, frei erfunden</span></p>
+  <noscript><style>[data-block="start"] .standbild-start{display:none}[data-block="start"] .standbild-ende{display:block}[data-block="start"] .hinweis{opacity:1}</style></noscript>
+</section>
+
+<section data-block="kaeufer" id="kaeufer"><div class="huelle">
   <h2>So sehen es Ihre Käufer.</h2>
-  <div class="drei">
-    <a class="schritt" href="hafenkrone/" style="text-decoration:none"><img src="img/s-schritt-turm.jpg" alt="Turm mit markierter Etage, Preis und Status" loading="lazy"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></a>
-    <a class="schritt" href="hafenkrone/" style="text-decoration:none"><img src="img/s-schritt-plan.jpg" alt="Grundriss der Wohnung in 3D" loading="lazy"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></a>
-    <a class="schritt" href="hafenkrone/" style="text-decoration:none"><img src="img/s-schritt-raum.jpg" alt="Fotoechtes Wohnzimmer mit Ausblick" loading="lazy"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Etage.</span></a>
+  <p class="unter">Drei Live-Beispiele zum Ausprobieren. Wohnung antippen, Preis sehen, Grundriss öffnen.</p>
+  <ul class="schritte"><li>Wohnung am Haus wählen</li><li>Grundriss in 3D</li><li>Durch die Räume gehen</li></ul>
+  <div class="beispiele">
+    <a class="bsp" href="/feldkante/"><figure data-zeichnen><img src="start3d/img/beispiel-feldkante.webp?v=8b59e859" alt="FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Feldrand, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span>
+      <div class="tipp" aria-hidden="true"><i class="punkt"></i><div class="schild"><em></em>WE 08 · 3 Zi. · frei<small>79,2 m² · <strong>411.900 €</strong></small></div><svg class="finger" viewBox="0 0 36 42"><path d="M11 26V6a3 3 0 0 1 6 0v9a2.75 2.75 0 0 1 5.5 0v1.5a2.75 2.75 0 0 1 5.5 0V18a2.5 2.5 0 0 1 5 0v12c0 6-3.5 10-9 10h-6c-3.5 0-5.5-2-7.5-5l-4.2-6.4a2.3 2.3 0 0 1 3.6-2.8L11 26z" fill="#fff" stroke="#17244b" stroke-width="1.9" stroke-linejoin="round"/><path d="M17 15v5M22.5 16.5v4.5M28 18v4" fill="none" stroke="#17244b" stroke-width="1.7" stroke-linecap="round"/></svg></div></figure><div class="inhalt"><b>FELDKANTE</b><span class="zeile">13 Wohnungen am Feldrand</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
+    <a class="bsp" href="/parkweide/"><figure><img src="start3d/img/beispiel-parkweide.webp?v=2185909c" alt="PARKWEIDE: Stadtvilla aus hellem Klinker am Park, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>PARKWEIDE</b><span class="zeile">27 Wohnungen in der Stadt</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
+    <a class="bsp" href="/ahornzeile/"><figure><img src="start3d/img/beispiel-ahornzeile.webp?v=31e803a8" alt="AHORNZEILE: Reihe aus Stadthäusern in rotem Klinker mit Gärten" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>AHORNZEILE</b><span class="zeile">8 Stadthäuser</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
   </div>
-  <a class="mehr" href="hafenkrone/">Das ganze Beispiel sehen <span aria-hidden="true">→</span></a>
+  <p class="musterhinweis">Alle drei sind Musterprojekte, frei erfunden: Projekte, Bauträger und Preise gibt es nicht.</p>
 </div></section>
 
-<section id="geld"><div class="huelle">
-  <h2>Warum das Geld bringt.</h2>
-  <div class="geld">
-    <div><b>Schneller verkaufen</b><span>Käufer sehen sofort, was frei ist.</span></div>
-    <div><b>Vorverkaufsquote für die Bank</b><span>Banken geben oft erst Geld frei, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span></div>
-    <div><b>Jeder Monat kostet Zinsen</b><span>Wer früher verkauft, zahlt weniger.</span></div>
-    <div><b>Weniger Restanten</b><span>Auch die letzten Wohnungen zeigt die Seite bis zum Schluss.</span></div>
+<section data-block="geld" id="geld"><div class="huelle">
+  <h2>Warum das funktioniert.</h2>
+  <div class="vier">
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <path class="s leise gestr" d="M68.3 45L127.2 79 87.3 102 28.4 68z"/>
+      <path class="s" d="M68.3 45v-6M127.2 79v-6M87.3 102v-6M28.4 68v-6"/>
+      <path class="w blend" style="--v:.35s" d="M47.5 69L85.6 91 108.1 78V45L70 23 47.5 36z"/>
+      <path class="s zieh" pathLength="1" style="--v:.2s;--d:.45s" d="M47.5 69L85.6 91 108.1 78"/>
+      <path class="s zieh" pathLength="1" style="--v:.5s;--d:.45s" d="M47.5 69V36"/>
+      <path class="s zieh" pathLength="1" style="--v:.5s;--d:.45s" d="M85.6 91V58"/>
+      <path class="s zieh" pathLength="1" style="--v:.5s;--d:.45s" d="M108.1 78V45"/>
+      <path class="s zieh" pathLength="1" style="--v:.72s;--d:.4s" d="M47.5 58l38.1 22 22.5-13"/>
+      <path class="s zieh" pathLength="1" style="--v:.86s;--d:.4s" d="M47.5 47l38.1 22 22.5-13"/>
+      <path class="s zieh" pathLength="1" style="--v:1s;--d:.55s" d="M70 23l38.1 22-22.5 13-38.1-22z"/>
+      <path class="w blend" style="--v:1.3s" d="M57 37.5l26 15 15.6-9v-9l-26-15L57 28.5z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.3s;--d:.55s" d="M57 37.5v-9l15.6-9 26 15v9l-15.6 9zM83 52.5v-9M57 28.5l26 15 15.6-9"/>
+      <path class="gf blend" style="--v:1.75s" d="M66.5 69l19.1 11V69l-19.1-11z"/>
+      <path class="s leise blend" style="--v:1.55s" d="M51.8 66.5v-4M58.7 70.5v-4M51.8 55.5v-4M58.7 59.5v-4M51.8 44.5v-4M58.7 48.5v-4M70.9 55.5v-4M77.8 59.5v-4M70.9 77.5v-4M77.8 81.5v-4M102.9 76v-4M92.5 82v-4M102.9 65v-4M92.5 71v-4M102.9 54v-4M92.5 60v-4"/>
+      <circle class="gp auf" style="--v:1.95s" cx="76" cy="69" r="3.4"/>
+    </svg></i><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <g class="s"><path class="blend" style="--v:0.35s;--d:.18s" d="M44 17L46.5 15"/><path class="blend" style="--v:0.41s;--d:.18s" d="M50 12.7L52.8 11.1"/><path class="blend" style="--v:0.47s;--d:.18s" d="M56.7 9.5L59.7 8.5"/><path class="blend" style="--v:0.54s;--d:.18s" d="M63.8 7.7L67 7.3"/><path class="blend" style="--v:0.60s;--d:.18s" d="M71.2 7.3L74.4 7.7"/><path class="blend" style="--v:0.66s;--d:.18s" d="M78.5 8.5L81.5 9.6"/><path class="blend" style="--v:0.72s;--d:.18s" d="M85.4 11.3L88.1 12.9"/><path class="blend" style="--v:0.78s;--d:.18s" d="M91.5 15.3L94 17.4"/><path class="blend" style="--v:0.85s;--d:.18s" d="M96.9 20.4L99 22.9"/><path class="blend" style="--v:0.91s;--d:.18s" d="M101.5 26.3L103.2 28.9"/><path class="blend" style="--v:0.97s;--d:.18s" d="M105.2 32.6L106.6 35.5"/><path class="blend" style="--v:1.03s;--d:.18s" d="M108.3 39.4L109.4 42.4"/><path class="blend" style="--v:1.09s;--d:.18s" d="M110.7 46.4L111.6 49.4"/><path class="blend" style="--v:1.16s;--d:.18s" d="M112.7 53.5L113.4 56.6"/></g>
+      <path class="s zieh" pathLength="1" style="--v:1.35s;--d:.2s" d="M110.2 55.4L114 60L115.8 54.3"/>
+      <g class="auf" style="--v:.1s"><path class="w" d="M37 32c-4.2-4.6-6.5-7.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 3.2-2.3 6.2-6.5 10.8z"/><path class="s" d="M37 32c-4.2-4.6-6.5-7.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 3.2-2.3 6.2-6.5 10.8z"/><circle cx="37" cy="21.2" r="2.2" fill="#17244b"/></g>
+      <text class="blend" style="--v:.2s" x="37" y="47" text-anchor="middle">Hamburg</text>
+      <path class="s" d="M90 94h62"/>
+      <path class="w blend" style="--v:1.4s" d="M104 94V70h20v24z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.4s;--d:.5s" d="M104 94V70h20v24"/>
+      <path class="s zieh" pathLength="1" style="--v:1.7s;--d:.6s" d="M104 78h20M104 86h20"/>
+      <path class="gf auf" style="--v:2.05s" d="M114 78h10v8h-10z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.6s;--d:1.3s" d="M136 94V52M120 57h30M136 50l-14 7M136 50l14 7M146 57v9"/>
+      <text class="t2 blend" style="--v:1.8s" x="121" y="108" text-anchor="middle">Baustelle</text>
+    </svg></i><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <path class="s leise blend" style="--v:.55s" d="M22 30v-2a6 6 0 0 1 6-6h104a6 6 0 0 1 6 6v2"/>
+      <g class="rein">
+        <path class="w" d="M20 30h120a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/>
+        <path class="s" d="M20 30h120a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/>
+        <text class="t2" x="34" y="47.5">Neue Anfrage</text>
+        <text class="gross" x="22" y="70">WE 08</text>
+        <text class="t2" x="22" y="85">3 Zimmer</text>
+        <path class="s zieh" pathLength="1" style="--v:.85s;--d:1.2s" d="M114 54h26v30h-26zM114 69h11M125 54v30M125 75h15"/>
+      </g>
+      <circle class="ring" style="--v:1.05s" cx="26.5" cy="44" r="3.6"/>
+      <circle class="gp auf" style="--v:.95s" cx="26.5" cy="44" r="3.6"/>
+    </svg></i><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="/feldkante/">Im Live-Beispiel ausprobieren&nbsp;→</a></small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <text class="t2" x="12" y="18">Rechenbeispiel</text>
+      <text x="12" y="33">12.500 €/Monat</text>
+      <path class="bf s wachs" style="--v:.2s;--d:.45s" d="M62 100V88.5h10V100z"/>
+      <path class="bf s wachs" style="--v:.34s;--d:.5s" d="M75 100V77h10v23z"/>
+      <path class="bf s wachs" style="--v:.48s;--d:.55s" d="M88 100V65.5h10V100z"/>
+      <path class="s leise gestr blend" style="--v:1.2s" d="M110 100V54h10v46"/>
+      <path class="s leise gestr blend" style="--v:1.32s" d="M123 100V42.5h10V100"/>
+      <path class="s leise gestr blend" style="--v:1.44s" d="M136 100V31h10v69"/>
+      <path class="s" d="M56 100h94"/>
+      <path class="s g zieh" pathLength="1" style="--v:.9s;--d:.5s" d="M104 104V46"/>
+      <circle class="gp auf" style="--v:1.35s" cx="104" cy="44" r="3"/>
+      <text class="tg blend" style="--v:1.45s" x="98" y="50" text-anchor="end">verkauft</text>
+    </svg></i><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></div>
   </div>
 </div></section>
 
-<section class="grau" id="ablauf"><div class="huelle">
+<section data-block="ablauf" id="ablauf"><div class="huelle">
   <h2>Erst sehen, dann entscheiden.</h2>
-  <div class="zahlen">
-    <div class="zahl"><b>48 h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
-    <div class="zahl"><b>4 Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
+  <div class="zahlen" data-zeichnen>
+    <div class="zahl"><b><i data-bis="48">48</i> h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
+    <div class="zahl"><b><i data-bis="4">4</i> Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
     <div class="zahl"><b>0 €</b><span>wenn Ihnen die Vorschau nicht gefällt.</span></div>
   </div>
-  <div class="ablauf">
-    <div><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></div>
-    <div><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></div>
-    <div><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></div>
+  <ol class="schritte" data-zeichnen>
+    <li><i class="bild"><svg class="z" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="w" d="M18 9h21l8 8v38H18z"/>
+      <path class="s zieh" pathLength="1" style="--v:.1s;--d:.6s" d="M18 9h21l8 8v38H18z"/>
+      <path class="s zieh" pathLength="1" style="--v:.55s;--d:.2s" d="M39 9v8h8"/>
+      <path class="gf blend" style="--v:.9s" d="M31 24h11v12H31z"/>
+      <path class="s zieh" pathLength="1" style="--v:.45s;--d:.5s" d="M23 24h19v25H23z"/>
+      <path class="s zieh" pathLength="1" style="--v:.7s;--d:.8s" d="M23 36h8M31 24v18M36 36h6"/>
+    </svg></i><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></li>
+    <li><i class="bild"><svg class="z" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="w" d="M23 7h18a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.05s;--d:.6s" d="M23 7h18a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/>
+      <path class="s blend" style="--v:1.4s" d="M29 12h6"/>
+      <path class="gf blend" style="--v:1.85s" d="M32 31.5h7V39h-7z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.4s;--d:.5s" d="M25 47V24h14v23"/>
+      <path class="s zieh" pathLength="1" style="--v:1.65s;--d:.7s" d="M25 31.5h14M25 39h14M23 47h18"/>
+    </svg></i><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></li>
+    <li><i class="bild"><svg class="z" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="w" d="M11 14h42a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.95s;--d:.6s" d="M11 14h42a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/>
+      <path class="s zieh" pathLength="1" style="--v:2.3s;--d:.3s" d="M7 21.5h50"/>
+      <path class="s blend" style="--v:2.35s" d="M12 17.8h.01M15.6 17.8h.01M19.2 17.8h.01"/>
+      <path class="s zieh" pathLength="1" style="--v:2.4s;--d:.9s" d="M14 44V29h17v15M14 36.5h17M12 44h21"/>
+      <path class="s leise blend" style="--v:2.55s" d="M37 30h13M37 35h9"/>
+      <circle class="ring" style="--v:2.85s" cx="40" cy="41.5" r="3"/>
+      <circle class="gp auf" style="--v:2.7s" cx="40" cy="41.5" r="3"/>
+      <text class="tg blend nurgross" style="--v:2.75s;font-size:8.5px;font-weight:650" x="45.5" y="44.5">live</text>
+    </svg></i><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></li>
+  </ol>
+</div></section>
+
+<section data-block="garantie" id="garantie"><div class="huelle">
+  <div class="karte" data-zeichnen><i class="siegel"><svg class="z" viewBox="0 0 120 120" aria-hidden="true">
+      <path class="s striche" d="M60 9 60 3 M65.3 9.3 66 3.3 M70.6 10.1 71.9 4.2 M75.8 11.5 77.6 5.8 M80.7 13.4 83.2 7.9 M85.5 15.8 88.5 10.6 M90 18.7 93.5 13.9 M94.1 22.1 98.1 17.6 M97.9 25.9 102.4 21.9 M101.3 30 106.1 26.5 M104.2 34.5 109.4 31.5 M106.6 39.3 112.1 36.8 M108.5 44.2 114.2 42.4 M109.9 49.4 115.8 48.1 M110.7 54.7 116.7 54 M111 60 117 60 M110.7 65.3 116.7 66 M109.9 70.6 115.8 71.9 M108.5 75.8 114.2 77.6 M106.6 80.7 112.1 83.2 M104.2 85.5 109.4 88.5 M101.3 90 106.1 93.5 M97.9 94.1 102.4 98.1 M94.1 97.9 98.1 102.4 M90 101.3 93.5 106.1 M85.5 104.2 88.5 109.4 M80.7 106.6 83.2 112.1 M75.8 108.5 77.6 114.2 M70.6 109.9 71.9 115.8 M65.3 110.7 66 116.7 M60 111 60 117 M54.7 110.7 54 116.7 M49.4 109.9 48.1 115.8 M44.2 108.5 42.4 114.2 M39.3 106.6 36.8 112.1 M34.5 104.2 31.5 109.4 M30 101.3 26.5 106.1 M25.9 97.9 21.9 102.4 M22.1 94.1 17.6 98.1 M18.7 90 13.9 93.5 M15.8 85.5 10.6 88.5 M13.4 80.7 7.9 83.2 M11.5 75.8 5.8 77.6 M10.1 70.6 4.2 71.9 M9.3 65.3 3.3 66 M9 60 3 60 M9.3 54.7 3.3 54 M10.1 49.4 4.2 48.1 M11.5 44.2 5.8 42.4 M13.4 39.3 7.9 36.8 M15.8 34.5 10.6 31.5 M18.7 30 13.9 26.5 M22.1 25.9 17.6 21.9 M25.9 22.1 21.9 17.6 M30 18.7 26.5 13.9 M34.5 15.8 31.5 10.6 M39.3 13.4 36.8 7.9 M44.2 11.5 42.4 5.8 M49.4 10.1 48.1 4.2 M54.7 9.3 54 3.3"/>
+      <g class="s striche gruen"><path class="blend" style="--v:0.25s" d="M60 9 60 3"/><path class="blend" style="--v:0.27s" d="M65.3 9.3 66 3.3"/><path class="blend" style="--v:0.30s" d="M70.6 10.1 71.9 4.2"/><path class="blend" style="--v:0.32s" d="M75.8 11.5 77.6 5.8"/><path class="blend" style="--v:0.35s" d="M80.7 13.4 83.2 7.9"/><path class="blend" style="--v:0.37s" d="M85.5 15.8 88.5 10.6"/><path class="blend" style="--v:0.39s" d="M90 18.7 93.5 13.9"/><path class="blend" style="--v:0.42s" d="M94.1 22.1 98.1 17.6"/><path class="blend" style="--v:0.44s" d="M97.9 25.9 102.4 21.9"/><path class="blend" style="--v:0.47s" d="M101.3 30 106.1 26.5"/><path class="blend" style="--v:0.49s" d="M104.2 34.5 109.4 31.5"/><path class="blend" style="--v:0.51s" d="M106.6 39.3 112.1 36.8"/><path class="blend" style="--v:0.54s" d="M108.5 44.2 114.2 42.4"/><path class="blend" style="--v:0.56s" d="M109.9 49.4 115.8 48.1"/><path class="blend" style="--v:0.59s" d="M110.7 54.7 116.7 54"/><path class="blend" style="--v:0.61s" d="M111 60 117 60"/><path class="blend" style="--v:0.63s" d="M110.7 65.3 116.7 66"/><path class="blend" style="--v:0.66s" d="M109.9 70.6 115.8 71.9"/><path class="blend" style="--v:0.68s" d="M108.5 75.8 114.2 77.6"/><path class="blend" style="--v:0.71s" d="M106.6 80.7 112.1 83.2"/><path class="blend" style="--v:0.73s" d="M104.2 85.5 109.4 88.5"/><path class="blend" style="--v:0.75s" d="M101.3 90 106.1 93.5"/><path class="blend" style="--v:0.78s" d="M97.9 94.1 102.4 98.1"/><path class="blend" style="--v:0.80s" d="M94.1 97.9 98.1 102.4"/><path class="blend" style="--v:0.83s" d="M90 101.3 93.5 106.1"/><path class="blend" style="--v:0.85s" d="M85.5 104.2 88.5 109.4"/><path class="blend" style="--v:0.87s" d="M80.7 106.6 83.2 112.1"/><path class="blend" style="--v:0.90s" d="M75.8 108.5 77.6 114.2"/><path class="blend" style="--v:0.92s" d="M70.6 109.9 71.9 115.8"/><path class="blend" style="--v:0.95s" d="M65.3 110.7 66 116.7"/><path class="blend" style="--v:0.97s" d="M60 111 60 117"/><path class="blend" style="--v:0.99s" d="M54.7 110.7 54 116.7"/><path class="blend" style="--v:1.02s" d="M49.4 109.9 48.1 115.8"/><path class="blend" style="--v:1.04s" d="M44.2 108.5 42.4 114.2"/><path class="blend" style="--v:1.07s" d="M39.3 106.6 36.8 112.1"/><path class="blend" style="--v:1.09s" d="M34.5 104.2 31.5 109.4"/><path class="blend" style="--v:1.11s" d="M30 101.3 26.5 106.1"/><path class="blend" style="--v:1.14s" d="M25.9 97.9 21.9 102.4"/><path class="blend" style="--v:1.16s" d="M22.1 94.1 17.6 98.1"/><path class="blend" style="--v:1.19s" d="M18.7 90 13.9 93.5"/><path class="blend" style="--v:1.21s" d="M15.8 85.5 10.6 88.5"/><path class="blend" style="--v:1.23s" d="M13.4 80.7 7.9 83.2"/><path class="blend" style="--v:1.26s" d="M11.5 75.8 5.8 77.6"/><path class="blend" style="--v:1.28s" d="M10.1 70.6 4.2 71.9"/><path class="blend" style="--v:1.31s" d="M9.3 65.3 3.3 66"/><path class="blend" style="--v:1.33s" d="M9 60 3 60"/><path class="blend" style="--v:1.35s" d="M9.3 54.7 3.3 54"/><path class="blend" style="--v:1.38s" d="M10.1 49.4 4.2 48.1"/><path class="blend" style="--v:1.40s" d="M11.5 44.2 5.8 42.4"/><path class="blend" style="--v:1.43s" d="M13.4 39.3 7.9 36.8"/><path class="blend" style="--v:1.45s" d="M15.8 34.5 10.6 31.5"/><path class="blend" style="--v:1.47s" d="M18.7 30 13.9 26.5"/><path class="blend" style="--v:1.50s" d="M22.1 25.9 17.6 21.9"/><path class="blend" style="--v:1.52s" d="M25.9 22.1 21.9 17.6"/><path class="blend" style="--v:1.55s" d="M30 18.7 26.5 13.9"/><path class="blend" style="--v:1.57s" d="M34.5 15.8 31.5 10.6"/><path class="blend" style="--v:1.59s" d="M39.3 13.4 36.8 7.9"/><path class="blend" style="--v:1.62s" d="M44.2 11.5 42.4 5.8"/><path class="blend" style="--v:1.64s" d="M49.4 10.1 48.1 4.2"/><path class="blend" style="--v:1.67s" d="M54.7 9.3 54 3.3"/></g>
+      <circle class="scheibe auf" style="--v:1.6s" cx="60" cy="60" r="40"/>
+      <path class="s zieh" pathLength="1" style="--v:1.85s;--d:.5s;stroke-width:2.2" d="M44.5 61l10.5 10.5 21-22"/>
+    </svg></i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+</div></section>
+
+<section data-block="fragen" id="fragen"><div class="huelle zeile">
+  <div class="links"><h2>Häufige Fragen</h2>
+    <div class="haus" data-zeichnen><svg class="z" viewBox="0 0 360 240" aria-hidden="true">
+      <path class="s zieh" pathLength="1" style="--d:.9s" d="M14 212h332"/>
+      <path class="w blend" style="--v:.3s" d="M52 212V92h240v120z"/>
+      <path class="s zieh" pathLength="1" style="--v:.2s;--d:1.1s" d="M52 212V92h240v120"/>
+      <path class="s zieh" pathLength="1" style="--v:.6s;--d:1.5s" d="M52 172h240M52 132h240M46 92h252"/>
+      <path class="w blend" style="--v:.9s" d="M104 92V62h144v30z"/>
+      <path class="s zieh" pathLength="1" style="--v:.9s;--d:.6s" d="M104 92V62h144v30M98 62h156"/>
+      <path class="s zieh" pathLength="1" style="--v:1.1s;--d:.5s" d="M56 92V80h48M248 80h40v12"/>
+      <path class="gf blend" style="--v:1.75s" d="M222 132h70v40h-70z"/>
+      <path class="w blend" style="--v:1.15s" d="M40 160h80v12H40zM40 120h80v12H40zM140 160h82v12h-82zM140 120h82v12h-82zM236 160h68v12h-68zM236 120h68v12h-68z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.1s;--d:2.2s" d="M40 160h80v12H40zM40 120h80v12H40zM140 160h82v12h-82zM140 120h82v12h-82zM236 160h68v12h-68zM236 120h68v12h-68z"/>
+      <path class="s blend fenster" style="--v:1.35s" d="M64 98h14v20H64zM92 98h14v20H92zM150 98h14v20h-14zM174 98h14v20h-14zM198 98h14v20h-14zM246 98h14v20h-14zM272 98h14v20h-14zM64 138h14v20H64zM92 138h14v20H92zM150 138h14v20h-14zM174 138h14v20h-14zM198 138h14v20h-14zM246 138h14v20h-14zM272 138h14v20h-14zM64 180h14v24H64zM92 180h14v24H92zM150 180h14v24h-14zM176 180h16v32h-16zM202 180h14v24h-14zM246 180h14v24h-14zM272 180h14v24h-14zM114 68h36v24h-36zM158 68h36v24h-36zM202 68h36v24h-36z"/>
+      <path class="s zieh" pathLength="1" style="--v:.45s;--d:1.8s" d="M30 212v-28M30 184c-13 0-18-13-10-21-3-12 11-19 18-12 10-4 16 9 9 16 6 10-4 17-17 17zM330 212v-20M330 192c-9 0-12-9-6-14-2-9 9-13 13-7 8-1 10 10 4 14 2 6-4 7-11 7z"/>
+      <circle class="ring" style="--v:2.05s" cx="257" cy="146" r="5"/>
+      <circle class="gp auf" style="--v:1.95s;stroke-width:2.2" cx="257" cy="146" r="5"/>
+    </svg></div>
   </div>
-  <div class="garantie"><i>✓</i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+  <div>
+    <details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man tippt eine Wohnung an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details>
+    <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
+    <details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details>
+    <details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details>
+    <details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details>
+    <details><summary>Das Projekt ist schon zur Hälfte verkauft. Lohnt sich das noch?</summary><p>Gerade dann. Die letzten Wohnungen sind oft die schwersten. Die Seite zeigt nur, was noch frei ist.</p></details>
+  </div>
 </div></section>
 
-<section id="fragen"><div class="huelle fragenzeile">
-  <h2>Häufige Fragen</h2>
-  <div class="faq"><details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man klickt eine Etage an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details><details><summary>Lohnt sich eine eigene Projektwebsite neben den Portalen?</summary><p>Ja. Im Portal ist Ihr Projekt eins von vielen. Auf Ihrer Seite sieht man alle Wohnungen am Haus. Und jede Anfrage nennt die Wohnung.</p></details><details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details><details><summary>Was kostet eine Projektseite?</summary><p>Das hängt vom Umfang ab: Wie viele Wohnungen und Häuser? Welche Extras soll es geben? Die Vorschau ist immer kostenlos. Den Preis bekommen Sie danach schriftlich.</p></details><details><summary>Läuft die Seite unter unserer Adresse?</summary><p>Ja. Etwa als projekt.ihre-firma.de. Oder mit einer neuen Adresse nur fürs Projekt. Sie kommt zu Ihrer Firmenseite dazu.</p></details><details><summary>Was ist, wenn es Neubaublick nicht mehr gibt?</summary><p>Ihre Seite besteht nur aus Dateien. Es gibt keine Datenbank und kein Programm auf dem Server. So kann sie auch unter Ihrer Adresse laufen.</p></details><details><summary>Wer pflegt Preise und Status?</summary><p>Wir, bis zur letzten Wohnung. Ist eine Wohnung reserviert oder verkauft? Sobald Ihr Vertrieb es uns sagt, steht es auf der Seite.</p></details><details><summary>Läuft das auch am Handy?</summary><p>Ja. Die Seite ist fürs Handy gebaut, mit Rundgang und Grundriss.</p></details><details><summary>Das Projekt ist schon zur Hälfte verkauft. Lohnt sich das noch?</summary><p>Gerade dann. Die letzten Wohnungen sind oft die schwersten. Die Seite zeigt nur, was noch frei ist.</p></details><details><summary>Wie steht es um den Datenschutz?</summary><p>Es gibt keine Cookies fürs Tracking. Schrift und Programm kommen nicht von fremden Servern. Jede Anfrage geht direkt an Ihren Vertrieb.</p></details></div>
-</div></section>
-
-<section class="grau" id="vorschau"><div class="huelle anfrage">
+<section data-block="anfrage" id="anfrage"><div class="huelle zeile">
   <div>
     <h2>Ihr Projekt als Vorschau, kostenlos.</h2>
     <p class="unter">Name oder Link des Projekts reicht. Mit Grundrissen wird sie genauer. Den Preis bekommen Sie danach schriftlich, ohne Haken.</p>
@@ -226,13 +606,13 @@ footer a:hover{color:var(--tinte)}
   </div>
   <div>
     <form id="vsf" novalidate>
-      <div class="schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" required autocomplete="off"><button class="knopf" type="button" id="weiter">Weiter</button></div>
+      <div class="schritt1"><input id="f-projekt" name="projekt" maxlength="200" placeholder="Name oder Link des Projekts *" aria-label="Name oder Link des Projekts" required autocomplete="off"><button class="knopf" type="button" id="weiter">Weiter</button></div>
       <div class="schritt2">
-      <input id="f-name" name="name" placeholder="Ihr Name *" required autocomplete="name">
-      <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" required autocomplete="tel">
-      <input id="f-firma" name="firma" placeholder="Firma" autocomplete="organization">
-      <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" autocomplete="email">
-      <button class="knopf" type="submit">Vorschau anfragen</button>
+        <input id="f-name" name="name" placeholder="Ihr Name *" aria-label="Ihr Name" required autocomplete="name">
+        <input id="f-tel" name="tel" type="tel" inputmode="tel" placeholder="Telefon *" aria-label="Telefon" required autocomplete="tel">
+        <input id="f-firma" name="firma" placeholder="Firma" aria-label="Firma" autocomplete="organization">
+        <input id="f-mail" name="mail" type="email" placeholder="E-Mail (kein Muss)" aria-label="E-Mail (kein Muss)" autocomplete="email">
+        <button class="knopf" type="submit">Vorschau anfragen</button>
       </div>
       <input class="feld-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <span class="klein" id="mailhinweis">Dann öffnet sich eine fertige E-Mail an mich. Sie müssen sie nur noch absenden.</span>
@@ -240,30 +620,79 @@ footer a:hover{color:var(--tinte)}
     <div class="danach" id="danach"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
       <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
     <div class="danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
+    <div class="plan" data-zeichnen aria-hidden="true"><svg class="z" viewBox="0 0 320 200">
+      <path class="blatt blend" style="--v:.1s" d="M146.4 65L268.2 135.4 186.4 182.6 64.5 112.3z"/>
+      <path class="s zieh" pathLength="1" style="--v:.1s;--d:.8s" d="M146.4 65L268.2 135.4 186.4 182.6 64.5 112.3z"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.4s;--d:.7s" d="M146.4 69.2l114.5 66.2-74.5 43-114.6-66.1z"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.7s;--d:.8s" d="M173.6 162.7l20 11.5-7.2 4.2-20-11.5zM170 164.8l20 11.5M180 170.5l-3.6 2.1"/>
+      <path class="s leise blend" style="--v:1.1s" d="M99.1 115.4l81.8 47.3M102.7 113.3l-6.4 3.7M184.6 160.6l-6.4 3.6M138.2 134.8l-5.5 3.2M96.2 115.4h5.8M178 162.7h5.8M132.5 136.4h5.9M239.1 137.5l-45.5 26.2M235.5 135.4l6.3 3.6M190 161.6l6.4 3.7M239.1 135.8v3.3M193.6 162v3.4"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.6s;--d:.7s" d="M150 86l81.8 47.3-45.4 26.2-81.9-47.2z"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.95s;--d:1.3s" d="M186.4 107l-45.5 26.3M126.4 99.7l36.3 21M210 120.7l-45.5 26.2M182.7 136.4l21.9 12.6"/>
+      <path class="w blend" style="--v:1.35s;--d:.45s" d="M104.5 112.3l81.9 47.2 45.4-26.2v-16.8L150 69.2l-45.5 26.3z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.3s;--d:.4s" d="M104.5 112.3l81.9 47.2 45.4-26.2"/>
+      <path class="s zieh" pathLength="1" style="--v:1.5s;--d:.35s" d="M104.5 112.3V95.5"/>
+      <path class="s zieh" pathLength="1" style="--v:1.5s;--d:.35s" d="M186.4 159.5v-16.8"/>
+      <path class="s zieh" pathLength="1" style="--v:1.5s;--d:.35s" d="M231.8 133.3v-16.8"/>
+      <path class="s zieh" pathLength="1" style="--v:1.8s;--d:.5s" d="M150 69.2l81.8 47.3-45.4 26.2-81.9-47.2z"/>
+      <path class="s leise blend" style="--v:1.95s" transform="translate(0 -16.8)" d="M186.4 107l-45.5 26.3M126.4 99.7l36.3 21M210 120.7l-45.5 26.2M182.7 136.4l21.9 12.6"/>
+      <path class="s blend" style="--v:2.1s" d="M111.8 109.1v-6.3M122.7 115.4v-6.3M133.6 121.7v-6.3M151.8 132.2v-6.3M162.7 138.5v-6.3M173.6 144.8v-6.3M222.7 131.2v-6.3M209.1 139v-6.3M195.5 146.9v-6.3"/>
+      <path class="s leise gestr blend geist" style="--v:2.25s" d="M104.5 95.5V61.9M186.4 142.7v-33.6M231.8 116.5V82.9M104.5 78.7l81.9 47.2 45.4-26.2M150 35.6l81.8 47.3-45.4 26.2-81.9-47.2zM122.7 51.4v12.5M182.7 86v12.6M213.7 68.2v12.6M153.6 33.5l60.1 34.7-31 17.8-60-34.6z"/>
+      <path class="w b-blend" style="--v:.1s;--d:.5s" d="M104.5 95.5l81.9 47.2 45.4-26.2V82.9L150 35.6l-45.5 26.3z"/>
+      <path class="s zieh b" pathLength="1" style="--v:.1s;--d:.5s" d="M104.5 95.5V61.9"/>
+      <path class="s zieh b" pathLength="1" style="--v:.1s;--d:.5s" d="M186.4 142.7v-33.6"/>
+      <path class="s zieh b" pathLength="1" style="--v:.1s;--d:.5s" d="M231.8 116.5V82.9"/>
+      <path class="s zieh b" pathLength="1" style="--v:.45s;--d:.45s" d="M104.5 78.7l81.9 47.2 45.4-26.2"/>
+      <path class="s zieh b" pathLength="1" style="--v:.55s;--d:.55s" d="M150 35.6l81.8 47.3-45.4 26.2-81.9-47.2z"/>
+      <path class="w b-blend" style="--v:.95s;--d:.4s" d="M122.7 63.9l60 34.7 31-17.8V68.2l-60.1-34.7-30.9 17.9z"/>
+      <path class="s zieh b" pathLength="1" style="--v:.95s;--d:.55s" d="M122.7 63.9V51.4l30.9-17.9 60.1 34.7v12.6l-31 17.8zM182.7 98.6V86M122.7 51.4l60 34.6 31-17.8"/>
+      <path class="s b-blend" style="--v:1.25s" d="M111.8 92.3V86M122.7 98.6v-6.3M133.6 104.9v-6.3M151.8 115.4v-6.3M162.7 121.7v-6.3M173.6 128v-6.3M222.7 114.4v-6.3M209.1 122.2v-6.3M195.5 130.1v-6.3M111.8 75.5v-6.3M122.7 81.8v-6.3M133.6 88.1v-6.3M151.8 98.6v-6.3M162.7 104.9v-6.3M173.6 111.2v-6.3M222.7 97.6v-6.3M209.1 105.4v-6.3M195.5 113.3V107"/>
+      <path class="gf b-blend" style="--v:1.45s" d="M145.5 119.1l40.9 23.6v-16.8l-40.9-23.6z"/>
+      <circle class="ring b-ring" cx="166" cy="122.5" r="4"/>
+      <circle class="gp b-auf" style="--v:1.65s" cx="166" cy="122.5" r="4"/>
+    </svg></div>
   </div>
 </div></section>
+
 </main>
 
-<footer><div class="huelle">
-  <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
-  <nav><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="https://offplanview.com/" data-lang="en">English</a></nav>
-</div></footer>
+<section data-block="fusszeile"><footer class="huelle">
+  <span><i class="marke" aria-hidden="true"></i>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+  <nav aria-label="Rechtliches"><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
+</footer></section>
 
 <script>
+// Einblenden unter der Bühne (02.01.2027): jede Zeichnung läuft EINMAL, wenn sie ins Bild kommt, danach ist Ruhe.
+// Ohne JS oder bei „weniger Bewegung“ bleibt alles im Endbild: die Startzustände gelten nur mit html.anim.
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const html = document.documentElement, ziele = document.querySelectorAll('[data-zeichnen]');
+  html.classList.add('anim', 'still');
+  document.querySelectorAll('[data-bis]').forEach(el => { el.textContent = '0'; });
+  const zaehlen = box => box.querySelectorAll('[data-bis]').forEach((el, i) => {
+    const bis = +el.dataset.bis, d = 1100, t0 = performance.now() + i * 140;
+    const schritt = t => { const p = Math.min(1, Math.max(0, (t - t0) / d)); el.textContent = Math.round(bis * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(schritt); };
+    requestAnimationFrame(schritt);
+  });
+  const io = new IntersectionObserver(eintraege => eintraege.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target); e.target.classList.add('da'); zaehlen(e.target);
+  }), { rootMargin: '0px 0px -16% 0px' });
+  requestAnimationFrame(() => requestAnimationFrame(() => { html.classList.remove('still'); ziele.forEach(z => io.observe(z)); }));
+})();
+</script>
+<script>
+// Anfrage (wie v7): Telefon ist Pflicht, E-Mail kein Muss. ANFRAGE_ZIEL = EINE Stelle für den Empfänger.
+// Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Fallenfeld gegen Spam.
 const BOOKING_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1ATmBTJiFLFlyBvuJy9feNDCCvmeIGlXdlXcIP8q-jY9d3hRDHWZa2TCJtCktJ_W-4R9iM1WxW";
 const MAIL = 'ege@neubaublick.de';
-document.getElementById('termin').href = BOOKING_URL;
-document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {} }));
-const kopf = document.getElementById('kopf');
-addEventListener('scroll', () => kopf.classList.toggle('unten', scrollY > 8), { passive: true });
-// Vorschau-Anfrage (Ege 31.12.: Telefon ist Pflicht, E-Mail kein Muss, er will bei jeder Nummer sofort Bescheid bekommen).
-// ANFRAGE_ZIEL: EINE Stelle für die Empfängeradresse (kommt aus Jarvis, sobald Ege den Dienst freigibt). Leer = wie bisher fertige E-Mail.
-// Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Honeypot gegen Spam.
 const ANFRAGE_ZIEL = 'https://neubaublick-anfragen.ege-08e.workers.dev/anfrage';
+document.getElementById('termin').href = BOOKING_URL;
 const f = document.getElementById('vsf'); let text = '', link = '';
 if (ANFRAGE_ZIEL) document.getElementById('mailhinweis').hidden = true;
 const telOk = v => /^[0-9+()\/\-\s]+$/.test(v) && (v.match(/[0-9]/g) || []).length >= 6;
 const rot = x => { x.focus(); x.style.borderColor = '#c0392b'; };
+// Öffnet die fertige E-Mail. Für Tests ersetzbar über window.__oeffneMail (so öffnet sich nie Apple Mail).
+const oeffneMail = l => (window.__oeffneMail || (x => { location.href = x; }))(l);
 document.getElementById('weiter').addEventListener('click', () => { if (!f.elements.projekt.value.trim()) { rot(f.elements.projekt); return; } f.classList.add('zwei'); f.elements.name.focus(); });
 f.elements.projekt.addEventListener('keydown', e => { if (e.key === 'Enter' && !f.classList.contains('zwei')) { e.preventDefault(); document.getElementById('weiter').click(); } });
 function alsMail(d) {
@@ -271,7 +700,7 @@ function alsMail(d) {
   link = `mailto:${MAIL}?subject=${encodeURIComponent('Kostenlose Vorschau: ' + d.projekt)}&body=${encodeURIComponent(text)}`;
   document.getElementById('nochmal').href = link;
   document.getElementById('danach').classList.add('an');
-  location.href = link;
+  oeffneMail(link);
 }
 f.addEventListener('submit', async e => {
   e.preventDefault();
@@ -295,6 +724,16 @@ f.addEventListener('submit', async e => {
 });
 f.addEventListener('input', e => { e.target.style.borderColor = ''; });
 document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
+</script>
+<script type="module" src="start3d/hero.js?v=d07f6d1b"></script>
+<script>
+// „Warum das funktioniert.“ am Handy: Aussage antippen klappt die Erklärung auf (02.01.2027). Am Laptop ist alles sichtbar.
+(() => { const handy = matchMedia('(max-width:760px)');
+  document.querySelectorAll('[data-block="geld"] .vier > div').forEach((d) => { const b = d.querySelector('b'); if (!b) return;
+    if (handy.matches) { b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-expanded', 'false'); }
+    const um = () => { if (!handy.matches) return; const auf = d.classList.toggle('auf'); b.setAttribute('aria-expanded', String(auf)); };
+    b.addEventListener('click', um); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); um(); } }); });
+})();
 </script>
 </body>
 </html>
