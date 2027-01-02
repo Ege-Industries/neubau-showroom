@@ -95,11 +95,11 @@ window.PARKWEIDE = {
         { id: 'terrasse', name: 'Terrasse (¼ von 22 m²)', plan: 'Terrasse', qm: 5.5, voll: 22, fenster: 'Süd-West', aussen: true },
       ],
       grundriss: {
-        quer: { bild: 'img/grundriss-g-quer.webp?v=e8096e84', b: 1600, h: 1000,
-          punkte: { diele: [0.6668, 0.482], wohnen: [0.3988, 0.5443], eltern: [0.5526, 0.3904], kind1: [0.7512, 0.1801], kind2: [0.8307, 0.2866], bad: [0.683, 0.2901], duschbad: [0.6058, 0.278], hwr: [0.6541, 0.379], terrasse: [0.1849, 0.7332] }, lage: {} },
-        hoch: { bild: 'img/grundriss-g-hoch.webp?v=46641c14', b: 1080, h: 1350,
-          punkte: { diele: [0.7199, 0.3519], wohnen: [0.4723, 0.5435], eltern: [0.5443, 0.3653], kind1: [0.6241, 0.1439], kind2: [0.7663, 0.1624], bad: [0.6204, 0.2388], duschbad: [0.5313, 0.2733], hwr: [0.6446, 0.3028], terrasse: [0.3205, 0.7995] }, lage: {} },
-        klein: 'img/grundriss-g-klein.webp?v=f56727b0',
+        quer: { bild: 'img/grundriss-g-quer.webp?v=09876471', b: 1600, h: 1000,
+          punkte: { diele: [0.6921, 0.442], wohnen: [0.4333, 0.5025], eltern: [0.5809, 0.3528], kind1: [0.772, 0.1475], kind2: [0.8497, 0.2516], bad: [0.7066, 0.255], duschbad: [0.6316, 0.2432], hwr: [0.6791, 0.3417], terrasse: [0.2269, 0.6854] }, lage: {} },
+        hoch: { bild: 'img/grundriss-g-hoch.webp?v=176296f4', b: 1080, h: 1350,
+          punkte: { diele: [0.7813, 0.3195], wohnen: [0.5387, 0.5094], eltern: [0.607, 0.3328], kind1: [0.6824, 0.1133], kind2: [0.8242, 0.1316], bad: [0.6804, 0.2074], duschbad: [0.5924, 0.2416], hwr: [0.7056, 0.2709], terrasse: [0.3905, 0.7632] }, lage: {} },
+        klein: 'img/grundriss-g-klein.webp?v=bd18e792',
       },
     },
     'G*': { gleichWie: 'G', name: 'Typ G*', gespiegelt: true, hinweis: 'Typ G gespiegelt', lage: 'Erdgeschoss Ost, Terrasse und eigener Garten (Typ G gespiegelt)' },
@@ -122,11 +122,11 @@ window.PARKWEIDE = {
       // Technik und Abstellraum im Kern sind Hausfläche und bekommen kein Schild.
       // Optional je Format: ausschnitt: [x0, y0, x1, y1] (Anteile 0–1) zeigt nur diesen Teil des Bildes, die Punkte rechnen mit.
       grundriss: {
-        quer: { bild: 'img/grundriss-ph-quer.webp?v=d414512d', b: 1600, h: 1000,
-          punkte: { entree: [0.6157, 0.4539], wohnen: [0.4052, 0.6021], kueche: [0.6178, 0.7179], eltern: [0.3994, 0.3235], ankleide: [0.3657, 0.442], bad: [0.4287, 0.1798], zimmer2: [0.543, 0.2268], arbeiten: [0.6992, 0.4039], gaestebad: [0.6302, 0.2626], hwr: [0.6608, 0.6043], dachterrasse: [0.4314, 0.8327] }, lage: {} },
-        hoch: { bild: 'img/grundriss-ph-hoch.webp?v=afc7fa63', b: 1080, h: 1350,
-          punkte: { entree: [0.6401, 0.4812], wohnen: [0.3426, 0.5453], kueche: [0.5977, 0.6573], eltern: [0.3818, 0.3611], ankleide: [0.3191, 0.4339], bad: [0.4436, 0.2707], zimmer2: [0.5838, 0.3186], arbeiten: [0.7591, 0.4611], gaestebad: [0.6921, 0.3557], hwr: [0.6736, 0.5889], dachterrasse: [0.3437, 0.6992] }, lage: {} },
-        klein: 'img/grundriss-ph-klein.webp?v=beab2569',
+        quer: { bild: 'img/grundriss-ph-quer.webp?v=b957b099', b: 1600, h: 1000,
+          punkte: { entree: [0.6059, 0.446], wohnen: [0.4235, 0.5741], kueche: [0.6069, 0.6732], eltern: [0.4174, 0.3321], ankleide: [0.3886, 0.4356], bad: [0.4425, 0.2053], zimmer2: [0.5429, 0.2469], arbeiten: [0.6787, 0.4024], gaestebad: [0.6192, 0.2785], hwr: [0.6444, 0.576], dachterrasse: [0.4464, 0.7722] }, lage: {} },
+        hoch: { bild: 'img/grundriss-ph-hoch.webp?v=74647045', b: 1080, h: 1350,
+          punkte: { entree: [0.6258, 0.4732], wohnen: [0.3692, 0.5284], kueche: [0.5884, 0.6238], eltern: [0.4018, 0.3689], ankleide: [0.3479, 0.4323], bad: [0.4552, 0.2893], zimmer2: [0.5776, 0.3315], arbeiten: [0.7289, 0.4559], gaestebad: [0.6718, 0.3641], hwr: [0.6539, 0.5657], dachterrasse: [0.3708, 0.6601] }, lage: {} },
+        klein: 'img/grundriss-ph-klein.webp?v=bb43e363',
       },
     },
   },

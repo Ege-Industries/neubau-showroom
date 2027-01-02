@@ -1,5 +1,5 @@
 // PARKWEIDE: Seite, Haus-Auswahl, Liste mit Filter, Karte, Penthouses, Wohnungstypen und Anfrage.
-// Alles liest aus window.PARKWEIDE (js/daten.js?v=24a5edd0). Grundriss in 3D je Typ (Vollbild, Verhalten wie FELDKANTE); Raumbilder folgen.
+// Alles liest aus window.PARKWEIDE (js/daten.js?v=4c4faff6). Grundriss in 3D je Typ (Vollbild, Verhalten wie FELDKANTE); Raumbilder folgen.
 // Testzugang: window.PW (waehle, abwaehlen, haus, filter, ansicht, oeffne, schliesse, anfrage, pruefen, eingangZeigen, formularZeigen).
 // Anfrage ist eine Vorführung: Es wird nichts gesendet oder gespeichert (kein mailto, kein fetch, kein tel:).
 (() => {
