@@ -63,15 +63,19 @@
   "schlafen": {
    "name": "Schlafen",
    "punkt": [
-    -3.4,
+    -4.0,
     1.62,
-    -6.15
+    -6.9
    ],
-   "gier": 128,
+   "gier": 118,
    "nick": -7,
-   "mitte": 128,
+   "mitte": 118,
    "bild": null,
    "maske": null,
+   "hochkant": {
+    "gier": 123,
+    "nick": -12
+   },
    "wege": [
     {
      "raum": "wohnen",

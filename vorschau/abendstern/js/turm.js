@@ -27,15 +27,16 @@ const richtung = (s, q) => [s.s * q.nx, 0, s.s * q.nz];
 /* ---------- Materialien ---------- */
 const steinMat = () => new THREE.ShaderMaterial({ uniforms: Object.assign({}, U, TU), side: THREE.DoubleSide, vertexShader: VERT, fragmentShader: /* glsl */`
   varying vec3 vW, vN; varying vec2 vU; varying vec2 vA; uniform float uEtage, uGlanz; ${GLSL_RAUSCH} ${GLSL_NEBEL} ${GLSL_LICHT}
+  /* vU.y begrenzt: am Plattenrand rechnet die Kantenglättung sonst außerhalb der Fläche weiter, das gab weiße Striche */
   /* vA.x: 0 Wandschale, 1 Deckenkante (Stirn), 2 Untersicht, 3 Oberseite, 4 Lichtlinie.  vA.y: Schale*100+Etage */
   void main(){ vec3 n=normalize(vN), V=cameraPosition-vW; float D=length(V); V/=D; if(!gl_FrontFacing) n=-n;
     vec3 st=texture2D(tRausch,vU*vec2(.05,.05)).rgb, fein=texture2D(tRausch,vU*.7+vW.y*.1).rgb; vec3 a=mix(vec3(.76,.72,.655),vec3(.86,.83,.77),st.r)*(.90+.20*st.g*fein.r);
     float et=vA.y; float wahl=uGlanz*(1.-step(.5,abs(et-uEtage)));
     if(vA.x<.5){ /* große Platten mit Fugen, sanfte senkrechte Kannelur */ vec2 z=vU/vec2(1.55,4.2); vec2 w=max(fwidth(vU),1e-4); vec2 f=abs(fract(z)-.5)*vec2(1.55,4.2); vec2 k=(smoothstep(vec2(.775,2.1)-.018-w,vec2(.775,2.1)-.004,f))*clamp(1.2-w*3.,0.,1.); a*=1.-.5*max(k.x*.7,k.y); a*=.95+.10*h2(floor(z+.5)); }
     vec3 L=turmLicht(vW,n); 
-    if(vA.x>.5&&vA.x<1.5) L+=vec3(1.,.74,.50)*(.30+.24*vU.y)*(1.+2.4*wahl);
-    if(vA.x>1.5&&vA.x<2.5) L+=vec3(1.,.58,.28)*(.18+.75*exp(-vU.y*1.3))*(1.+1.8*wahl);
-    if(vA.x>2.5&&vA.x<3.5) { a*=.75; L+=vec3(1.,.58,.28)*.55*exp(-vU.y*.9); }
+    if(vA.x>.5&&vA.x<1.5) L+=vec3(1.,.74,.50)*(.30+.24*clamp(vU.y,0.,1.))*(1.+2.4*wahl);
+    if(vA.x>1.5&&vA.x<2.5) L+=vec3(1.,.58,.28)*(.18+.75*exp(-max(vU.y,0.)*1.3))*(1.+1.8*wahl);
+    if(vA.x>2.5&&vA.x<3.5) { a*=.75; L+=vec3(1.,.58,.28)*.55*exp(-max(vU.y,0.)*.9); }
     vec3 R=reflect(-V,n); float f=.03+.5*pow(1.-max(dot(n,V),0.),5.); vec3 c=a*L*1.22+saum(R)*f*.8;
     if(vA.x>3.5) c=vec3(1.,.66,.36)*(1.05+3.4*wahl)*mix(1.,.7,smoothstep(60.,500.,D));
     vec4 N=nebel(vW); gl_FragColor=vec4(c*N.a+N.rgb,1.); }` });
