@@ -11,16 +11,9 @@
    "gier": 50,
    "nick": -3,
    "mitte": 50,
-   "bild": null,
-   "maske": null,
-   "blender": {
-    "ort": [
-     -1.5,
-     -1.9,
-     1.62
-    ],
-    "blick_grad": -40
-   },
+   "bild": "360/wohnen.webp",
+   "klein": "360/wohnen-klein.webp",
+   "maske": "360/wohnen-maske.webp",
    "wege": [
     {
      "raum": "kueche",
@@ -50,14 +43,6 @@
    "mitte": 148,
    "bild": null,
    "maske": null,
-   "blender": {
-    "ort": [
-     -5.4,
-     -0.6,
-     1.62
-    ],
-    "blick_grad": 58
-   },
    "wege": [
     {
      "raum": "wohnen",
@@ -87,14 +72,6 @@
    "mitte": 128,
    "bild": null,
    "maske": null,
-   "blender": {
-    "ort": [
-     -3.4,
-     6.15,
-     1.62
-    ],
-    "blick_grad": 38
-   },
    "wege": [
     {
      "raum": "wohnen",
@@ -119,14 +96,6 @@
    "mitte": 152,
    "bild": null,
    "maske": null,
-   "blender": {
-    "ort": [
-     2.75,
-     6.0,
-     1.62
-    ],
-    "blick_grad": 62
-   },
    "wege": [
     {
      "raum": "wohnen",
@@ -151,14 +120,6 @@
    "mitte": 30,
    "bild": null,
    "maske": null,
-   "blender": {
-    "ort": [
-     -6.2,
-     -10.5,
-     1.62
-    ],
-    "blick_grad": -60
-   },
    "hochkant": {
     "gier": 37,
     "nick": -14

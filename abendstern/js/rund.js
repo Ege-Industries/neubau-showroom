@@ -17,13 +17,16 @@ export class Rund {
   /* Fenster durchsichtig: dahinter läuft die echte Stadt weiter */
   offen(n) { return !!this.bilder.get(n)?.k; }
   da(n) { return !!this.bilder.get(n)?.t; }
+  breit(n) { return this.bilder.get(n)?.breit || 0; }
   /* höchstens zwei Bilder gleichzeitig auf der Grafikkarte: das aktuelle und das nächste */
   async laden(n, behalte) {
     if (!this.hat(n) || this.bilder.has(n)) return; const e = {}; this.bilder.set(n, e);
     try { const hol = async (url, grau) => { const a = await fetch(url); if (!a.ok) throw new Error(a.status + ' ' + url); let b = await createImageBitmap(await a.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const M = this.r.capabilities.maxTextureSize; if (b.width > M) b = await createImageBitmap(b, { resizeWidth: M, resizeHeight: M / 2, resizeQuality: 'high' });
         const t = new THREE.Texture(b); if (grau) t.format = THREE.RedFormat; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; t.userData.breit = b.width; this.r.initTexture(t); b.close?.(); return t; };
-      const { bild, maske } = this.R[n], [t, k] = await Promise.all([hol(bild), maske ? hol(maske, true) : null]); e.breit = t.userData.breit; e.k = k; e.t = t;
+      const { bild, klein, maske } = this.R[n], weg = () => this.bilder.get(n) !== e, [t, k] = await Promise.all([hol(klein || bild), maske ? hol(maske, true) : null]); if (weg()) { t.dispose(); k?.dispose(); return; } e.breit = t.userData.breit; e.k = k; e.t = t;
       for (const [q, v] of this.bilder) if (q !== n && q !== behalte && v.t) { v.t.dispose(); v.k?.dispose(); this.bilder.delete(q); }
+      /* erst die kleine Fassung, damit das Bild bei der Ankunft sicher da ist, dann scharf nachladen */
+      if (klein) try { const g = await hol(bild); if (weg()) g.dispose(); else { t.dispose(); e.breit = g.userData.breit; e.t = g; } } catch (x) { console.warn('360 groß', n, x); }
     } catch (x) { e.fehler = true; console.error('360', n, x); }
   }
   /* gier, nick, fov wie die Kamera; m: Deckkraft; mass: die Wohnung wird nach oben hin etwas schmaler, das Bild zieht mit */

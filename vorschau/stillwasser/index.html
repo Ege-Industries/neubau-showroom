@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Stillwasser: neun Wohnungen am Mustersee (Musterprojekt)</title>
+<meta name="description" content="Musterprojekt, frei erfunden: Etage am Haus antippen, Grundriss von oben ansehen und durch jedes Zimmer schauen.">
+<meta name="theme-color" content="#0f1a20">
+<link rel="preload" href="fonts/marcellus.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/villa.css">
+</head>
+<body data-ort="see">
+<div class="buehne" id="buehne">
+  <div class="bild" id="bild">
+    <img class="lage" id="lSee" alt="Drei Häuser am See in der Abendstimmung" decoding="async">
+    <img class="lage" id="lHaus" alt="Haus 2 mit drei Etagen und großen Fenstern zum See" decoding="async">
+    <img class="lage" id="lTag" alt="" decoding="async">
+    <img class="lage" id="lAbend" alt="" decoding="async">
+    <img class="lage" id="lAnk" alt="Blick vom Steg auf Haus 2" decoding="async">
+    <video class="lage" id="film" muted playsinline preload="none" aria-hidden="true"></video>
+    <svg class="flaechen" id="flaechen" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg class="zimmer" id="zimmer" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="punkte" id="punkte"></div>
+  </div>
+  <div class="dunst" aria-hidden="true"></div>
+</div>
+
+<header class="kopf">
+  <button class="marke" id="marke" type="button"><b>Stillwasser</b><span id="wo">Haus 2 am Mustersee</span></button>
+  <button class="knopf hell" id="termin" type="button">Besichtigung anfragen</button>
+</header>
+
+<section class="anfang" id="anfang">
+  <h1>Wohnen, wo das Wasser still wird.</h1>
+  <p>Drei Häuser, neun Wohnungen, jede über eine ganze Etage.</p>
+  <button class="knopf warm" id="los" type="button">Haus 2 ansehen</button>
+</section>
+
+<p class="tipp" id="tipp">Etage am Haus antippen</p>
+
+<aside class="karte" id="karte" hidden>
+  <div class="k-plan" id="kPlan"></div>
+  <div class="k-text"><b id="kName"></b><span id="kSatz"></span></div>
+  <span class="k-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.500 18.500 12 13 17.500"/></svg></span>
+</aside>
+
+<nav class="lift" id="lift" aria-label="Etage wählen"></nav>
+
+<aside class="raeume" id="raeume" hidden>
+  <div class="r-kopf"><b id="rName"></b><span id="rFakten"></span></div>
+  <ol id="rListe"></ol>
+</aside>
+
+<div class="zeit" id="zeit" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3v2.200M12 18.800V21M3 12h2.200M18.800 12H21M5.600 5.600l1.600 1.600M16.800 16.800l1.600 1.600M5.600 18.400l1.600-1.600M16.800 7.200l1.600-1.600"/></svg>
+  <input type="range" id="regler" min="0" max="100" value="100" aria-label="Tageszeit">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.300A8 8 0 0 1 9.700 4.500a8 8 0 1 0 9.800 9.800z"/></svg>
+  <output id="uhr">21:10</output>
+</div>
+
+<div class="ankommen" id="ankommen" hidden></div>
+
+<div class="raum" id="raum" role="dialog" aria-modal="true" aria-labelledby="raumName" hidden>
+  <div class="raum-karte" id="raumKarte">
+    <div class="raum-bild" id="raumBild"></div>
+    <div class="kompass" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path id="nadel" d="M20 20 11 4.500a18 18 0 0 1 18 0z"/><circle class="ich" cx="20" cy="20" r="2.200"/></svg><b id="grad">0° N</b></div>
+    <button class="zu" id="raumZu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <p class="ziehen" id="ziehen">Ziehen zum Umsehen</p>
+    <div class="raum-fuss"><div><h2 id="raumName"></h2><p id="raumSatz"></p></div><button class="knopf rand" id="weiter" type="button"></button></div>
+  </div>
+</div>
+
+<dialog class="anfrage" id="anfrage">
+  <form method="dialog" id="formular">
+    <h2>Besichtigung anfragen</h2>
+    <p id="fWohnung"></p>
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>Telefon<input name="tel" type="tel" autocomplete="tel" required></label>
+    <div class="f-knoepfe"><button class="knopf rand" type="button" id="fZu">Abbrechen</button><button class="knopf warm" type="submit">Anfragen</button></div>
+    <small>Musterprojekt: Ihre Angaben werden nicht gesendet.</small>
+  </form>
+  <div class="danke" id="danke" hidden><h2>So kommt es beim Bauträger an.</h2><p id="dankeText"></p><button class="knopf warm" type="button" id="dankeZu">Zurück zum Haus</button></div>
+</dialog>
+
+<p class="muster">Musterprojekt von <a href="https://neubaublick.de/">Neubaublick</a>, frei erfunden</p>
+<script type="module" src="js/seite.js"></script>
+</body>
+</html>

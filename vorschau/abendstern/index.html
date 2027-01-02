@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Abendstern, Musterhafen</title>
 <meta name="robots" content="noindex"><meta name="theme-color" content="#16202f"><meta name="description" content="Wohnturm Abendstern in Musterhafen. Etage wählen, hineinfliegen und durch die Wohnung gehen. Musterprojekt, frei erfunden.">
-<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/turm.css">
+<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="wohnung.bin" as="fetch" crossorigin><link rel="modulepreload" href="../../vendor/three/build/three.module.min.js"><link rel="modulepreload" href="js/stadt.js"><link rel="modulepreload" href="js/turm.js"><link rel="modulepreload" href="js/wohnung.js"><link rel="modulepreload" href="js/bedienung.js"><link rel="stylesheet" href="css/turm.css"><link rel="stylesheet" href="css/eingang.css">
 <script>if(location.search.includes('test')){window.__K=[];for(const k of ['error','warn']){const a=console[k];console[k]=(...x)=>{__K.push(k+' '+x.map(String).join(' ').slice(0,900));a(...x)}}}</script>
 <script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/addons/"}}</script></head>
 <body data-modus="turm"><canvas id="bild" aria-label="Wohnturm Abendstern in der Abenddämmerung"></canvas>
+<div id="vorhang" aria-hidden="true"><picture><source media="(max-aspect-ratio: 799/1000)" srcset="img/eingang-dunkel-hoch.webp"><img src="img/eingang-dunkel-quer.webp" alt="" decoding="async" fetchpriority="high"></picture><div class="licht"><div class="gegen"><picture><source media="(max-aspect-ratio: 799/1000)" srcset="img/eingang-licht-hoch.webp"><img src="img/eingang-licht-quer.webp" alt="" decoding="async" fetchpriority="high"></picture></div></div></div>
+<div id="lade" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Ansicht wird geladen"><span id="ladetext">Die Lichter gehen an</span><i></i></div>
 <header id="marke" class="lage"><b>Abendstern</b><span>Musterhafen</span></header>
 <div id="muster" class="lage">Musterprojekt, frei erfunden</div>
-<button id="schild" type="button"><b>Etage 21 West</b><span>frei</span></button>
+<button id="schild" type="button"><b>Etage 21 West</b><small></small><span>frei</span></button>
 <section id="wahl" class="lage aussen"><h1>Etage wählen und hineinfliegen</h1><p id="hilfe"></p><button id="hinein" class="knopf" type="button" disabled>Wohnung wird geladen</button></section>
 <nav id="ansichten" class="lage aussen" aria-label="Ansichten"><button type="button" data-ansicht="stadt" aria-pressed="false">Über der Stadt</button><button type="button" data-ansicht="ganz" aria-pressed="true">Ganzer Turm</button><button type="button" data-ansicht="fuss" aria-pressed="false">Am Fuß</button></nav>
-<div id="punkte" class="innen"></div>
+<button id="zettel" class="innen" type="button" tabindex="-1"></button>
 <section id="drin" class="lage innen"><div id="raum">Wohnen</div><p id="hilfe2"></p><p id="hilfe3"></p><p id="hilfe4">Beispielbild, dieser Raum wird noch berechnet.</p><nav id="raeume" aria-label="Räume"><button type="button" data-raum="wohnen">Wohnen</button><button type="button" data-raum="kueche">Küche</button><button type="button" data-raum="schlafen">Schlafen</button><button type="button" data-raum="bad">Bad</button><button type="button" data-raum="balkon">Balkon</button></nav></section>
 <button id="hinaus" class="lage innen" type="button">Zurück zum Turm</button>
 <div id="karte" class="lage innen"><canvas aria-label="Grundriss mit Standort"></canvas></div>
-<div id="vorhang"><b>Abendstern</b><span id="lade">Die Stadt wird beleuchtet</span></div>
-<script type="module" src="js/haupt.js"></script></body></html>
+<script type="module" src="js/eingang.js"></script><script type="module" src="js/haupt.js"></script></body></html>

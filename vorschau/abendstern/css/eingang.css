@@ -1,0 +1,17 @@
+/* Einstieg, liegt zwischen 3D-Bild und Bedienung */
+:root{--p:0}
+#vorhang{position:fixed;inset:0;z-index:0;overflow:hidden;background:#16202f;transition:opacity .9s ease-in-out,visibility .9s}
+#vorhang img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
+#vorhang .licht,#vorhang .gegen{position:absolute;left:0;right:0;transition:transform 1.15s cubic-bezier(.3,.1,.25,1);will-change:transform}
+#vorhang .licht{top:-28%;height:128%;overflow:hidden;transform:translateY(calc((1 - var(--p))*100%));-webkit-mask-image:linear-gradient(to bottom,transparent,#000 21.800%);mask-image:linear-gradient(to bottom,transparent,#000 21.800%)}
+#vorhang .gegen{top:0;height:100%;transform:translateY(calc((1 - var(--p))*-100%))}#vorhang .gegen img{top:21.875%;height:78.125%}
+#lade{position:fixed;left:var(--rand);bottom:calc(var(--unten) + 4px);z-index:3;width:min(300px,calc(100vw - 2*var(--rand)));transition:opacity .45s,visibility .45s}
+#ladetext{font-size:15.5px;color:var(--elfenbein)}#lade i{display:block;height:2px;margin-top:12px;background:rgba(243,234,217,.22);overflow:hidden}
+#lade i::after{content:"";display:block;height:100%;background:var(--messing);transform-origin:left;transform:scaleX(var(--p));transition:transform 1.15s cubic-bezier(.3,.1,.25,1)}
+.bereit #vorhang,.bereit #lade{opacity:0;visibility:hidden}
+/* Bedienung kommt nacheinander herein */
+body:not(.bereit) .aussen{opacity:0!important;visibility:hidden;transform:translateY(18px)}.aussen{transition:opacity .9s .55s,visibility .6s,transform 1s .55s cubic-bezier(.2,.7,.2,1)}#ansichten.aussen{transition-delay:.85s,0s,.85s}
+.da .aussen{transition:opacity .6s,visibility .6s}
+body:not(.bereit) #schild{opacity:0!important}
+.halt #lade{opacity:1;visibility:visible;width:min(420px,calc(100vw - 2*var(--rand)))}.halt #lade i{display:none}.halt #vorhang{opacity:1;visibility:visible}
+@media (max-width:760px){#lade{bottom:calc(var(--unten) + 54px);width:calc(100vw - 2*var(--rand))}}

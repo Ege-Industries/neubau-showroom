@@ -1,0 +1,113 @@
+/* STILLWASSER (Musterprojekt). Bühne in Bildschirmgröße, Bilder aus einem Blender-Modell. Farben aus dem Bild: Seegrund, Uferstein, Fensterlicht. */
+@font-face { font-family: Marcellus; src: url(../fonts/marcellus.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: Albert; src: url(../fonts/albert.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+:root { --grund: #0f1a20; --tief: #16252d; --stein: #f3ece0; --matt: #b9c3c4; --licht: #f0b46c; --licht2: #ffd9a6; --linie: rgba(243, 236, 224, .2); --rand: clamp(16px, 2.4vw, 36px); --kurve: cubic-bezier(.22, .8, .24, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--grund); color: var(--stein); font: 400 16px/1.45 Albert, "Avenir Next", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+button, input { font: inherit; color: inherit; } button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; } p, h1, h2, ol { margin: 0; padding: 0; } [hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--licht2); outline-offset: 3px; }
+h1, h2 { font: 400 1em/1.08 Marcellus, Georgia, serif; text-wrap: balance; }
+
+/* Bühne: #bild liegt immer genau über dem Bildausschnitt, Punkte und Flächen rechnen in Bildanteilen */
+.buehne { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
+.bild { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s linear; pointer-events: none; user-select: none; }
+.lage.an { opacity: 1; } .lage.sofort { transition: none; }
+.dunst { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(15, 26, 32, .78), rgba(15, 26, 32, 0) 19%, rgba(15, 26, 32, 0) 62%, rgba(15, 26, 32, .72)); }
+[data-ort=etage] .dunst { background: linear-gradient(180deg, rgba(15, 26, 32, .6), rgba(15, 26, 32, 0) 15%, rgba(15, 26, 32, 0) 82%, rgba(15, 26, 32, .6)); }
+.flaechen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; visibility: hidden; }
+[data-ort=haus] .flaechen { visibility: visible; }
+.flaechen polygon { fill: var(--licht2); fill-opacity: 0; stroke: #fff; stroke-width: 1.8px; stroke-opacity: 0; vector-effect: non-scaling-stroke; stroke-linejoin: round; cursor: pointer; transition: fill-opacity .22s, stroke-opacity .22s; }
+.flaechen polygon.an { fill-opacity: .3; stroke-opacity: .95; }
+
+/* Kopf */
+.kopf { position: fixed; z-index: 5; left: 0; right: 0; top: 0; padding: calc(18px + env(safe-area-inset-top)) var(--rand) 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.kopf > * { pointer-events: auto; }
+.marke b { display: block; font: 400 25px/1 Marcellus, Georgia, serif; } .marke span { display: block; margin-top: 5px; font-size: 14px; color: #dbe0dd; }
+.knopf { min-height: 46px; padding: 0 20px; border-radius: 4px; font-weight: 600; font-size: 15.5px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, color .2s; }
+.hell { background: var(--stein); color: #16252d; } .warm { background: var(--licht); color: #1d1509; } .rand { box-shadow: inset 0 0 0 1px var(--linie); }
+@media (hover: hover) { .hell:hover { background: #fff; } .warm:hover { background: var(--licht2); } .rand:hover { background: rgba(243, 236, 224, .1); } }
+
+/* Anfang */
+.anfang { position: fixed; z-index: 4; left: var(--rand); bottom: calc(var(--rand) + 22px); max-width: 560px; transition: opacity .35s, visibility .35s; }
+.anfang h1 { font-size: clamp(36px, 4.3vw, 62px); } .anfang p { margin: 14px 0 24px; font-size: 18px; color: #e2ddd2; }
+body:not([data-ort=see]) .anfang { opacity: 0; visibility: hidden; }
+.tipp { position: fixed; z-index: 4; left: 50%; bottom: calc(var(--rand) + 24px); transform: translateX(-50%); padding: 11px 18px; border-radius: 4px; background: rgba(15, 26, 32, .8); font-weight: 500; opacity: 0; transition: opacity .3s .2s; pointer-events: none; }
+[data-ort=haus] .tipp { opacity: 1; } .karte:not([hidden]) ~ .tipp, .hatkarte .tipp { opacity: 0 !important; }
+
+/* Etagenkarte neben dem Haus */
+.karte { position: fixed; z-index: 6; width: 268px; border-radius: 6px; overflow: hidden; background: var(--grund); pointer-events: none; animation: auf .28s var(--kurve); }
+@keyframes auf { from { opacity: 0; transform: translateX(-10px); } }
+.k-plan { height: 196px; background-size: cover; background-position: center; }
+.k-text { padding: 13px 54px 15px 15px; } .k-text b { display: block; font: 400 21px/1.15 Marcellus, Georgia, serif; } .k-text span { font-size: 14px; line-height: 1.35; display: block; margin-top: 3px; color: var(--matt); }
+.k-pfeil { position: absolute; right: 14px; bottom: 18px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--licht); } svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .k-pfeil svg { width: 18px; color: #1d1509; }
+
+/* Aufzug: Etagen übereinander wie im Haus */
+.lift { position: fixed; z-index: 5; left: calc(var(--rand) - 6px); top: 50%; transform: translateY(-50%); display: grid; gap: 2px; padding: 6px 8px 6px 4px; border-radius: 6px; background: rgba(15, 26, 32, .62); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+[data-ort=etage] .lift, [data-ort=haus] .lift, [data-ort=ankommen] .lift { opacity: 1; visibility: visible; }
+.lift button { min-height: 46px; padding: 0 16px 0 14px; display: flex; align-items: center; gap: 11px; color: #dfe2dc; font-weight: 500; position: relative; }
+.lift i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; flex: none; } .lift .an { color: var(--licht2); } .lift .an i { background: var(--licht); box-shadow: 0 0 0 4px rgba(240, 180, 108, .25); }
+.lift button + button::before { content: ""; position: absolute; left: 18.5px; top: -13px; height: 24px; width: 1px; background: var(--linie); }
+@media (hover: hover) { .lift button:hover { color: #fff; } }
+
+/* Punkte im Grundriss */
+.punkte { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s; } [data-ort=etage]:not(.fahrt) .punkte { opacity: 1; visibility: visible; }
+.punkt { position: absolute; pointer-events: auto; transform: translate(-50%, -50%); z-index: 1; min-height: 44px; display: grid; place-items: center; }
+.punkt u { display: block; text-decoration: none; padding: 7px 14px 8px; border-radius: 4px; font-size: 15.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; background: rgba(15, 26, 32, .78); transition: background .2s, color .2s; }
+.punkt.an { z-index: 3; } .punkt.an u { background: var(--licht); color: #1d1509; } .punkt:disabled { cursor: default; } .punkt:disabled u { opacity: .72; }
+/* Räume: leicht umrandet, beim Darüberfahren oder Antippen wird der ganze Raum hell */
+.zimmer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity .3s; } [data-ort=etage]:not(.fahrt) .zimmer { opacity: 1; visibility: visible; }
+.zimmer g { pointer-events: none; } .zimmer .offen { pointer-events: auto; cursor: pointer; }
+.zimmer polygon { fill: var(--licht2); fill-opacity: 0; stroke: none; transition: fill-opacity .25s; } .zimmer .an polygon, .zimmer .offen:active polygon { fill-opacity: .3; }
+.punkt .vor { position: absolute; left: 50%; bottom: 44px; width: 216px; margin-left: -108px; border-radius: 6px; overflow: hidden; background: var(--grund); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .25s var(--kurve), visibility .2s; pointer-events: none; }
+.punkt.an .vor { opacity: 1; visibility: visible; transform: none; } .punkt.unten .vor { bottom: auto; top: 44px; }
+.vor span { display: block; padding: 9px 12px 11px; font-size: 14px; line-height: 1.3; } .vor strong { display: block; font: 400 17px/1.2 Marcellus, Georgia, serif; } .vor em { display: block; height: 122px; background-size: auto 185%; background-repeat: repeat-x; }
+
+/* Räume rechts */
+.raeume { position: fixed; z-index: 5; right: var(--rand); top: 50%; transform: translateY(-50%); width: 276px; padding: 18px 18px 8px; border-radius: 6px; background: rgba(15, 26, 32, .74); transition: opacity .3s; } .fahrt .raeume, .fahrt .zeit { opacity: 0; pointer-events: none; }
+.r-kopf b { display: block; font: 400 28px/1.1 Marcellus, Georgia, serif; } .r-kopf span { display: block; margin: 6px 0 14px; color: #ccd3d2; font-size: 15px; }
+.raeume ol { list-style: none; } .raeume li { border-top: 1px solid var(--linie); }
+.raeume li button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto; align-items: center; font-variant-numeric: lining-nums tabular-nums; } .raeume li i { font-style: normal; color: var(--licht); font-weight: 600; } .raeume li small { font-size: 14px; color: var(--matt); } .raeume li button:disabled { cursor: default; color: #c6cccb; } .raeume li button:disabled i { color: var(--matt); } .raeume li button.an { color: var(--licht2); }
+
+/* Tageszeit */
+.zeit { position: fixed; z-index: 5; left: 50%; bottom: calc(var(--rand) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 18px; border-radius: 4px; background: rgba(15, 26, 32, .84); transition: opacity .3s; } .zeit svg { width: 21px; flex: none; color: var(--licht2); } .zeit output { min-width: 44px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; text-align: right; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 220px; height: 44px; margin: 0; background: none; cursor: pointer; } input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #e9eef0, var(--licht) 62%, #47618a); } input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #e9eef0, var(--licht) 62%, #47618a); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; border-radius: 50%; background: var(--stein); border: 0; } input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--stein); border: 0; }
+
+/* 360-Grad-Raum */
+.raum { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(9, 16, 20, .78); animation: hell .25s linear; } @keyframes hell { from { opacity: 0; } }
+.raum-karte { position: relative; width: min(1180px, calc(100vw - 2 * var(--rand))); height: min(760px, calc(100dvh - 2 * var(--rand))); display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: var(--grund); transform-origin: var(--ox, 50%) var(--oy, 50%); animation: wachs .42s var(--kurve); } @keyframes wachs { from { opacity: 0; transform: scale(.35); } }
+.raum-bild { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #241d16 center / cover; }
+.r360 { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; outline: 0; opacity: 0; transition: opacity .4s; } .da .r360 { opacity: 1; } .r360:active { cursor: grabbing; } .r360:focus-visible { box-shadow: inset 0 0 0 3px var(--licht2); }
+.r360-punkt { position: absolute; left: 0; top: 0; min-height: 44px; display: grid; place-items: center; white-space: nowrap; } .r360-punkt i { display: none; } .r360-punkt span { padding: 7px 14px 8px; border-radius: 4px; font-size: 15.5px; font-weight: 600; line-height: 1.2; background: rgba(15, 26, 32, .78); transition: background .2s, color .2s; } .r360-punkt span::after { content: " →"; } .r360-punkt:hover span { background: var(--licht); color: #1d1509; }
+.kompass { position: absolute; left: 16px; top: 16px; display: flex; align-items: center; gap: 11px; padding: 7px 14px 7px 7px; border-radius: 30px; background: rgba(15, 26, 32, .8); pointer-events: none; font-variant-numeric: tabular-nums lining-nums; } .kompass svg { width: 42px; height: 42px; display: block; } .kompass circle { stroke: var(--linie); } .kompass path { fill: var(--licht); stroke: none; opacity: .85; } .kompass .ich { fill: var(--stein); stroke: none; } .kompass b { min-width: 4.3em; font-weight: 600; }
+.zu { position: absolute; right: 14px; top: 14px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgba(15, 26, 32, .8); } .zu svg { width: 22px; }
+.ziehen { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); padding: 8px 15px; border-radius: 4px; background: rgba(15, 26, 32, .8); font-size: 15px; transition: opacity .4s; pointer-events: none; white-space: nowrap; } .gezogen ~ .ziehen { opacity: 0; }
+.raum-fuss { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 20px 18px; } .raum-fuss h2 { font-size: 27px; } .raum-fuss p { margin-top: 4px; color: #ccd3d2; }
+
+.kopf, .muster, .dunst { transition: opacity .3s; } .ganz .kopf, body.ganz[data-ort] .lift, .ganz .muster, .ganz .dunst { opacity: 0; pointer-events: none; } .ganz .kopf > * { pointer-events: none; }
+.ganz .raum { background: none; animation: none; } .ganz .raum-karte { width: 100vw; height: 100dvh; border-radius: 0; background: none; animation: none; } .ganz .raum-bild { background: none; } .ganz .raum-fuss { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px var(--rand) 26px; background: linear-gradient(180deg, rgba(15, 26, 32, 0), rgba(15, 26, 32, .82)); pointer-events: none; animation: hell .5s .3s linear backwards; } .ganz .raum-fuss button { pointer-events: auto; background: rgba(15, 26, 32, .7); } .ganz .kompass { left: var(--rand); } .ganz .zu { right: var(--rand); }
+
+/* Ankommen */
+.ankommen { position: fixed; z-index: 5; right: var(--rand); left: var(--rand); bottom: calc(var(--rand) + 14px); display: grid; grid-template-columns: minmax(200px, 1fr) repeat(3, minmax(0, 230px)); gap: 14px; align-items: end; } .ankommen h2 { font-size: clamp(30px, 3.2vw, 46px); } .ankommen button { border-radius: 6px; overflow: hidden; background: var(--grund); } .ankommen button em { display: block; height: 118px; background-size: cover; background-position: center; } .ankommen button span { display: block; padding: 10px 14px 13px; font: 400 18px/1.2 Marcellus, Georgia, serif; }
+
+/* Anfrage */
+.anfrage { width: min(430px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 8px; background: var(--stein); color: #17242b; } .anfrage::backdrop { background: rgba(9, 16, 20, .7); } .anfrage h2 { font-size: 28px; } .anfrage p { margin: 8px 0 16px; } .anfrage label { display: block; margin-bottom: 13px; font-size: 14.5px; font-weight: 600; } .anfrage input { display: block; width: 100%; height: 48px; margin-top: 5px; padding: 0 13px; border: 1px solid #b7b3a8; border-radius: 4px; background: #fff; font-size: 17px; font-weight: 400; }
+.f-knoepfe { display: flex; gap: 10px; justify-content: flex-end; margin: 18px 0 12px; } .anfrage .rand { box-shadow: inset 0 0 0 1px #b7b3a8; } .anfrage small { display: block; color: #55605f; font-size: 13.5px; }
+.muster { position: fixed; z-index: 3; right: var(--rand); bottom: calc(7px + env(safe-area-inset-bottom)); font-size: 12.5px; color: #c9cfcc; } .muster a { color: inherit; }
+
+/* Handy: oben das Haus, darunter feste Bedienfläche */
+@media (max-width: 760px) {
+  .kopf { padding-top: calc(12px + env(safe-area-inset-top)); } .marke b { font-size: 22px; } .marke span { font-size: 13px; } .kopf .knopf { min-height: 44px; padding: 0 14px; font-size: 14.5px; }
+  .anfang { right: var(--rand); bottom: calc(36px + env(safe-area-inset-bottom)); } .anfang h1 { font-size: 37px; } .anfang p { font-size: 17px; margin: 10px 0 18px; } .anfang .knopf { width: 100%; min-height: 52px; }
+  .dunst { background: linear-gradient(180deg, rgba(15, 26, 32, .6), rgba(15, 26, 32, 0) 16%, rgba(15, 26, 32, 0) 52%, rgba(15, 26, 32, .88)); } [data-ort=haus] .dunst, [data-ort=etage] .dunst { background: linear-gradient(180deg, var(--grund) 42px, rgba(15, 26, 32, 0) 128px, rgba(15, 26, 32, 0) calc(var(--unter) - 90px), var(--grund) calc(var(--unter) - 4px)); }
+  .lift { padding: 0; background: none; left: var(--rand); right: var(--rand); top: auto; bottom: calc(30px + env(safe-area-inset-bottom)); transform: none; grid-template-columns: 1fr 1.27fr 1.17fr 1.05fr; gap: 4px; } .lift button { justify-content: center; min-height: 50px; padding: 0 2px; font-size: clamp(12px, 3.3vw, 14px); border-radius: 4px; background: var(--tief); text-align: center; line-height: 1.15; } .lift i, .lift button + button::before { display: none; } .lift .an { background: var(--licht); color: #1d1509; }
+  .tipp { top: calc(var(--unter) + 6px); bottom: auto; background: none; padding: 0; white-space: nowrap; font-size: 17px; }
+  .raeume { padding: 0; background: none; left: var(--rand); right: var(--rand); width: auto; top: calc(var(--unter) + 14px); transform: none; bottom: calc(88px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; } .r-kopf { display: none; } .raeume ol { overflow: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; } .raeume li button { min-height: 44px; font-size: 14.5px; line-height: 1.15; grid-template-columns: 1fr; } .raeume li small { display: none; }
+  .zeit { top: calc(var(--unter) - 40px); bottom: auto; height: 46px; padding: 0 14px; gap: 9px; } input[type=range] { width: 150px; }
+  .punkt .vor { display: none; } .punkt u { font-size: 14px; padding: 6px 11px 7px; } .raeume li.nurname { display: none; }
+  .raum-karte { width: 100vw; height: 100dvh; border-radius: 0; } .kompass { top: calc(14px + env(safe-area-inset-top)); } .zu { top: calc(13px + env(safe-area-inset-top)); } .ziehen { top: auto; bottom: 138px; } .raum-fuss { padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); gap: 12px; } .raum-fuss h2 { font-size: 23px; } .raum-fuss p { font-size: 14.5px; line-height: 1.3; }
+  .ankommen { grid-template-columns: repeat(3, 1fr); gap: 8px; bottom: calc(92px + env(safe-area-inset-bottom)); } .ankommen h2 { grid-column: 1 / -1; margin-bottom: 4px; } .ankommen button em { height: 76px; } .ankommen button span { padding: 7px 9px 10px; font-size: 15px; }
+  .muster { left: 0; right: 0; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }

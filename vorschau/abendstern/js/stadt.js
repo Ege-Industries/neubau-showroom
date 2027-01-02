@@ -10,8 +10,12 @@ const landPoly = [...kueste, [3300, -3300], [-3300, -3300]], gegenPoly = [...geg
 function drin(poly, x, z) { let i = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const [xa, za] = poly[a], [xb, zb] = poly[b]; if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) i = !i; } return i; }
 function abstand(linie, x, z) { let m = 1e9; for (let i = 0; i < linie.length - 1; i++) { const [ax, az] = linie[i], [bx, bz] = linie[i + 1], dx = bx - ax, dz = bz - az, t = klemm(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), e = (x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2; if (e < m) m = e; } return Math.sqrt(m); }
 /* grobes Raster mit Vorzeichen-Abstand zur Küste (für schnelle Abfragen) */
-const RA = 50, RN = 128; const raster = new Float32Array(RN * RN);
-for (let j = 0; j < RN; j++) for (let i = 0; i < RN; i++) { const x = (i - RN / 2) * RA, z = (j - RN / 2) * RA; const l = drin(landPoly, x, z), g = !l && drin(gegenPoly, x, z); raster[j * RN + i] = (l || g ? 1 : -1) * Math.min(abstand(kueste, x, z), abstand(gegen, x, z)); }
+const RA = 50, RN = 128; let raster = new Float32Array(RN * RN);
+/* Küstenraster und Straßenkarten liegen fertig gerechnet in karten/. Im Gerät gerechnet waren sie 90 % der Ladezeit. Fehlt eine Datei, wird wie früher gerechnet. */
+const KARTEN = new URL('../karten/', import.meta.url), hole = n => fetch(new URL(n, KARTEN)).then(a => { if (!a.ok) throw new Error(n + ' ' + a.status); return a; });
+const kartenbild = async n => { const b = new Image(); b.decoding = 'async'; b.src = new URL(n + '.webp', KARTEN).href; await b.decode(); return b; };
+export const karten = Promise.all(['fern-klein', handy ? 'nah-klein' : 'nah'].map(kartenbild)).catch(() => null);   // lädt sofort mit
+try { raster = new Float32Array(await (await hole('land.bin')).arrayBuffer()); } catch { for (let j = 0; j < RN; j++) for (let i = 0; i < RN; i++) { const x = (i - RN / 2) * RA, z = (j - RN / 2) * RA; const l = drin(landPoly, x, z), g = !l && drin(gegenPoly, x, z); raster[j * RN + i] = (l || g ? 1 : -1) * Math.min(abstand(kueste, x, z), abstand(gegen, x, z)); } }
 export function land(x, z) { const u = klemm(x / RA + RN / 2, 0, RN - 1.01), v = klemm(z / RA + RN / 2, 0, RN - 1.01), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = j * RN + i; return misch(misch(raster[q], raster[q + 1], a), misch(raster[q + RN], raster[q + RN + 1], a), b); }
 
 /* ---------- Straßen ---------- */
@@ -25,6 +29,12 @@ const alleeX = z => { const t = klemm((-78 - z) / 3000, 0, 1); return Math.sin(t
 const WEIT = handy ? 1900 : 2900;
 
 /* ---------- Karten: Straßen / Pflaster / Grün / Schein ---------- */
+const alsTextur = (d, N) => { const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = handy ? 4 : 12; t.needsUpdate = true; return t; };
+/* fertiges Bild: vier graue Felder (Straße, Pflaster / Grün, Schein) werden zu einer Textur mit vier Kanälen */
+function karteAus(b) {
+  const N = b.naturalWidth / 2, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), o = new Uint8Array(N * N * 4);
+  for (let k = 0; k < 4; k++) { g.drawImage(b, k % 2 * N, (k >> 1) * N, N, N, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; for (let i = 0, j = k; i < d.length; i += 4, j += 4) o[j] = d[i]; } c.width = c.height = 1; return alsTextur(o, N);
+}
 function karte(N, M, laternen) {
   const s = N / M, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.setTransform(s, 0, 0, s, N / 2, N / 2); return g; };
   const g = mk(), l = mk(); const pfad = (c, p, zu) => { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); if (zu) c.closePath(); };
@@ -48,7 +58,7 @@ function karte(N, M, laternen) {
   l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.fillStyle = '#000'; l.beginPath(); l.arc(0, 0, 151, 0, TAU); l.save(); l.clip(); l.fill(); l.globalCompositeOperation = 'lighter'; l.strokeStyle = '#fff'; for (const [b, a] of [[34, .05], [21, .11], [12, .22]]) { l.globalAlpha = a * 1.2; l.lineWidth = b; pfad(l, uferstrasse); l.stroke(); } l.restore(); l.globalCompositeOperation = 'lighter';
   for (const a of laternen) { if (Math.abs(a.x) > M / 2 + 30 || Math.abs(a.z) > M / 2 + 30) continue; const r = a.r || 24; l.globalAlpha = Math.min(1, a.k * .46); l.drawImage(q, a.x - r, a.z - r, r * 2, r * 2); }
   const A = g.getImageData(0, 0, N, N).data, B = l.getImageData(0, 0, N, N).data; for (let i = 0; i < A.length; i += 4) A[i + 3] = B[i];
-  const t = new THREE.DataTexture(new Uint8Array(A.buffer), N, N, THREE.RGBAFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = handy ? 4 : 12; t.needsUpdate = true; return t;
+  return alsTextur(new Uint8Array(A.buffer), N);
 }
 
 /* ---------- Hausformen (Einheitswürfel) ---------- */
@@ -120,7 +130,7 @@ export function punkte(liste, mat) {
 }
 
 /* ---------- Stadt bauen ---------- */
-export function baueStadt() {
+export function baueStadt(fertig) {
   const r = wuerfel(20270102), gruppe = new THREE.Group(), toepfe = FORMEN.map(() => []), laternen = [], lampen = [], warn = [];
   const ORANGE = [1, .32, .06], WARM = [1, .66, .34], WEISS = [.92, .95, 1];
   const laterne = (x, z, k, f = ORANGE, h = 9, r2 = 24) => { const d = Math.hypot(x, z); if (d > WEIT + 200) return; laternen.push({ x, z, k, r: r2 }); lampen.push({ x, y: h, z, f: f.map(v => v * k * 1.25), s: .26 }); };
@@ -172,7 +182,7 @@ export function baueStadt() {
   const pm = punktMat(), wm = punktMat(); wm.uniforms.uBlink = { value: 1 }; wm.uniforms.uHoehe = pm.uniforms.uHoehe;
   gruppe.add(punkte(lampen, pm), punkte(warn, wm));
   /* Karten: fern 6 km, nah 1 km */
-  U.tGlut.value = karte(handy ? 1024 : 2048, 6000, laternen); U.tNah = { value: karte(handy ? 1024 : 2048, 1000, laternen) };
+  U.tGlut.value = fertig ? karteAus(fertig[0]) : karte(handy ? 1024 : 2048, 6000, laternen); U.tNah = { value: fertig ? karteAus(fertig[1]) : karte(handy ? 1024 : 2048, 1000, laternen) };
   /* Verkehr */
   const wege = HAUPT.slice(0, 4).map(h => { const l = [0]; for (let i = 1; i < h.p.length; i++) l.push(l[i - 1] + Math.hypot(h.p[i][0] - h.p[i - 1][0], h.p[i][1] - h.p[i - 1][1])); return { p: h.p, l, L: l[l.length - 1], b: h.b }; });
   const autos = []; for (let i = 0; i < (handy ? 420 : 1300); i++) { const w = wege[r() < .5 ? 0 : 1 + Math.floor(r() * 3)], dir = r() < .5 ? 1 : -1; let s = r(); if (w === wege[0]) s = .28 + .5 * s; else if (w === wege[1]) s = s * s; else s = .2 + .6 * s; autos.push({ w, dir, s: s * w.L, v: r.von(9, 16), q: r.von(.16, .38) * w.b, k: 0 }); }
