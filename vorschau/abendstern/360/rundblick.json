@@ -70,8 +70,9 @@
    "gier": 118,
    "nick": -7,
    "mitte": 118,
-   "bild": null,
-   "maske": null,
+   "bild": "360/schlafen.webp",
+   "klein": "360/schlafen-klein.webp",
+   "maske": "360/schlafen-maske.webp",
    "hochkant": {
     "gier": 123,
     "nick": -12
