@@ -80,6 +80,9 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 [data-block="start"] .text{position:absolute;z-index:2;left:var(--rand);top:50%;transform:translateY(-58%);width:min(36vw,600px);pointer-events:none}
 [data-block="start"] h1{color:#fff;font-size:clamp(44px,4.6vw,84px);line-height:1.0;font-weight:650;letter-spacing:-.045em;margin-bottom:34px;text-wrap:balance}
 [data-block="start"] .text .knopf{pointer-events:auto;font-size:clamp(16px,1.12vw,21px);padding:1em 1.65em}
+[data-block="start"] .knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+[data-block="start"] .knopf.hell{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+[data-block="start"] .knopf.hell:hover{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px #fff}
 [data-block="start"] .hinweis{position:absolute;z-index:2;right:var(--rand);bottom:22px;display:flex;align-items:center;gap:8px;font-size:13px;color:#dfe5ef;opacity:0;transition:opacity 1s ease}
 [data-block="start"] .hinweis.an{opacity:1}
 [data-block="start"] .hinweis i{width:9px;height:9px;border-radius:50%;background:var(--frei);box-shadow:0 0 0 3px rgba(47,179,107,.22)}
@@ -95,7 +98,9 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
   [data-block="start"] .text{position:absolute;inset:0;transform:none;width:auto;padding:76px var(--rand) 26px;display:flex;flex-direction:column;justify-content:space-between}
   [data-block="start"] h1{font-size:clamp(32px,9vw,44px);line-height:1.04;margin:0;max-width:12em}
   [data-block="start"] .text .knopf{width:100%;padding:17px 20px}
-  [data-block="start"] .hinweis{left:var(--rand);right:auto;bottom:92px;font-size:12px}
+  [data-block="start"] .knoepfe{flex-direction:column;gap:8px}
+  [data-block="start"] .text .knopf.hell{padding:11px 20px;font-size:15px}
+  [data-block="start"] .hinweis{left:var(--rand);right:auto;bottom:146px;font-size:12px}
   @media (prefers-reduced-motion:no-preference){
     [data-block="start"] .text{animation:start-hoch-h .9s cubic-bezier(.2,.7,.2,1) both .1s}
     @keyframes start-hoch-h{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -105,13 +110,49 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 
 <!-- ===== Block: kaeufer (So sehen es Ihre Käufer) ===== -->
 <style>
-[data-block="kaeufer"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
-[data-block="kaeufer"] .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
-[data-block="kaeufer"] .karte img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%;height:auto;background:#dfe4da}
-[data-block="kaeufer"] .karte b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em;margin-top:16px}
-[data-block="kaeufer"] .karte span{display:block;color:var(--leise);font-size:16px;margin-top:4px}
-[data-block="kaeufer"] .musterhinweis{margin-top:26px;font-size:13px;color:var(--leise)}
-@media (max-width:760px){[data-block="kaeufer"] .drei{grid-template-columns:1fr;gap:26px;margin-top:30px}[data-block="kaeufer"] .karte img{aspect-ratio:16/9}}
+/* 02.01.2027: weicher Übergang aus dem Navy der Startbühne + drei Live-Beispiele als große, ganz klickbare Karten */
+[data-block="kaeufer"]{padding:calc(clamp(64px,9vw,120px) + 70px) 0 clamp(64px,9vw,120px);background:linear-gradient(#17244b 0,#43527a 40px,#c9cfd4 105px,var(--flaeche) 150px)}
+[data-block="kaeufer"] .unter{margin-top:14px;color:var(--leise);font-size:18px;max-width:40em}
+[data-block="kaeufer"] .schritte{display:flex;flex-wrap:wrap;gap:8px 10px;margin:22px 0 0;padding:0;list-style:none}
+[data-block="kaeufer"] .schritte li{font-size:14.5px;font-weight:550;background:#fff;border-radius:999px;padding:7px 14px 7px 12px;box-shadow:0 1px 0 var(--linie)}
+[data-block="kaeufer"] .schritte li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--frei);margin-right:8px;vertical-align:1px}
+[data-block="kaeufer"] .beispiele{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px;margin-top:34px}
+[data-block="kaeufer"] .bsp{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;text-decoration:none;color:var(--tinte);box-shadow:0 1px 0 var(--linie),0 10px 30px -18px rgba(20,35,60,.35);transition:transform .25s ease,box-shadow .25s ease}
+[data-block="kaeufer"] .bsp:hover{transform:translateY(-3px);box-shadow:0 1px 0 var(--linie),0 18px 40px -18px rgba(20,35,60,.45)}
+[data-block="kaeufer"] .bsp:focus-visible{outline:3px solid #9fd8b8;outline-offset:3px}
+[data-block="kaeufer"] .bsp figure{position:relative;margin:0}
+[data-block="kaeufer"] .bsp img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#dfe4da}
+[data-block="kaeufer"] .bsp figure span{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;background:rgba(255,255,255,.92);color:#38423e;border-radius:6px;padding:3px 8px}
+[data-block="kaeufer"] .bsp .inhalt{display:flex;flex-direction:column;gap:4px;padding:18px 20px 20px;flex:1}
+[data-block="kaeufer"] .bsp b{font-size:21px;font-weight:700;letter-spacing:.04em}
+[data-block="kaeufer"] .bsp .zeile{color:var(--leise);font-size:16px}
+[data-block="kaeufer"] .bsp .los{margin-top:auto;padding-top:16px}
+[data-block="kaeufer"] .bsp .los i{display:inline-flex;align-items:center;gap:8px;font-style:normal;background:var(--akzent);color:#fff;border-radius:999px;padding:11px 18px;font-size:15.5px;font-weight:600;transition:background .2s}
+[data-block="kaeufer"] .bsp:hover .los i{background:var(--akzent-dunkel)}
+[data-block="kaeufer"] .musterhinweis{margin-top:22px;font-size:13px;color:var(--leise)}
+@media (max-width:1100px){[data-block="kaeufer"] .beispiele{grid-template-columns:1fr 1fr}[data-block="kaeufer"] .bsp:first-child{grid-column:1 / -1}[data-block="kaeufer"] .bsp:first-child img{aspect-ratio:21/9}}
+@media (max-width:760px){
+  [data-block="kaeufer"]{padding:118px 0 56px;background:linear-gradient(#142047 0,#43527a 30px,#c9cfd4 80px,var(--flaeche) 116px)}
+  [data-block="kaeufer"] .unter{font-size:16px}
+  [data-block="kaeufer"] .schritte{margin-top:16px;gap:6px}
+  [data-block="kaeufer"] .schritte li{font-size:13px;padding:5px 11px 5px 10px}
+  [data-block="kaeufer"] .beispiele{gap:12px;margin-top:22px}
+  [data-block="kaeufer"] .bsp{border-radius:14px}
+  [data-block="kaeufer"] .bsp:first-child img{aspect-ratio:16/9}
+  [data-block="kaeufer"] .bsp .inhalt{padding:12px 13px 14px}
+  [data-block="kaeufer"] .bsp b{font-size:16px}
+  [data-block="kaeufer"] .bsp .zeile{font-size:13.5px;line-height:1.35}
+  [data-block="kaeufer"] .bsp .los{padding-top:10px}
+  [data-block="kaeufer"] .bsp .los i{padding:8px 12px;font-size:13.5px}
+  [data-block="kaeufer"] .bsp:first-child .inhalt{padding:14px 16px 16px}
+  [data-block="kaeufer"] .bsp:first-child b{font-size:19px}
+  [data-block="kaeufer"] .bsp:first-child .zeile{font-size:15px}
+  [data-block="kaeufer"] .bsp:first-child .los i{padding:10px 16px;font-size:15px}
+  [data-block="kaeufer"] .bsp figure span{font-size:11px;left:8px;top:8px;padding:2px 6px}
+  [data-block="kaeufer"] .bsp:not(:first-child) .los i{display:flex;justify-content:center;width:100%;padding:9px 4px;font-size:12.5px;white-space:nowrap}
+  [data-block="kaeufer"] .bsp:not(:first-child) .los i span{display:none}
+}
+@media (max-width:380px){[data-block="kaeufer"] .bsp:not(:first-child) .inhalt{padding:11px 9px 12px}[data-block="kaeufer"] .bsp:not(:first-child) .los i{font-size:11.5px;padding:9px 2px}}
 </style>
 
 <!-- ===== Block: geld (Warum das funktioniert) ===== -->
@@ -212,11 +253,11 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
   <div class="pins" id="pins" aria-hidden="true"></div>
   <header class="kopf">
     <a class="logo" href="./"><i></i>Neubaublick</a>
-    <nav aria-label="Seite"><a href="#kaeufer">Beispiel</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a></nav>
+    <nav aria-label="Seite"><a href="#kaeufer">Live-Beispiele</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a></nav>
   </header>
   <div class="text">
     <h1>Zeigen Sie Ihr Haus, bevor es steht.</h1>
-    <a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a>
+    <div class="knoepfe"><a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a><a class="knopf hell" href="../../feldkante/">Live-Beispiel ansehen</a></div>
   </div>
   <p class="hinweis" id="hinweis"><i></i>frei <span>· Musterprojekt FELDKANTE, frei erfunden</span></p>
   <noscript><style>[data-block="start"] .standbild-start{display:none}[data-block="start"] .standbild-ende{display:block}[data-block="start"] .hinweis{opacity:1}</style></noscript>
@@ -224,12 +265,14 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 
 <section data-block="kaeufer" id="kaeufer"><div class="huelle">
   <h2>So sehen es Ihre Käufer.</h2>
-  <div class="drei">
-    <div class="karte"><img src="img/schritt-haus.jpg?v=2e1a2b58" alt="Musterhaus FELDKANTE mit 13 Wohnungen" loading="lazy" width="800" height="500"><b>Wohnung am Haus wählen</b><span>Preis und Status stimmen immer. Keine alte Liste als PDF.</span></div>
-    <div class="karte"><img src="img/schritt-plan.jpg?v=5f71c657" alt="Grundriss von WE 08 in 3D, mit Möbeln" loading="lazy" width="800" height="500"><b>Grundriss in 3D</b><span>Größe und Schnitt auf einen Blick.</span></div>
-    <div class="karte"><img src="img/schritt-raum.jpg?v=e27e6e42" alt="Wohnen und Essen von WE 08, in 3D gebaut" loading="lazy" width="800" height="450"><b>Durch die Räume gehen</b><span>Mit dem Ausblick aus genau dieser Wohnung.</span></div>
+  <p class="unter">Drei Live-Beispiele zum Ausprobieren. Wohnung antippen, Preis sehen, Grundriss öffnen.</p>
+  <ul class="schritte"><li>Wohnung am Haus wählen</li><li>Grundriss in 3D</li><li>Durch die Räume gehen</li></ul>
+  <div class="beispiele">
+    <a class="bsp" href="../../feldkante/"><figure><img src="img/beispiel-feldkante.webp?v=8b59e859" alt="FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Feldrand, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>FELDKANTE</b><span class="zeile">13 Wohnungen am Feldrand</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
+    <a class="bsp" href="../../parkweide/"><figure><img src="img/beispiel-parkweide.webp?v=2185909c" alt="PARKWEIDE: Stadtvilla aus hellem Klinker am Park, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>PARKWEIDE</b><span class="zeile">27 Wohnungen in der Stadt</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
+    <a class="bsp" href="../../ahornzeile/"><figure><img src="img/beispiel-ahornzeile.webp?v=31e803a8" alt="AHORNZEILE: Reihe aus Stadthäusern in rotem Klinker mit Gärten" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>AHORNZEILE</b><span class="zeile">8 Stadthäuser</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
   </div>
-  <p class="musterhinweis">Musterprojekt FELDKANTE, frei erfunden.</p>
+  <p class="musterhinweis">Alle drei sind Musterprojekte, frei erfunden: Projekte, Bauträger und Preise gibt es nicht.</p>
 </div></section>
 
 <section data-block="geld" id="geld"><div class="huelle">
@@ -237,7 +280,7 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
   <div class="vier">
     <div><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></div>
     <div><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></div>
-    <div><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="#kaeufer">Im Beispiel ansehen&nbsp;→</a></small></div>
+    <div><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="../../feldkante/">Im Live-Beispiel ausprobieren&nbsp;→</a></small></div>
     <div><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></div>
   </div>
 </div></section>
