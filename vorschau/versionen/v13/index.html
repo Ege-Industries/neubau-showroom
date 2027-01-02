@@ -227,14 +227,20 @@ html.still [data-zeichnen],html.still [data-zeichnen] *,html.still [data-zeichne
 [data-block="geld"] .vier small a:hover{color:var(--tinte);text-decoration-color:currentColor}
 @media (max-width:1100px){[data-block="geld"] .vier{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
 @media (max-width:760px){
-  [data-block="geld"]{background:linear-gradient(var(--flaeche),var(--grund) 110px)}
-  [data-block="geld"] .vier{grid-template-columns:1fr;gap:30px;margin-top:28px}
-  [data-block="geld"] .vier>div{display:grid;grid-template-columns:1fr 136px;column-gap:16px;align-items:center}
-  [data-block="geld"] .bild{grid-column:2;grid-row:1;width:136px;height:100px;margin:0;border-radius:13px}
-  [data-block="geld"] .bild svg{width:120px;height:84px;--z-sw:2.33;--z-fs:13.5px}
-  [data-block="geld"] .vier b{grid-column:1;grid-row:1;font-size:18px}
+  /* Handy (02.01.2027): etwa ein Bildschirm. Zeichnung, Aussage und Beleg bleiben sichtbar, die Erklärung klappt beim Antippen auf. */
+  [data-block="geld"]{padding:52px 0 50px;background:linear-gradient(var(--flaeche),var(--grund) 110px)}
+  [data-block="geld"] .vier{grid-template-columns:1fr;gap:22px;margin-top:22px}
+  [data-block="geld"] .vier>div{display:grid;grid-template-columns:1fr 146px;column-gap:14px;align-items:center}
+  [data-block="geld"] .bild{grid-column:2;grid-row:1;width:146px;height:102px;margin:0;border-radius:13px}
+  [data-block="geld"] .bild svg{width:136px;height:95px;--z-sw:2.1;--z-fs:14.5px}
+  [data-block="geld"] .vier b{grid-column:1;grid-row:1;font-size:17.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  [data-block="geld"] .vier b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid var(--akzent);border-bottom:2px solid var(--akzent);transform:translateY(-3px) rotate(45deg);transition:transform .3s ease}
+  [data-block="geld"] .vier>div.auf b::after{transform:translateY(1px) rotate(-135deg)}
   [data-block="geld"] .vier span,[data-block="geld"] .vier small{grid-column:1 / -1}
-  [data-block="geld"] .vier span{margin-top:12px}
+  [data-block="geld"] .vier span{display:none;margin-top:10px;font-size:15.5px}
+  [data-block="geld"] .vier>div.auf span{display:block;animation:geld-auf .35s ease both}
+  [data-block="geld"] .vier small{margin-top:9px;font-size:13px}
+  @keyframes geld-auf{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 }
 [data-block="geld"] .rein{transform-box:fill-box;transform-origin:center;transition:opacity .5s ease .15s,transform .85s cubic-bezier(.2,.9,.3,1.12) .15s}
 html.anim [data-block="geld"] [data-zeichnen]:not(.da) .rein{opacity:0;transform:translate(34px,-14px) rotate(4deg)}
@@ -381,10 +387,14 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
 [data-block="anfrage"]:has(.danach.an) .plan .b-ring{animation:z-ring 1.3s ease-out 1.75s 1 both}
 @media (max-width:760px){
   [data-block="anfrage"]{padding:calc(88px + 26px) 0 56px;background:linear-gradient(var(--grund) 0,#cfd4d4 28px,#43527a 64px,#17244b 88px)}
-  [data-block="anfrage"] .zeile{grid-template-columns:1fr;gap:26px}
-  [data-block="anfrage"] .unter{font-size:17px}
-  [data-block="anfrage"] .oder{margin-top:20px;padding-top:18px}
-  [data-block="anfrage"] .plan{margin-top:16px}
+  /* Handy: Überschrift, Text, gleich das Feld; „Lieber erst sprechen?“ danach, Zeichnung zuletzt (02.01.2027) */
+  [data-block="anfrage"] .zeile{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  [data-block="anfrage"] .zeile > div{display:contents}
+  [data-block="anfrage"] h2{order:1}
+  [data-block="anfrage"] .unter{order:2;font-size:17px;margin-bottom:22px}
+  [data-block="anfrage"] form,[data-block="anfrage"] .danach{order:3}
+  [data-block="anfrage"] .oder{order:4;margin-top:26px;padding-top:18px}
+  [data-block="anfrage"] .plan{order:5;margin-top:18px}
   [data-block="anfrage"] .plan svg{width:216px;height:135px;--z-sw:2.6}
 }
 @media (prefers-reduced-motion:reduce){[data-block="anfrage"] .plan *{transition:none!important;animation:none!important}}
@@ -706,5 +716,14 @@ f.addEventListener('input', e => { e.target.style.borderColor = ''; });
 document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
 </script>
 <script type="module" src="hero.js"></script>
+<script>
+// „Warum das funktioniert.“ am Handy: Aussage antippen klappt die Erklärung auf (02.01.2027). Am Laptop ist alles sichtbar.
+(() => { const handy = matchMedia('(max-width:760px)');
+  document.querySelectorAll('[data-block="geld"] .vier > div').forEach((d) => { const b = d.querySelector('b'); if (!b) return;
+    if (handy.matches) { b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-expanded', 'false'); }
+    const um = () => { if (!handy.matches) return; const auf = d.classList.toggle('auf'); b.setAttribute('aria-expanded', String(auf)); };
+    b.addEventListener('click', um); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); um(); } }); });
+})();
+</script>
 </body>
 </html>
