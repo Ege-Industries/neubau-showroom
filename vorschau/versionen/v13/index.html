@@ -214,36 +214,108 @@ html.still [data-zeichnen],html.still [data-zeichnen] *,html.still [data-zeichne
 
 <!-- ===== Block: geld (Warum das funktioniert) ===== -->
 <style>
-/* 02.01.2027: je Punkt eine kleine Zeichnung auf weißer Kachel (Baufeld wird Haus, Hamburg → Baustelle, Anfrage kommt an, Zinsbalken) */
-[data-block="geld"]{padding:clamp(64px,9vw,120px) 0;background:linear-gradient(var(--flaeche),var(--grund) 160px)}
-[data-block="geld"] .vier{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
-[data-block="geld"] .vier>div{display:flex;flex-direction:column}
-[data-block="geld"] .bild{display:grid;place-items:center;height:176px;margin-bottom:22px;background:#fff;border-radius:16px;box-shadow:0 1px 0 var(--linie),0 14px 30px -26px rgba(20,35,60,.4);font-style:normal}
-[data-block="geld"] .bild svg{width:200px;height:140px;--z-sw:1.45;--z-fs:9px}
-[data-block="geld"] .vier b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em;line-height:1.3;text-wrap:balance}
-[data-block="geld"] .vier span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
-[data-block="geld"] .vier small{display:block;color:var(--leise);font-size:13.5px;line-height:1.5;margin-top:12px}
-[data-block="geld"] .vier small a{white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2.5px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:color .2s,text-decoration-color .2s}
-[data-block="geld"] .vier small a:hover{color:var(--tinte);text-decoration-color:currentColor}
-@media (max-width:1100px){[data-block="geld"] .vier{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
-@media (max-width:760px){
-  /* Handy (02.01.2027): etwa ein Bildschirm. Zeichnung, Aussage und Beleg bleiben sichtbar, die Erklärung klappt beim Antippen auf. */
-  [data-block="geld"]{padding:52px 0 50px;background:linear-gradient(var(--flaeche),var(--grund) 110px)}
-  [data-block="geld"] .vier{grid-template-columns:1fr;gap:22px;margin-top:22px}
-  [data-block="geld"] .vier>div{display:grid;grid-template-columns:1fr 146px;column-gap:14px;align-items:center}
-  [data-block="geld"] .bild{grid-column:2;grid-row:1;width:146px;height:102px;margin:0;border-radius:13px}
-  [data-block="geld"] .bild svg{width:136px;height:95px;--z-sw:2.1;--z-fs:14.5px}
-  [data-block="geld"] .vier b{grid-column:1;grid-row:1;font-size:17.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  [data-block="geld"] .vier b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid var(--akzent);border-bottom:2px solid var(--akzent);transform:translateY(-3px) rotate(45deg);transition:transform .3s ease}
-  [data-block="geld"] .vier>div.auf b::after{transform:translateY(1px) rotate(-135deg)}
-  [data-block="geld"] .vier span,[data-block="geld"] .vier small{grid-column:1 / -1}
-  [data-block="geld"] .vier span{display:none;margin-top:10px;font-size:15.5px}
-  [data-block="geld"] .vier>div.auf span{display:block;animation:geld-auf .35s ease both}
-  [data-block="geld"] .vier small{margin-top:9px;font-size:13px}
-  @keyframes geld-auf{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-}
+/* 02.01.2027 (2): klar geführt. Ein Satz oben, EIN Hauptpunkt groß (Zeichnung + 38 %), darunter 2–4 in einer ruhigen Reihe.
+   Ziffern 1–4 und eine feine grüne Linie zeigen die Kette, die Zeichnungen starten nacheinander. Erklärungen klappen auf, Quellen stehen am Ende. */
+[data-block="geld"]{padding:clamp(64px,8vw,104px) 0 clamp(52px,6vw,80px);background:linear-gradient(var(--flaeche),var(--grund) 160px)}
+[data-block="geld"] .kurz{margin-top:14px;font-size:19px;color:var(--leise);max-width:36em}
+[data-block="geld"] .bild{display:grid;place-items:center;background:#fff;border-radius:18px;box-shadow:0 1px 0 var(--linie),0 14px 30px -26px rgba(20,35,60,.4);font-style:normal}
+[data-block="geld"] .nr{position:absolute;z-index:1;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:#fff;font-style:normal;font-weight:650;font-size:14px;box-shadow:0 0 0 4px var(--grund);transition:opacity .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+/* Hauptpunkt */
+[data-block="geld"] .haupt{position:relative;display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(32px,5vw,64px);align-items:start;margin-top:40px}
+[data-block="geld"] .haupt .text{position:relative;padding:30px 0 0 56px}
+[data-block="geld"] .haupt .nr{top:30px}
+[data-block="geld"] .haupt::before{content:'';position:absolute;left:15px;top:72px;bottom:-56px;width:1.75px;border-radius:2px;background:rgba(29,122,78,.45);transform-origin:center top;transition:transform .6s cubic-bezier(.45,.05,.25,1) .9s}
+[data-block="geld"] .haupt .bild{height:300px}
+[data-block="geld"] .haupt .bild svg{width:336px;height:235px;--z-sw:.84}
+[data-block="geld"] .haupt b{display:block;font-size:clamp(24px,2.3vw,30px);line-height:1.18;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+[data-block="geld"] .beleg{display:block;margin-top:20px}
+[data-block="geld"] .beleg em{display:block;font-style:normal;font-size:clamp(56px,6vw,84px);line-height:1;font-weight:650;letter-spacing:-.045em;color:var(--akzent)}
+[data-block="geld"] .beleg>span{display:block;margin-top:10px;color:var(--leise);font-size:17px;max-width:27em}
+/* Reihe 2–4 */
+[data-block="geld"] .reihe{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px}
+[data-block="geld"] .reihe li{position:relative;padding-top:50px}
+[data-block="geld"] .reihe li:not(:last-child)::after{content:'';position:absolute;left:44px;top:15px;width:calc(100% - 24px);height:1.75px;border-radius:2px;background:rgba(29,122,78,.45);transform-origin:left center;transition:transform .6s cubic-bezier(.45,.05,.25,1) .9s}
+[data-block="geld"] .reihe .bild{height:132px;margin-bottom:18px}
+[data-block="geld"] .reihe .bild svg{width:176px;height:123px;--z-sw:1.6;--z-fs:10px}
+[data-block="geld"] .reihe b{display:block;font-size:19px;line-height:1.3;font-weight:650;letter-spacing:-.015em}
+[data-block="geld"] .satz{display:block;margin-top:6px;color:var(--leise);font-size:16px}
+[data-block="geld"] strong{color:var(--tinte);font-weight:650}
+[data-block="geld"] .los{display:inline-block;margin-top:8px;font-size:15px;font-weight:600;color:var(--akzent);text-decoration:none}
+[data-block="geld"] .los:hover{color:var(--akzent-dunkel);text-decoration:underline;text-underline-offset:3px}
+/* Aufklappen: „Mehr dazu“ am Satzende, auch am Laptop */
+[data-block="geld"] summary{display:block;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-block="geld"] summary::-webkit-details-marker{display:none}
+[data-block="geld"] summary:focus-visible{outline:3px solid #9fd8b8;outline-offset:5px;border-radius:6px}
+[data-block="geld"] .mehr{white-space:nowrap;color:var(--akzent);font-weight:600;font-size:.9em}
+[data-block="geld"] .mehr::before{content:'Mehr dazu'}
+[data-block="geld"] details[open] .mehr::before{content:'Weniger'}
+[data-block="geld"] .mehr::after{content:'';display:inline-block;width:6px;height:6px;margin-left:7px;border-right:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:translateY(-3px) rotate(45deg);transition:transform .3s ease}
+[data-block="geld"] details[open] .mehr::after{transform:translateY(0) rotate(-135deg)}
+[data-block="geld"] summary:hover .mehr{color:var(--akzent-dunkel)}
+[data-block="geld"] details p{margin-top:10px;color:var(--leise);font-size:16px;max-width:34em}
+[data-block="geld"] details[open] p{animation:geld-auf .35s ease both}
+@keyframes geld-auf{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+[data-block="geld"] sup{font-size:.62em;line-height:0;margin-left:1px}
+/* Quellen am Ende, klein und verlinkt */
+[data-block="geld"] .quellen{margin-top:44px;padding-top:16px;border-top:1px solid var(--linie);font-size:13px;color:var(--leise)}
+[data-block="geld"] .quellen sup{font-size:.85em}
+[data-block="geld"] .quellen a{white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2.5px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:color .2s,text-decoration-color .2s}
+[data-block="geld"] .quellen a:hover{color:var(--tinte);text-decoration-color:currentColor}
+/* Einblenden: Ziffer springt auf, Linie zum nächsten Punkt wächst, dann startet der nächste (Reihenfolge steuert das Skript unten) */
+html.anim [data-block="geld"] [data-kette]:not(.da) .nr{opacity:0;transform:scale(.5)}
+html.anim [data-block="geld"] .haupt:not(.da)::before{transform:scaleY(0)}
+html.anim [data-block="geld"] .reihe li:not(.da)::after{transform:scaleX(0)}
+html.still [data-block="geld"] [data-kette]::before,html.still [data-block="geld"] [data-kette]::after{transition:none!important}
 [data-block="geld"] .rein{transform-box:fill-box;transform-origin:center;transition:opacity .5s ease .15s,transform .85s cubic-bezier(.2,.9,.3,1.12) .15s}
 html.anim [data-block="geld"] [data-zeichnen]:not(.da) .rein{opacity:0;transform:translate(34px,-14px) rotate(4deg)}
+@media (prefers-reduced-motion:reduce){[data-block="geld"] details[open] p{animation:none}[data-block="geld"] .mehr::after{transition:none}}
+/* Schmaler Laptop/Tablet: Reihe untereinander, Zeichnung links */
+@media (max-width:1000px) and (min-width:761px){
+  [data-block="geld"] .reihe{grid-template-columns:1fr;gap:26px;margin-top:48px}
+  [data-block="geld"] .reihe li{display:grid;grid-template-columns:200px 1fr;column-gap:26px;align-items:center;padding:0 0 0 56px}
+  [data-block="geld"] .reihe .bild{margin:0}
+  [data-block="geld"] .reihe .nr{top:50%;margin-top:-16px}
+  [data-block="geld"] .reihe li:not(:last-child)::after{left:15px;top:calc(50% + 24px);width:1.75px;height:calc(100% - 22px);transform-origin:center top}
+  html.anim [data-block="geld"] .reihe li:not(.da)::after{transform:scaleY(0)}
+  [data-block="geld"] .haupt::before{bottom:-90px}
+}
+/* Handy: Hauptpunkt groß, 2–4 als kompakte Zeilen (Zeichnung klein, ohne Beschriftung) */
+@media (max-width:760px){
+  [data-block="geld"]{padding:40px 0 30px;background:linear-gradient(var(--flaeche),var(--grund) 110px)}
+  [data-block="geld"] .kurz{margin-top:8px;font-size:16.5px}
+  [data-block="geld"] .haupt{grid-template-columns:1fr;gap:14px;margin-top:20px}
+  [data-block="geld"] .haupt::before{display:none}
+  [data-block="geld"] .haupt .bild{order:-1;height:114px;border-radius:14px}
+  [data-block="geld"] .haupt .bild svg{width:156px;height:109px;--z-sw:1.8}
+  [data-block="geld"] .haupt .text{padding:0 0 0 36px}
+  [data-block="geld"] .haupt .nr{top:0;width:26px;height:26px;font-size:12.5px;box-shadow:none}
+  [data-block="geld"] .haupt b{font-size:19.5px}
+  [data-block="geld"] .beleg{display:flex;align-items:center;gap:12px;margin-top:8px}
+  [data-block="geld"] .beleg em{flex:none;font-size:46px}
+  [data-block="geld"] .beleg>span{margin:0;font-size:14.5px;line-height:1.45}
+  [data-block="geld"] .reihe{grid-template-columns:1fr;gap:16px;margin-top:22px}
+  [data-block="geld"] .reihe li{display:grid;grid-template-columns:84px 1fr;column-gap:14px;align-items:start;padding:0}
+  [data-block="geld"] .reihe li::after{display:none}
+  [data-block="geld"] .reihe .bild{grid-column:1;height:64px;margin:0;border-radius:12px}
+  [data-block="geld"] .reihe .bild svg{width:80px;height:56px;--z-sw:3.4}
+  [data-block="geld"] .reihe .bild text{display:none}
+  [data-block="geld"] .reihe .punkt{grid-column:2}
+  [data-block="geld"] .reihe .nr{left:-7px;top:-7px;width:22px;height:22px;font-size:11.5px;box-shadow:0 0 0 3px var(--grund)}
+  [data-block="geld"] .reihe b{font-size:16.5px;line-height:1.28}
+  [data-block="geld"] .satz{margin-top:3px;font-size:14.5px;line-height:1.45}
+  [data-block="geld"] .los{margin-top:3px;font-size:14px}
+  [data-block="geld"] details p{margin-top:6px;font-size:14.5px;line-height:1.5}
+  [data-block="geld"] .quellen{margin-top:18px;padding-top:10px;font-size:12.5px}
+}
+@media (max-width:380px){
+  [data-block="geld"] .haupt .bild{height:100px}
+  [data-block="geld"] .haupt .bild svg{width:140px;height:98px;--z-sw:2}
+  [data-block="geld"] .reihe li{grid-template-columns:70px 1fr;column-gap:12px}
+  [data-block="geld"] .reihe .bild{height:56px}
+  [data-block="geld"] .reihe .bild svg{width:66px;height:46px;--z-sw:4}
+  [data-block="geld"] .reihe b{font-size:16px}
+  [data-block="geld"] .satz,[data-block="geld"] .beleg>span{font-size:14px}
+}
 </style>
 
 <!-- ===== Block: ablauf (Erst sehen, dann entscheiden) ===== -->
@@ -446,8 +518,13 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
 
 <section data-block="geld" id="geld"><div class="huelle">
   <h2>Warum das funktioniert.</h2>
-  <div class="vier">
-    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+  <p class="kurz">Ihre Käufer entscheiden, bevor gebaut ist.</p>
+  <div class="haupt" data-zeichnen data-kette>
+    <div class="text"><i class="nr" aria-hidden="true">1</i>
+      <details class="punkt"><summary><b>Käufer sehen die Wohnung, bevor sie steht.</b><span class="beleg"><em>38&nbsp;%</em><span>können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten.<sup>1</sup> <span class="mehr"></span></span></span></summary>
+        <p>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</p></details>
+    </div>
+    <i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
       <path class="s leise gestr" d="M68.3 45L127.2 79 87.3 102 28.4 68z"/>
       <path class="s" d="M68.3 45v-6M127.2 79v-6M87.3 102v-6M28.4 68v-6"/>
       <path class="w blend" style="--v:.35s" d="M47.5 69L85.6 91 108.1 78V45L70 23 47.5 36z"/>
@@ -463,21 +540,25 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
       <path class="gf blend" style="--v:1.75s" d="M66.5 69l19.1 11V69l-19.1-11z"/>
       <path class="s leise blend" style="--v:1.55s" d="M51.8 66.5v-4M58.7 70.5v-4M51.8 55.5v-4M58.7 59.5v-4M51.8 44.5v-4M58.7 48.5v-4M70.9 55.5v-4M77.8 59.5v-4M70.9 77.5v-4M77.8 81.5v-4M102.9 76v-4M92.5 82v-4M102.9 65v-4M92.5 71v-4M102.9 54v-4M92.5 60v-4"/>
       <circle class="gp auf" style="--v:1.95s" cx="76" cy="69" r="3.4"/>
-    </svg></i><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></div>
-    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+    </svg></i>
+  </div>
+  <ol class="reihe">
+    <li data-zeichnen data-kette><i class="nr" aria-hidden="true">2</i><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
       <g class="s"><path class="blend" style="--v:0.35s;--d:.18s" d="M44 17L46.5 15"/><path class="blend" style="--v:0.41s;--d:.18s" d="M50 12.7L52.8 11.1"/><path class="blend" style="--v:0.47s;--d:.18s" d="M56.7 9.5L59.7 8.5"/><path class="blend" style="--v:0.54s;--d:.18s" d="M63.8 7.7L67 7.3"/><path class="blend" style="--v:0.60s;--d:.18s" d="M71.2 7.3L74.4 7.7"/><path class="blend" style="--v:0.66s;--d:.18s" d="M78.5 8.5L81.5 9.6"/><path class="blend" style="--v:0.72s;--d:.18s" d="M85.4 11.3L88.1 12.9"/><path class="blend" style="--v:0.78s;--d:.18s" d="M91.5 15.3L94 17.4"/><path class="blend" style="--v:0.85s;--d:.18s" d="M96.9 20.4L99 22.9"/><path class="blend" style="--v:0.91s;--d:.18s" d="M101.5 26.3L103.2 28.9"/><path class="blend" style="--v:0.97s;--d:.18s" d="M105.2 32.6L106.6 35.5"/><path class="blend" style="--v:1.03s;--d:.18s" d="M108.3 39.4L109.4 42.4"/><path class="blend" style="--v:1.09s;--d:.18s" d="M110.7 46.4L111.6 49.4"/><path class="blend" style="--v:1.16s;--d:.18s" d="M112.7 53.5L113.4 56.6"/></g>
       <path class="s zieh" pathLength="1" style="--v:1.35s;--d:.2s" d="M110.2 55.4L114 60L115.8 54.3"/>
       <g class="auf" style="--v:.1s"><path class="w" d="M37 32c-4.2-4.6-6.5-7.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 3.2-2.3 6.2-6.5 10.8z"/><path class="s" d="M37 32c-4.2-4.6-6.5-7.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 3.2-2.3 6.2-6.5 10.8z"/><circle cx="37" cy="21.2" r="2.2" fill="#17244b"/></g>
       <text class="blend" style="--v:.2s" x="37" y="47" text-anchor="middle">Hamburg</text>
-      <path class="s" d="M90 94h62"/>
+      <path class="s blend" style="--v:1.2s" d="M90 94h62"/>
       <path class="w blend" style="--v:1.4s" d="M104 94V70h20v24z"/>
       <path class="s zieh" pathLength="1" style="--v:1.4s;--d:.5s" d="M104 94V70h20v24"/>
       <path class="s zieh" pathLength="1" style="--v:1.7s;--d:.6s" d="M104 78h20M104 86h20"/>
       <path class="gf auf" style="--v:2.05s" d="M114 78h10v8h-10z"/>
       <path class="s zieh" pathLength="1" style="--v:1.6s;--d:1.3s" d="M136 94V52M120 57h30M136 50l-14 7M136 50l14 7M146 57v9"/>
       <text class="t2 blend" style="--v:1.8s" x="121" y="108" text-anchor="middle">Baustelle</text>
-    </svg></i><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></div>
-    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+    </svg></i>
+      <details class="punkt"><summary><b>Käufer können überall wohnen.</b><span class="satz">In wachsenden Großstädten werden <strong>über 70&nbsp;%</strong> der neuen Wohnungen in Mehrfamilienhäusern vermietet.<sup>2</sup> <span class="mehr"></span></span></summary>
+        <p>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</p></details></li>
+    <li data-zeichnen data-kette><i class="nr" aria-hidden="true">3</i><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
       <path class="s leise blend" style="--v:.55s" d="M22 30v-2a6 6 0 0 1 6-6h104a6 6 0 0 1 6 6v2"/>
       <g class="rein">
         <path class="w" d="M20 30h120a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/>
@@ -489,22 +570,26 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
       </g>
       <circle class="ring" style="--v:1.05s" cx="26.5" cy="44" r="3.6"/>
       <circle class="gp auf" style="--v:.95s" cx="26.5" cy="44" r="3.6"/>
-    </svg></i><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="../../feldkante/">Im Live-Beispiel ausprobieren&nbsp;→</a></small></div>
-    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
-      <text class="t2" x="12" y="18">Rechenbeispiel</text>
-      <text x="12" y="33">12.500 €/Monat</text>
+    </svg></i>
+      <div class="punkt"><b>Ihr Vertrieb ruft vorbereitet an.</b><span class="satz">Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><a class="los" href="../../feldkante/">Im Live-Beispiel ausprobieren&nbsp;→</a></div></li>
+    <li data-zeichnen data-kette><i class="nr" aria-hidden="true">4</i><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <text class="t2 blend" style="--v:0s" x="12" y="18">Rechenbeispiel</text>
+      <text class="blend" style="--v:.1s" x="12" y="33">12.500 €/Monat</text>
       <path class="bf s wachs" style="--v:.2s;--d:.45s" d="M62 100V88.5h10V100z"/>
       <path class="bf s wachs" style="--v:.34s;--d:.5s" d="M75 100V77h10v23z"/>
       <path class="bf s wachs" style="--v:.48s;--d:.55s" d="M88 100V65.5h10V100z"/>
       <path class="s leise gestr blend" style="--v:1.2s" d="M110 100V54h10v46"/>
       <path class="s leise gestr blend" style="--v:1.32s" d="M123 100V42.5h10V100"/>
       <path class="s leise gestr blend" style="--v:1.44s" d="M136 100V31h10v69"/>
-      <path class="s" d="M56 100h94"/>
+      <path class="s blend" style="--v:0s;--d:.3s" d="M56 100h94"/>
       <path class="s g zieh" pathLength="1" style="--v:.9s;--d:.5s" d="M104 104V46"/>
       <circle class="gp auf" style="--v:1.35s" cx="104" cy="44" r="3"/>
       <text class="tg blend" style="--v:1.45s" x="98" y="50" text-anchor="end">verkauft</text>
-    </svg></i><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></div>
-  </div>
+    </svg></i>
+      <details class="punkt"><summary><b>Früher verkauft heißt weniger Zinsen.</b><span class="satz">Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten <strong>12.500&nbsp;€ im Monat</strong>. <span class="mehr"></span></span></summary>
+        <p>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</p></details></li>
+  </ol>
+  <p class="quellen">Quellen: <sup>1</sup>&nbsp;<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a> · <sup>2</sup>&nbsp;<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a></p>
 </div></section>
 
 <section data-block="ablauf" id="ablauf"><div class="huelle">
@@ -655,7 +740,7 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
 // Ohne JS oder bei „weniger Bewegung“ bleibt alles im Endbild: die Startzustände gelten nur mit html.anim.
 (() => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const html = document.documentElement, ziele = document.querySelectorAll('[data-zeichnen]');
+  const html = document.documentElement, ziele = document.querySelectorAll('[data-zeichnen]:not([data-kette])');
   html.classList.add('anim', 'still');
   document.querySelectorAll('[data-bis]').forEach(el => { el.textContent = '0'; });
   const zaehlen = box => box.querySelectorAll('[data-bis]').forEach((el, i) => {
@@ -667,7 +752,20 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
     if (!e.isIntersecting) return;
     io.unobserve(e.target); e.target.classList.add('da'); zaehlen(e.target);
   }), { rootMargin: '0px 0px -16% 0px' });
-  requestAnimationFrame(() => requestAnimationFrame(() => { html.classList.remove('still'); ziele.forEach(z => io.observe(z)); }));
+  // „Warum das funktioniert.“: die vier Punkte starten nacheinander (1 → 4). Jeder erst, wenn er im Bild ist, und frühestens 1,5 s nach dem vorigen.
+  const kette = [...document.querySelectorAll('[data-kette]')], bereit = new Set(); let n = 0, zuletzt = -1e9, uhr = 0;
+  const ABSTAND = matchMedia('(max-width:760px)').matches ? 800 : 1200;   // Handy kürzer, damit beim Scrollen keine Kachel lange leer bleibt
+  const weiter = () => { uhr = 0;
+    while (n < kette.length && bereit.has(kette[n])) {
+      const rest = zuletzt + ABSTAND - performance.now();
+      if (rest > 0) { uhr = setTimeout(weiter, rest); return; }
+      kette[n++].classList.add('da'); zuletzt = performance.now();
+    } };
+  const ioK = new IntersectionObserver(eintraege => eintraege.forEach(e => {
+    if (!e.isIntersecting) return;
+    ioK.unobserve(e.target); bereit.add(e.target); if (!uhr) weiter();
+  }), { rootMargin: '0px 0px -12% 0px' });
+  requestAnimationFrame(() => requestAnimationFrame(() => { html.classList.remove('still'); ziele.forEach(z => io.observe(z)); kette.forEach(z => ioK.observe(z)); }));
 })();
 </script>
 <script>
@@ -716,14 +814,5 @@ f.addEventListener('input', e => { e.target.style.borderColor = ''; });
 document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
 </script>
 <script type="module" src="hero.js"></script>
-<script>
-// „Warum das funktioniert.“ am Handy: Aussage antippen klappt die Erklärung auf (02.01.2027). Am Laptop ist alles sichtbar.
-(() => { const handy = matchMedia('(max-width:760px)');
-  document.querySelectorAll('[data-block="geld"] .vier > div').forEach((d) => { const b = d.querySelector('b'); if (!b) return;
-    if (handy.matches) { b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-expanded', 'false'); }
-    const um = () => { if (!handy.matches) return; const auf = d.classList.toggle('auf'); b.setAttribute('aria-expanded', String(auf)); };
-    b.addEventListener('click', um); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); um(); } }); });
-})();
-</script>
 </body>
 </html>
