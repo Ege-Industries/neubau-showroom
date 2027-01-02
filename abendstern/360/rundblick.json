@@ -125,8 +125,9 @@
    "gier": 30,
    "nick": -11,
    "mitte": 30,
-   "bild": null,
-   "maske": null,
+   "bild": "360/balkon.webp",
+   "klein": "360/balkon-klein.webp",
+   "maske": "360/balkon-maske.webp",
    "hochkant": {
     "gier": 37,
     "nick": -14
