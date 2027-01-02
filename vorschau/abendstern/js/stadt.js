@@ -90,9 +90,9 @@ export function hausMat() {
       vec3 farbton(float h, float warm){ return h<warm?mix(vec3(1.,.50,.19),vec3(1.,.69,.38),fract(h*17.3)):h<warm+(1.-warm)*.75?vec3(1.,.86,.68):vec3(.72,.86,1.); }
       vec3 lampen(vec2 id, float l, float samen, float anteil, float warm){ float k=exp2(l); vec2 c=floor(id/k); vec3 r=h23(c+samen*vec2(371.3,217.7)+l*13.1); float reihe=h2(vec2(floor(id.y/k)+l*7.,samen*91.7)); float p=reihe<.045?.75:anteil*(.15+1.7*pow(h2(vec2(samen*33.,floor(id.y/(k*3.)))),2.)); 
         return step(r.x,p)*farbton(reihe<.07?.75+.2*reihe:r.y,warm)*(.16+1.5*pow(r.z,4.)+.9*step(.95,r.z)); }
-      void main(){ vec3 V=cameraPosition-vW; float D=length(V); V/=D; vec3 n=normalize(vN); float samen=vMass.w, hell=vArt.y, warm=vArt.z, art=vArt.x; vec3 c=vec3(0);
+      void main(){ vec3 V=cameraPosition-vW; float D=length(V); V/=D; vec3 n=normalize(vN); float samen=vMass.w, hell=vArt.y, warm=vArt.z, art=vArt.x; vec3 c=vec3(0), G=vec3(0);
         vec4 N=nebel(vW); if(N.a<.012){ gl_FragColor=vec4(N.rgb+.0,1.); return; }
-        vec3 r0=h23(vec2(samen*97.,samen*31.)); float glut=vArt.w*exp(-vW.y/15.);
+        vec3 r0=h23(vec2(samen*97.,samen*31.)); float glut=vArt.w*(1.25*exp(-vW.y/16.)+.42*exp(-vW.y/46.));
         vec3 himmel=mix(saum(n),vec3(.052,.072,.104),.5)*(.45+.55*max(n.y,0.)+.25*abs(n.z)); vec3 licht=himmel*.9+vec3(1.,.45,.15)*glut*1.2*(1.-.8*max(n.y,0.));
         if(vTeil<.5||(vTeil>1.5&&vTeil<2.5)){ float stock=mix(3.2,4.1,step(.5,art)), achse=mix(mix(1.25,2.2,r0.x),mix(1.0,1.6,r0.x),step(.5,art)); vec2 z=vec2(vF.x/achse,vF.y/stock), w=max(fwidth(z),1e-4); 
           vec2 a=art<.5?vec2(.27+.08*r0.y,.32):art<1.5?vec2(.10,.30):art<2.5?vec2(.035,.07):vec2(.30,.05), b=art<.5?vec2(.75,.78):art<1.5?vec2(.90,.80):art<2.5?vec2(.965,.96):vec2(.74,.97);
@@ -101,10 +101,10 @@ export function hausMat() {
           float tiefe=.62+.38*smoothstep(a.y,b.y,fract(z.y)); L*=mix(tiefe,.8,clamp(w.y*2.,0.,1.));
           float laden=step(vF.y,5.)*step(vW.y,8.); if(laden>.5){ vec2 q=vec2(vF.x/6.5,vF.y/5.); vec3 h=h23(floor(vec2(q.x,samen*77.))); m=puls(q.x,.06,.94,max(fwidth(q.x),1e-4))*puls(q.y,.1,.8,max(fwidth(q.y),1e-4)); L=step(h.x,.42)*mix(vec3(1.,.55,.24),vec3(1.,.72,.46),h.y)*(.08+.42*h.z*h.z)*(.5+.6*smoothstep(.1,.8,fract(q.y))); }
           float f=.05+.95*pow(1.-max(dot(n,V),0.),5.); vec3 R=reflect(-V,n); vec3 glas=saum(R)*(.55+.45*clamp(R.y*3.+.6,0.,1.))*(f*1.1+.10*step(1.5,art))+vec3(.006,.008,.012);
-          c=mix(stein*licht,glas+L*1.75,clamp(m,0.,1.)); if(vTeil>1.5) c=mix(stein*licht,mix(vec3(1.,.72,.42),vec3(.9,.95,1.),step(.6,r0.x))*.8*step(.84,r0.y),.55*puls(vF.x/1.2,.15,.85,max(fwidth(vF.x/1.2),1e-4)));
+          float fern=smoothstep(.2,2.5,lod); float leb=smoothstep(.78,.97,warm); L*=(1.+.9*fern)*mix(vec3(.82,.86,.95),vec3(1.75,1.50,1.20),leb); c=mix(stein*licht,glas,clamp(m,0.,1.)); if(vTeil<=1.5) G=L*1.75*clamp(m,0.,1.); if(vTeil>1.5) c=mix(stein*licht,mix(vec3(1.,.72,.42),vec3(.9,.95,1.),step(.6,r0.x))*.8*step(.84,r0.y),.55*puls(vF.x/1.2,.15,.85,max(fwidth(vF.x/1.2),1e-4)));
         } else if(vTeil<1.5||vTeil>3.5){ c=vec3(.075,.08,.088)*(.7+.6*texture2D(tRausch,vO*.05+samen).g)*licht*1.3; if(vTeil<1.5){ vec3 k=h23(floor(vO/5.)+samen*51.); c+=step(.988,k.x)*vec3(1.,.8,.55)*1.2*smoothstep(1.1,.2,length(fract(vO/5.)-.5)*2.); } }
         else { float an=step(.86,r0.y); c=an*mix(vec3(1.,.66,.32),vec3(.92,.95,1.),step(.72,r0.x))*3.; if(an<.5) c=vec3(.05,.055,.06)*licht; }
-        gl_FragColor=vec4(c*N.a+N.rgb,1.); }`
+        gl_FragColor=vec4(c*N.a+G*pow(N.a,.62)+N.rgb,1.); }`
   });
 }
 /* ---------- Punktlichter (Laternen, Autos, Flugwarnlichter) ---------- */
@@ -130,10 +130,13 @@ export function baueStadt() {
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .2, q = [[40, 0], [80, .35], [128, .1]].map(([d, w]) => [Math.sin(a + w) * d, Math.cos(a + w) * d]); for (let k = 1; k < 7; k++) { const t = k / 7, u = 1 - t, x = u * u * q[0][0] + 2 * u * t * q[1][0] + t * t * q[2][0], z = u * u * q[0][1] + 2 * u * t * q[1][1] + t * t * q[2][1]; laterne(x + 2.6, z, .62, WARM, 3.2, 12); } }
   const nahAnHaupt = (x, z, rad) => { for (const h of HAUPT) { const m = h.b / 2 + rad; for (let i = 0; i < h.p.length - 1; i++) { const a = h.p[i]; if (Math.abs(a[0] - x) > 140 + rad || Math.abs(a[1] - z) > 140 + rad) continue; const b = h.p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = klemm(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < m) return true; } } return false; };
   const ziel = (x, z) => { const k = (a, b, s, h) => h * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (2 * s * s)); const d = Math.hypot(x, z); return Math.min(26 + k(330, -420, 200, 84) + k(-420, -560, 210, 78) + k(-60, -900, 260, 96) + k(620, -900, 240, 104) + k(-900, -1050, 260, 104) + k(160, -1500, 330, 128) + k(-500, -1900, 330, 124) + k(1150, -1450, 330, 116) + k(1250, 180, 300, 74) + k(-1650, -900, 420, 92) + k(500, -2350, 520, 138) + k(-1300, -2200, 500, 128), d < 255 ? 24 : d < 320 ? 52 : 999); };
+  /* belebte Viertel: weiche Flecken, in denen viel und warmes Licht brennt, dazwischen dunklere Blöcke */
+  const vr = wuerfel(905), orte = Array.from({ length: 30 }, () => { const a = vr() * TAU, d = 260 + 2300 * Math.pow(vr(), .8); return [Math.sin(a) * d, -Math.abs(Math.cos(a)) * d * .95 - 60, vr.von(70, 190), vr.von(.7, 1)]; }); orte.push([-120, 1130, 90, .9], [260, 1100, 80, 1], [-560, 1280, 110, .8], [700, 1270, 110, .8], [360, -270, 60, .7], [-330, -330, 80, .8]);
+  const belebt = (x, z) => { let m = 0; for (const [a, b, s, k] of orte) m = Math.max(m, k * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (2 * s * s))); return m; };
   const haus = (x, z, b, t, h, w, dunkel, fo) => {
     const d = Math.hypot(x, z), hoch = h > 62; let f = hoch ? r.aus([0, 1, 1, 2, 2, 3, 4, 4]) : h > 30 ? r.aus([0, 0, 1, 2, 4, 5]) : r.aus([0, 0, 5, 5]); if (fo !== undefined) f = fo; if (f === 3) b = t = Math.min(b, t); if (f === 2 || f === 4) { b = Math.min(b, t * 1.5); t = Math.min(t, b * 1.5); }
     const art = hoch ? r.aus([1, 1, 2, 2, 3]) : r.aus([0, 0, 0, 1, 3]); let g = 0; for (const [a, e] of [[0, 0], [b * .6, 0], [-b * .6, 0], [0, t * .6], [0, -t * .6]]) g += landGlut(x + a, z + e) / 5;
-    toepfe[f].push([x, 0, z, w, b, h, t, r(), art + .1, dunkel || r.von(.05, .26), r.von(.45, .95), g]); hoehenMerken(x, z, Math.max(b, t) * .6, h);
+    const v = belebt(x, z); toepfe[f].push([x, 0, z, w, b, h, t, r(), art + .1, (dunkel || r.von(.05, .26)) * misch(.62, 2.1, v), misch(r.von(.35, .85), .97, Math.min(1, v * 1.3)), g * (1 + .7 * v)]); hoehenMerken(x, z, Math.max(b, t) * .6, h);
     if (h > 88) { const y = h * (f === 1 ? 1.13 : 1.035) + 1; warn.push({ x, y, z, f: [2.6, .12, .06], s: .8 }); }
   };
   const nebenLichter = [];
@@ -191,9 +194,9 @@ export function baueBoden() {
         vec3 ra=texture2D(tRausch,p*.031).rgb; float oben=step(.5,abs(vN.y)); vec3 c;
         if(oben>.5){ vec3 a=mix(vec3(.060,.058,.056),vec3(.045,.046,.050),k.r)*(.75+.5*ra.r); float pf=clamp(k.g*1.15-.35*k.r,0.,1.); a=mix(a,vec3(.22,.20,.175)*(.75+.5*ra.g),pf*.75); a=mix(a,vec3(.075,.105,.045)*(.30+ra.b+.5*texture2D(tRausch,p*.43).a),k.b*(1.-pf));
           float nass=smoothstep(.45,.75,ra.g*.6+texture2D(tRausch,p*.004).r*.5); vec3 V=normalize(cameraPosition-vW); float f=.03+.5*pow(1.-max(V.y,0.),5.);
-          vec3 L=vec3(.050,.066,.094)*.9+vec3(1.,.45,.14)*k.a*k.a*6.4+vec3(1.,.5,.2)*texture2D(tGlut,p/6000.+.5,3.).a*.25; L+=vec3(1.,.58,.28)*.55*exp(-length(p)/62.); c=a*L; c+=vec3(1.,.55,.22)*k.a*f*.5*nass*k.r+saum(vec3(-V.x,V.y,-V.z))*f*(.25+.5*nass)*.5; }
+          vec3 L=vec3(.050,.066,.094)*.9+vec3(1.,.47,.16)*k.a*k.a*(7.4+12.*smoothstep(220.,800.,length(p)))+vec3(1.,.5,.2)*texture2D(tGlut,p/6000.+.5,3.).a*.25; L+=vec3(1.,.58,.28)*.55*exp(-length(p)/62.); c=a*L; c+=vec3(1.,.55,.22)*k.a*f*.5*nass*k.r+saum(vec3(-V.x,V.y,-V.z))*f*(.25+.5*nass)*.5; }
         else { float s=smoothstep(-3.,0.,vW.y); c=vec3(.14,.13,.12)*(.6+.6*ra.r)*(vec3(.06,.08,.11)+vec3(1.,.5,.18)*.20*s); c+=vec3(1.,.62,.30)*1.3*smoothstep(.18,.0,abs(vW.y+.45)); }
-        gl_FragColor=vec4(c*N.a+N.rgb,1.); }` });
+        float q=smoothstep(200.,800.,length(p))*oben; gl_FragColor=vec4(c*mix(N.a,pow(N.a,.72),q)+vec3(1.,.48,.17)*k.a*k.a*1.15*q*pow(N.a,.55)+N.rgb,1.); }` });
   for (const [poly, rand] of [[landPoly, kueste], [gegenPoly, gegen]]) {
     const s = new THREE.Shape(poly.map(p => new THREE.Vector2(p[0], -p[1]))), b = new THREE.ShapeGeometry(s); b.rotateX(-Math.PI / 2); g.add(new THREE.Mesh(b, mat));
     const P = [], I = [], N = []; rand.forEach(([x, z], i) => { P.push(x, 0, z, x, -4, z); N.push(0, 0, 1, 0, 0, 1); if (i) { const q = i * 2; I.push(q - 2, q - 1, q, q - 1, q + 1, q); } }); const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); w.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); w.setIndex(I); g.add(new THREE.Mesh(w, mat));

@@ -36,7 +36,7 @@ vec4 nebel(vec3 p){ vec3 v=p-cameraPosition; float D=length(v); vec3 d=v/max(D,1
   vec2 m=mix(cameraPosition.xz,p.xz,.72); float n=texture2D(tRausch,m*.00042+uZeit*vec2(.0006,.0002)).r*.65+texture2D(tRausch,p.xz*.0013-uZeit*vec2(.0011,.0004)).g*.35;
   float tau=min(uDichte.x*a*k,9.)*(.55+.9*n)+uDichte.y*D*(.8+.4*n); float T=exp(-tau);
   float wa=smoothstep(350.,2600.,D); vec3 c=mix(saumT(d,wa),saumT(vec3(d.x,0.,d.z),wa),.4);
-  float g=textureLod(tGlut,p.xz/6000.+.5,4.5).a*.6+textureLod(tGlut,m/6000.+.5,5.5).a*.5; c+=vec3(1.,.40,.12)*g*.17*exp(-max(p.y,0.)/40.);
+  float g=textureLod(tGlut,p.xz/6000.+.5,4.5).a*.6+textureLod(tGlut,m/6000.+.5,5.5).a*.5; c+=vec3(1.,.42,.14)*g*.25*exp(-max(p.y,0.)/40.);
   return vec4(c*(1.-T),T); }
 `;
 export const VOLL = `out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;

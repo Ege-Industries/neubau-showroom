@@ -7,7 +7,7 @@ export const ZONEN = [{ n: 'Wohnen', a: [-7.5, 0, 1.2], b: [7.4, 3.3, 11.85], o:
 export const zoneVon = (x, z) => z < -4.7 ? (x > 1.3 ? 3 : 4) : z > 1.2 ? 0 : x < -.4 ? 1 : 2;
 const leer = (r, g, b, a = 255) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); t.needsUpdate = true; return t; };
 const schwarzKubus = (() => { const d = new Uint8Array([30, 24, 18, 255]), t = new THREE.CubeTexture([0, 1, 2, 3, 4, 5].map(() => new THREE.DataTexture(d, 1, 1))); t.needsUpdate = true; return t; });
-export const WU = {
+export const WU = { uGlas: { value: 1 },
   tHim: { value: leer(150, 155, 165) }, tVou: { value: leer(120, 110, 100) }, tSpo: { value: leer(120, 110, 95) }, tFeu: { value: leer(0, 0, 0) }, uMax: { value: new THREE.Vector4(1, 1, 1, 1) },
   uHim: { value: 2.0 }, uVou: { value: V3(1, 1, 1) }, uSpo: { value: V3(1, 1, 1) }, uFeu: { value: 1 }, uSp: { value: 0 }, uAuge: { value: V3() }, uDreh: { value: 1 }, uAussen: { value: 0 },
   tSp: { value: leer(60, 52, 44) }, uSpM: { value: new THREE.Matrix4() }, uSpAn: { value: 0 },
@@ -104,11 +104,11 @@ void main(){ vec3 n=normalize(vN), V=uAuge-vL; float D=length(V); V/=D; if(!gl_F
   else if(me>.5) c+=a*E*.7;
   c+=leucht; gl_FragColor=vec4(c,1.); }`;
 /* Scheiben, Gläser, Wasser, Spiegel */
-const FRAGT = /* glsl */`precision highp float; varying vec3 vL, vN, vF; varying vec2 vU, vM; varying float vR; uniform sampler2D tSp; uniform mat4 uSpM; uniform float uSpAn; ${GLSL_RAUSCH} ${GLSL_NEBEL} ${GLSL_SONDE}
+const FRAGT = /* glsl */`precision highp float; varying vec3 vL, vN, vF; varying vec2 vU, vM; varying float vR; uniform sampler2D tSp; uniform float uGlas; uniform mat4 uSpM; uniform float uSpAn; ${GLSL_RAUSCH} ${GLSL_NEBEL} ${GLSL_SONDE}
 void main(){ vec3 n=normalize(vN), V=normalize(uAuge-vL); float hin=dot(n,V); vec3 m=n; if(hin<0.) m=-n; 
 #if ART==28
   if(uSp<=0.) discard; float nv=abs(hin), f=.05+.95*pow(1.-nv,5.); vec3 R=reflect(-V,m); vec3 c; 
-  if(hin>0.){ c=spiegelung(vL,vR,R,1.2)*.5; float a=f+.02; gl_FragColor=vec4(c*f/a,a); } else { vec3 w=vec3(R.x*uDreh,R.y,R.z*uDreh); c=saum(w); float a=f+.03; gl_FragColor=vec4(c*f/a,a); }
+  if(hin>0.){ c=spiegelung(vL,vR,R,1.2)*.5; float a=f+.02; gl_FragColor=vec4(c*f/a,a*uGlas); } else { vec3 w=vec3(R.x*uDreh,R.y,R.z*uDreh); c=saum(w); float a=f+.03; gl_FragColor=vec4(c*f/a,a*uGlas); }
 #elif ART==27
   vec2 p=vL.xz*2.2; vec2 w=texture2D(tRausch,p*.35+uZeit*.02).rg-.5+.6*(texture2D(tRausch,p*.9-uZeit*.03).ba-.5); m=normalize(vec3(w.x*.10,1.,w.y*.10)); float nv=max(dot(m,V),0.), f=.02+.98*pow(1.-nv,5.); vec3 c=spiegelung(vL,vR,reflect(-V,m),.8); float a=.34+f*.66; gl_FragColor=vec4((vec3(.16,.22,.22)*.30*.34+c*f)/a,a);
 #elif ART==26

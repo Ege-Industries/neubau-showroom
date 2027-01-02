@@ -12,6 +12,7 @@
    "nick": -3,
    "mitte": 50,
    "bild": null,
+   "maske": null,
    "blender": {
     "ort": [
      -1.5,
@@ -48,7 +49,7 @@
    "nick": -6,
    "mitte": 148,
    "bild": null,
-   "platzhalter": false,
+   "maske": null,
    "blender": {
     "ort": [
      -5.4,
@@ -85,7 +86,7 @@
    "nick": -7,
    "mitte": 128,
    "bild": null,
-   "platzhalter": false,
+   "maske": null,
    "blender": {
     "ort": [
      -3.4,
@@ -117,7 +118,7 @@
    "nick": -7,
    "mitte": 152,
    "bild": null,
-   "platzhalter": false,
+   "maske": null,
    "blender": {
     "ort": [
      2.75,
@@ -141,25 +142,25 @@
   "balkon": {
    "name": "Balkon",
    "punkt": [
-    0.25,
+    -6.2,
     1.62,
-    12.7
+    10.5
    ],
-   "gier": -50,
+   "gier": 30,
    "nick": -11,
-   "mitte": -50,
+   "mitte": 30,
    "bild": null,
-   "platzhalter": false,
+   "maske": null,
    "blender": {
     "ort": [
-     0.25,
-     -12.7,
+     -6.2,
+     -10.5,
      1.62
     ],
-    "blick_grad": -140
+    "blick_grad": -60
    },
    "hochkant": {
-    "gier": -16,
+    "gier": 37,
     "nick": -14
    },
    "wege": [

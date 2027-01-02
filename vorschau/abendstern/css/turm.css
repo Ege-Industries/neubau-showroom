@@ -9,7 +9,7 @@ button:focus-visible{outline:2px solid var(--messing);outline-offset:3px}
 .lage{position:fixed;z-index:3;transition:opacity .6s,visibility .6s}
 body::before{content:"";position:fixed;inset:auto 0 0 0;height:300px;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(9,14,23,.62),rgba(9,14,23,0));opacity:1;transition:opacity .8s}
 body[data-modus=flug]::before{opacity:0}body[data-modus=wohnung]::before{height:260px;opacity:.85}
-body::after{content:"";position:fixed;inset:0 0 auto 0;height:150px;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(9,14,23,.58),rgba(9,14,23,0));opacity:0;transition:opacity .8s}body[data-modus=wohnung]::after{opacity:1}
+body::after{content:"";position:fixed;inset:0 0 auto 0;height:150px;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(9,14,23,.58),rgba(9,14,23,0));opacity:0;transition:opacity .8s}body[data-modus=wohnung]::after{opacity:1}body[data-sicht=fuss]::after{opacity:1}
 #marke{left:var(--rand);top:max(24px,env(safe-area-inset-top));pointer-events:none}
 #marke b{display:block;font:500 27px/1 Bodoni,Didot,serif;letter-spacing:.005em}#marke span{display:block;margin-top:6px;font-size:14px;color:var(--leise)}
 #muster{right:var(--rand);top:max(28px,env(safe-area-inset-top));font-size:13px;color:var(--leise);pointer-events:none;text-align:right}
