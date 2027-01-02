@@ -203,7 +203,7 @@ const GRUEN = new THREE.Color('#16b15e'), KANTE = new THREE.Color('#47f59a');
 for (const w of FREI) { w.overlay.material.color.copy(GRUEN); w.umriss.material.color.copy(KANTE); }
 // Markierung je freier Wohnung: grüner Punkt mit weißem Rand (HTML, scharf auch am Handy), springt beim Aufleuchten auf
 const pinsBox = document.getElementById('pins');
-const PINS = FREI.map((w) => { const el = document.createElement('i'); pinsBox.appendChild(el); const p = w.aussen.clone(); if (w.etage === 'EG') p.y = 1.9; return { w, el, p }; });
+const PINS = [];      // 02.01.2027, Ege: keine Punkte auf dem Haus. Freie Wohnungen zeigt nur noch die grüne Fläche.
 const pv = new THREE.Vector3();
 function setzePins() { if (!pinsBox.classList.contains('an')) return; for (const { el, p } of PINS) { pv.copy(p); haus.gruppe.localToWorld(pv); pv.project(camera);
   el.style.transform = `translate(${((pv.x + 1) / 2 * R.w).toFixed(1)}px, ${((1 - pv.y) / 2 * R.h).toFixed(1)}px)`; } }

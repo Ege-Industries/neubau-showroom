@@ -161,7 +161,7 @@ const markierung = new THREE.Group(); markierung.visible = false; scene.add(mark
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const teil = (liste) => { const t = new THREE.BufferGeometry(); t.setAttribute('position', g.attributes.position); t.setIndex(liste); return t; };
   [[teil(stein), TOENUNG[0].mat, 4.95], [teil(holz), TOENUNG[1].mat, 4.95], [g, FLAECHE_MAT, 5], [linienGeo(linien), UMRISS_MAT, 6]].forEach(([geom, mat, ro]) => { const m = new THREE.Mesh(geom, mat); m.renderOrder = ro; markierung.add(m); }); }
-const PINS = FREI.map((w) => ({ el: pinsBox.appendChild(document.createElement('i')), p: new THREE.Vector3(...w.punkt) }));
+const PINS = [];      // 02.01.2027, Ege: keine Punkte auf dem Haus. Freie Wohnungen zeigt nur noch die grüne Fläche.
 // Fensterscheiben der freien Wohnungen aussparen: die Fassade wird grün, das Licht in den Zimmern bleibt warm
 function scheibenAussparen(fenster) {
   const pos = [], idx = []; for (const w of FREI) for (const q of fenster[w.nr.replace(' ', '')] || []) { const i = pos.length / 3; pos.push(...q); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }

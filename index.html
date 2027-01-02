@@ -34,7 +34,7 @@
 <link rel="preload" href="gemeinsam3d/tex/hecke.webp" as="image" crossorigin>
 <link rel="preload" href="gemeinsam3d/tex/laub.webp" as="image" crossorigin>
 <link rel="preload" href="gemeinsam3d/tex/rinde.webp" as="image" crossorigin>
-<link rel="modulepreload" href="start3d/hero.js?v=8791d797">
+<link rel="modulepreload" href="start3d/hero.js?v=dae7d785">
 
 <!-- ===== Grundlage: Schrift, Farben, Hülle, Knopf (von allen Blöcken genutzt) ===== -->
 <style>
@@ -96,7 +96,7 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 [data-block="start"] .knopf.hell:hover{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px #fff}
 [data-block="start"] .hinweis{position:absolute;z-index:2;right:var(--rand);bottom:22px;display:flex;align-items:center;gap:8px;font-size:13px;color:#dfe5ef;opacity:0;transition:opacity 1s ease}
 [data-block="start"] .hinweis.an{opacity:1}
-[data-block="start"] .hinweis i{width:9px;height:9px;border-radius:50%;background:var(--frei);box-shadow:0 0 0 3px rgba(47,179,107,.22)}
+[data-block="start"] .hinweis i{width:12px;height:12px;border-radius:3px;background:var(--frei)}
 [data-block="start"] .hinweis span{color:#aab5c8}
 @media (prefers-reduced-motion:no-preference){
   [data-block="start"] .text{animation:start-hoch .9s cubic-bezier(.2,.7,.2,1) both .1s}
@@ -823,6 +823,6 @@ f.addEventListener('submit', async e => {
 f.addEventListener('input', e => { e.target.style.borderColor = ''; });
 document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
 </script>
-<script type="module" src="start3d/hero.js?v=8791d797"></script>
+<script type="module" src="start3d/hero.js?v=dae7d785"></script>
 </body>
 </html>
