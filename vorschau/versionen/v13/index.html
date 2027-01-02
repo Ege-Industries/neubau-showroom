@@ -4,6 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Importmap vor allen modulepreload-Zeilen (sonst beim Neuladen aus dem Cache: „Failed to resolve module specifier three“) -->
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <title>Zeigen Sie Ihr Haus, bevor es steht | Neubaublick</title>
 <meta name="description" content="3D-Projektseite für Bauträger: Ihr Haus in 3D, jede Wohnung mit Preis und Status. Kostenlose Vorschau in 48 Stunden.">
 <meta name="theme-color" content="#eef1ee">
@@ -23,7 +25,6 @@
 <link rel="preload" href="../gemeinsam3d/tex/laub.webp?v=5c8be595" as="image" crossorigin>
 <link rel="preload" href="../gemeinsam3d/tex/rinde.webp?v=d619d438" as="image" crossorigin>
 <link rel="modulepreload" href="hero.js">
-<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 
 <!-- ===== Grundlage: Schrift, Farben, Hülle, Knopf (von allen Blöcken genutzt) ===== -->
 <style>
@@ -153,93 +154,250 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
   [data-block="kaeufer"] .bsp:not(:first-child) .los i span{display:none}
 }
 @media (max-width:380px){[data-block="kaeufer"] .bsp:not(:first-child) .inhalt{padding:11px 9px 12px}[data-block="kaeufer"] .bsp:not(:first-child) .los i{font-size:11.5px;padding:9px 2px}}
+/* Bildzoom beim Darüberfahren (nur PARKWEIDE/AHORNZEILE; bei FELDKANTE sitzt das Preisschild fest auf der Wohnung) */
+[data-block="kaeufer"] .bsp figure{overflow:hidden}
+@media (hover:hover){[data-block="kaeufer"] .bsp:not(:first-child) img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}[data-block="kaeufer"] .bsp:not(:first-child):hover img{transform:scale(1.045)}}
+/* FELDKANTE: ein Finger tippt auf WE 08 (1. OG, Ost-Ecke), Punkt + Preisschild wie im Live-Beispiel. Werte aus beispiele/feldkante/js/daten.js */
+[data-block="kaeufer"] .tipp{position:absolute;left:81.5%;top:59%;width:0;height:0;pointer-events:none}
+[data-block="kaeufer"] .tipp .punkt{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#2fb36b;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(47,179,107,.32),0 2px 6px rgba(8,30,20,.3)}
+[data-block="kaeufer"] .tipp .punkt::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid #2fd47c;opacity:0}
+[data-block="kaeufer"] .tipp .schild{position:absolute;left:0;bottom:17px;transform:translateX(-74%);transform-origin:74% 100%;background:#fff;color:var(--tinte);border-radius:9px;padding:7px 11px 8px;font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;box-shadow:0 8px 20px -6px rgba(10,20,40,.38)}
+[data-block="kaeufer"] .tipp .schild::after{content:'';position:absolute;left:74%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#fff;transform:rotate(45deg)}
+[data-block="kaeufer"] .tipp .schild em{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb36b;margin:0 7px 1px 0;vertical-align:middle}
+[data-block="kaeufer"] .tipp .schild small{display:block;font-size:12.5px;font-weight:500;color:var(--leise)}
+[data-block="kaeufer"] .tipp .schild strong{color:var(--tinte);font-weight:650}
+[data-block="kaeufer"] .tipp .finger{position:absolute;left:-11.7px;top:-2.5px;width:30px;height:35px;transform:translate(9px,13px);transform-origin:11.7px 2.5px}
+html.anim [data-block="kaeufer"] figure:not(.da) .tipp>*{opacity:0}
+[data-block="kaeufer"] .da .finger{animation:k-finger 1.7s cubic-bezier(.3,.6,.25,1) .3s both}
+[data-block="kaeufer"] .da .punkt{animation:k-auf .45s cubic-bezier(.3,1.6,.5,1) 1.32s both}
+[data-block="kaeufer"] .da .punkt::after{animation:k-ring 1.2s ease-out 1.4s 1 both}
+[data-block="kaeufer"] .da .schild{animation:k-schild .5s cubic-bezier(.2,.9,.3,1.2) 1.5s both}
+@keyframes k-finger{0%{opacity:0;transform:translate(50px,56px)}18%{opacity:1}56%{transform:translate(0,0) scale(1)}66%{transform:translate(0,0) scale(.86)}76%{transform:translate(0,0) scale(1)}100%{opacity:1;transform:translate(9px,13px)}}
+@keyframes k-auf{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes k-ring{0%{opacity:0;transform:scale(1)}2%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
+@keyframes k-schild{from{opacity:0;transform:translateX(-74%) translateY(8px) scale(.94)}to{opacity:1;transform:translateX(-74%)}}
+@media (max-width:1100px){[data-block="kaeufer"] .tipp{top:63.4%}}
+@media (max-width:760px){[data-block="kaeufer"] .tipp{top:60.2%}[data-block="kaeufer"] .tipp .schild{font-size:12.5px;padding:6px 10px 7px}[data-block="kaeufer"] .tipp .schild small{font-size:12px}}
+</style>
+
+<!-- ===== Zeichnungen: EIN Strich für alle Grafiken unter der Bühne (Navy, Grün, Weiß; gleich dicke Linien, runde Enden) ===== -->
+<!-- Startzustände gelten nur mit html.anim (setzt das Einblend-Skript unten). Ohne JS oder bei „weniger Bewegung“: sofort das Endbild. -->
+<style>
+.z{display:block;overflow:visible;--z-l:#17244b;--z-g:#1d7a4e;--z-gp:#2fb36b;--z-gf:rgba(47,179,107,.24);--z-w:#fff;--z-leise:rgba(23,36,75,.3);--z-bf:rgba(23,36,75,.1);--z-t2:#5d6a80;--z-sw:1.75;--z-fs:10.5px}
+.z .s{fill:none;stroke:var(--z-l);stroke-width:var(--z-sw);stroke-linecap:round;stroke-linejoin:round}
+.z .g{stroke:var(--z-g)}
+.z .leise{stroke:var(--z-leise)}
+.z .gestr{stroke-dasharray:3 4.2}
+.z .w{fill:var(--z-w)}
+.z .bf{fill:var(--z-bf)}
+.z .gf{fill:var(--z-gf);stroke:var(--z-g);stroke-width:var(--z-sw);stroke-linejoin:round}
+.z .gp{fill:var(--z-gp);stroke:var(--z-w);stroke-width:calc(var(--z-sw) * .9)}
+.z .ring{fill:none;stroke:var(--z-gp);stroke-width:var(--z-sw);opacity:0;transform-box:fill-box;transform-origin:center}
+.z text{font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:var(--z-fs);font-weight:600;fill:var(--z-l)}
+.z .t2{fill:var(--z-t2);font-weight:500}
+.z .tg{fill:var(--z-g)}
+.z .gross{font-size:calc(var(--z-fs) * 1.6);font-weight:700;letter-spacing:.01em}
+/* Bewegungen: zieh = Strich zeichnet sich, blend = blendet ein, auf = springt auf, wachs = wächst von unten */
+.z .zieh{stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset var(--d,.8s) cubic-bezier(.45,.05,.25,1) var(--v,0s)}
+.z .blend{transition:opacity var(--d,.6s) ease var(--v,0s)}
+[data-block="garantie"] .striche .blend{--d:.22s}
+.z .auf{transform-box:fill-box;transform-origin:center;transition:opacity .35s ease var(--v,0s),transform .55s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+.z .wachs{transform-box:fill-box;transform-origin:50% 100%;transition:transform var(--d,.6s) cubic-bezier(.3,.9,.3,1.05) var(--v,0s)}
+html.anim [data-zeichnen]:not(.da) .zieh{stroke-dashoffset:1}
+html.anim [data-zeichnen]:not(.da) .blend{opacity:0}
+html.anim [data-zeichnen]:not(.da) .auf{opacity:0;transform:scale(.3)}
+html.anim [data-zeichnen]:not(.da) .wachs{transform:scaleY(0)}
+[data-zeichnen].da .ring{animation:z-ring 1.3s ease-out var(--v,0s) 1 both}
+@keyframes z-ring{0%{opacity:0;transform:scale(1)}2%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+html.still [data-zeichnen],html.still [data-zeichnen] *,html.still [data-zeichnen] *::after{transition:none!important}
 </style>
 
 <!-- ===== Block: geld (Warum das funktioniert) ===== -->
 <style>
-[data-block="geld"]{padding:clamp(64px,9vw,120px) 0}
+/* 02.01.2027: je Punkt eine kleine Zeichnung auf weißer Kachel (Baufeld wird Haus, Hamburg → Baustelle, Anfrage kommt an, Zinsbalken) */
+[data-block="geld"]{padding:clamp(64px,9vw,120px) 0;background:linear-gradient(var(--flaeche),var(--grund) 160px)}
 [data-block="geld"] .vier{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
-[data-block="geld"] .vier div{border-top:1.5px solid var(--tinte);padding-top:20px}
+[data-block="geld"] .vier>div{display:flex;flex-direction:column}
+[data-block="geld"] .bild{display:grid;place-items:center;height:176px;margin-bottom:22px;background:#fff;border-radius:16px;box-shadow:0 1px 0 var(--linie),0 14px 30px -26px rgba(20,35,60,.4);font-style:normal}
+[data-block="geld"] .bild svg{width:200px;height:140px;--z-sw:1.45;--z-fs:9px}
 [data-block="geld"] .vier b{display:block;font-size:19px;font-weight:650;letter-spacing:-.015em;line-height:1.3;text-wrap:balance}
 [data-block="geld"] .vier span{display:block;color:var(--leise);font-size:16px;margin-top:8px}
 [data-block="geld"] .vier small{display:block;color:var(--leise);font-size:13.5px;line-height:1.5;margin-top:12px}
 [data-block="geld"] .vier small a{white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2.5px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:color .2s,text-decoration-color .2s}
 [data-block="geld"] .vier small a:hover{color:var(--tinte);text-decoration-color:currentColor}
 @media (max-width:1100px){[data-block="geld"] .vier{grid-template-columns:repeat(2,1fr);gap:28px 22px}}
-@media (max-width:760px){[data-block="geld"] .vier{grid-template-columns:1fr;gap:22px;margin-top:30px}}
+@media (max-width:760px){
+  [data-block="geld"]{background:linear-gradient(var(--flaeche),var(--grund) 110px)}
+  [data-block="geld"] .vier{grid-template-columns:1fr;gap:30px;margin-top:28px}
+  [data-block="geld"] .vier>div{display:grid;grid-template-columns:1fr 136px;column-gap:16px;align-items:center}
+  [data-block="geld"] .bild{grid-column:2;grid-row:1;width:136px;height:100px;margin:0;border-radius:13px}
+  [data-block="geld"] .bild svg{width:120px;height:84px;--z-sw:2.33;--z-fs:13.5px}
+  [data-block="geld"] .vier b{grid-column:1;grid-row:1;font-size:18px}
+  [data-block="geld"] .vier span,[data-block="geld"] .vier small{grid-column:1 / -1}
+  [data-block="geld"] .vier span{margin-top:12px}
+}
+[data-block="geld"] .rein{transform-box:fill-box;transform-origin:center;transition:opacity .5s ease .15s,transform .85s cubic-bezier(.2,.9,.3,1.12) .15s}
+html.anim [data-block="geld"] [data-zeichnen]:not(.da) .rein{opacity:0;transform:translate(34px,-14px) rotate(4deg)}
 </style>
 
 <!-- ===== Block: ablauf (Erst sehen, dann entscheiden) ===== -->
 <style>
-[data-block="ablauf"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+/* 02.01.2027: Zahlen zählen einmal hoch; darunter verbindet eine Linie Plan → Vorschau am Handy → live, je mit kleiner Zeichnung */
+[data-block="ablauf"]{padding:clamp(64px,9vw,120px) 0 clamp(56px,7vw,96px);background:linear-gradient(var(--grund),var(--flaeche) 160px)}
 [data-block="ablauf"] .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
 [data-block="ablauf"] .zahl{border-top:1.5px solid var(--tinte);padding-top:20px}
-[data-block="ablauf"] .zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.045em}
+[data-block="ablauf"] .zahl b{display:block;font-size:clamp(44px,5.4vw,68px);line-height:1;font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+[data-block="ablauf"] .zahl b i{font-style:normal}
 [data-block="ablauf"] .zahl span{display:block;color:var(--leise);margin-top:10px;max-width:280px}
-[data-block="ablauf"] .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;counter-reset:s;list-style:none}
-[data-block="ablauf"] .schritte li{padding:26px;background:var(--grund);border-radius:18px}
-[data-block="ablauf"] .schritte li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dfe6da;font-weight:650;font-size:15px;margin-bottom:18px}
+[data-block="ablauf"] .zahl:nth-child(3) b{transition:opacity .6s ease .45s,transform .7s cubic-bezier(.2,.8,.2,1) .45s}
+html.anim [data-block="ablauf"] .zahlen:not(.da) .zahl:nth-child(3) b{opacity:0;transform:translateY(12px)}
+[data-block="ablauf"] .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px;counter-reset:s;list-style:none}
+[data-block="ablauf"] .schritte li{position:relative}
+[data-block="ablauf"] .schritte .bild{position:relative;z-index:1;display:grid;place-items:center;width:88px;height:88px;margin-bottom:22px;border-radius:50%;background:#fff;box-shadow:0 1px 0 var(--linie),0 10px 24px -16px rgba(20,35,60,.4);font-style:normal;transition:opacity .4s ease var(--v,0s),transform .55s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+[data-block="ablauf"] .schritte .bild svg{width:72px;height:72px;--z-sw:1.55}
+[data-block="ablauf"] .schritte li::before{counter-increment:s;content:counter(s);position:absolute;z-index:2;left:66px;top:-2px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tinte);color:#fff;font-weight:650;font-size:12px;box-shadow:0 0 0 3px var(--flaeche)}
+[data-block="ablauf"] .schritte li:not(:last-child)::after{content:'';position:absolute;left:102px;top:43px;width:calc(100% - 94px);height:1.75px;border-radius:2px;background:rgba(23,36,75,.3);transform-origin:left center;transition:transform .6s cubic-bezier(.45,.05,.25,1) var(--lv,0s)}
+[data-block="ablauf"] .schritte li:nth-child(1)::after{--lv:.55s}[data-block="ablauf"] .schritte li:nth-child(2)::after{--lv:1.45s}
+html.anim [data-block="ablauf"] .schritte:not(.da) li::after{transform:scaleX(0)}
+html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-block="ablauf"] .schritte:not(.da) .bild{opacity:0;transform:scale(.6)}
+[data-block="ablauf"] .schritte li::before{transition:opacity .3s ease var(--v,0s),transform .45s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+[data-block="ablauf"] .schritte li:nth-child(1){--v:0s}[data-block="ablauf"] .schritte li:nth-child(2){--v:.95s}[data-block="ablauf"] .schritte li:nth-child(3){--v:1.85s}
 [data-block="ablauf"] .schritte b{display:block;font-size:19px;letter-spacing:-.015em;font-weight:650}
-[data-block="ablauf"] .schritte span{display:block;color:var(--leise);margin-top:6px;font-size:16px}
-@media (max-width:760px){[data-block="ablauf"] .zahlen,[data-block="ablauf"] .schritte{grid-template-columns:1fr;gap:16px;margin-top:28px}[data-block="ablauf"] .zahl{display:flex;align-items:baseline;gap:16px;padding-top:14px}[data-block="ablauf"] .zahl b{font-size:40px;min-width:3.1em}[data-block="ablauf"] .zahl span{margin-top:0}[data-block="ablauf"] .schritte li{padding:18px 20px;display:grid;grid-template-columns:auto 1fr;column-gap:14px}[data-block="ablauf"] .schritte li::before{margin:0;grid-row:span 2}}
+[data-block="ablauf"] .schritte span{display:block;color:var(--leise);margin-top:6px;font-size:16px;max-width:300px}
+@media (max-width:760px){
+  [data-block="ablauf"]{background:linear-gradient(var(--grund),var(--flaeche) 110px)}
+  [data-block="ablauf"] .zahlen{grid-template-columns:1fr;gap:12px;margin-top:26px}
+  [data-block="ablauf"] .zahl{display:flex;align-items:baseline;gap:16px;padding-top:12px}
+  [data-block="ablauf"] .zahl b{font-size:40px;min-width:3.1em}
+  [data-block="ablauf"] .zahl span{margin-top:0}
+  [data-block="ablauf"] .schritte{grid-template-columns:1fr;gap:16px;margin-top:28px}
+  [data-block="ablauf"] .schritte li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;align-content:start;min-height:56px}
+  [data-block="ablauf"] .schritte .bild{grid-row:span 2;width:56px;height:56px;margin:0}
+  [data-block="ablauf"] .schritte .bild svg{width:48px;height:48px;--z-sw:2.3}
+  [data-block="ablauf"] .nurgross{display:none}
+  [data-block="ablauf"] .schritte li::before{left:38px;top:-5px;width:20px;height:20px;font-size:11px}
+  [data-block="ablauf"] .schritte li:not(:last-child)::after{left:27px;top:62px;width:1.75px;height:calc(100% - 52px);transform-origin:center top}
+  html.anim [data-block="ablauf"] .schritte:not(.da) li::after{transform:scaleY(0)}
+  [data-block="ablauf"] .schritte b{font-size:17px;padding-top:4px}
+  [data-block="ablauf"] .schritte span{margin-top:2px;font-size:15px}
+}
 </style>
 
 <!-- ===== Block: garantie ===== -->
 <style>
-[data-block="garantie"]{padding:0 0 clamp(64px,9vw,120px);background:var(--flaeche)}
-[data-block="garantie"] .karte{background:var(--grund);border-radius:20px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
-[data-block="garantie"] .karte i{width:44px;height:44px;border-radius:50%;background:var(--akzent);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
-[data-block="garantie"] .karte b{display:block;font-size:20px;letter-spacing:-.015em;margin-bottom:6px;font-weight:650}
-[data-block="garantie"] .karte p{color:var(--leise);max-width:760px}
-@media (max-width:760px){[data-block="garantie"] .karte{grid-template-columns:1fr;gap:14px}}
+/* 02.01.2027: Navy-Band mit weichen Übergängen; Siegel aus 60 Strichen (einer je Tag) füllt sich grün, dann zeichnet sich der Haken */
+[data-block="garantie"]{padding:calc(120px + clamp(36px,4.5vw,64px)) 0;color:#fff;background:linear-gradient(var(--flaeche) 0,#c9cfd4 24px,#43527a 57px,#17244b 80px,#17244b calc(100% - 80px),#43527a calc(100% - 57px),#cfd4d4 calc(100% - 24px),var(--grund) 100%)}
+[data-block="garantie"] .karte{display:grid;grid-template-columns:132px 1fr;gap:clamp(28px,4vw,52px);align-items:center;max-width:900px;margin:0 auto}
+[data-block="garantie"] .siegel{font-style:normal}
+[data-block="garantie"] .siegel svg{width:132px;height:132px;--z-l:#fff;--z-sw:1.6}
+[data-block="garantie"] .karte b{display:block;font-size:clamp(23px,2.3vw,30px);line-height:1.18;letter-spacing:-.025em;margin-bottom:12px;font-weight:650;color:#fff;text-wrap:balance}
+[data-block="garantie"] .karte p{color:#b7c2d7;max-width:700px}
+[data-block="garantie"] .striche{stroke:rgba(255,255,255,.2)}
+[data-block="garantie"] .striche.gruen{stroke:#2fb36b}
+[data-block="garantie"] .scheibe{fill:rgba(47,179,107,.16)}
+@media (max-width:760px){
+  [data-block="garantie"]{padding:calc(104px + 30px) 0;background:linear-gradient(var(--flaeche) 0,#c9cfd4 20px,#43527a 48px,#17244b 68px,#17244b calc(100% - 68px),#43527a calc(100% - 48px),#cfd4d4 calc(100% - 20px),var(--grund) 100%)}
+  [data-block="garantie"] .karte{grid-template-columns:84px 1fr;gap:16px 18px}
+  [data-block="garantie"] .siegel svg{width:84px;height:84px;--z-sw:2.4}
+  [data-block="garantie"] .karte b{font-size:21px;margin:0}
+  [data-block="garantie"] .karte>div{display:contents}
+  [data-block="garantie"] .karte p{grid-column:1 / -1}
+}
 </style>
 
 <!-- ===== Block: fragen ===== -->
 <style>
-[data-block="fragen"]{padding:clamp(64px,9vw,120px) 0}
+/* 02.01.2027: links eine ruhige Strichzeichnung von FELDKANTE (zeichnet sich einmal), Antworten öffnen sich weich, + dreht sich zu – */
+[data-block="fragen"]{padding:clamp(48px,6vw,88px) 0 clamp(64px,9vw,120px)}
 [data-block="fragen"] .zeile{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(24px,5vw,72px)}
+[data-block="fragen"] .haus{margin-top:48px}
+[data-block="fragen"] .haus svg{width:360px;height:240px}
 [data-block="fragen"] details{border-bottom:1px solid var(--linie);padding:18px 0}
 [data-block="fragen"] details:first-child{border-top:1px solid var(--linie)}
-[data-block="fragen"] summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+[data-block="fragen"] summary{position:relative;display:block;cursor:pointer;list-style:none;font-weight:600;font-size:17px;padding-right:40px}
 [data-block="fragen"] summary::-webkit-details-marker{display:none}
-[data-block="fragen"] summary::after{content:'+';font-weight:400;font-size:22px;line-height:1;color:var(--akzent)}
-[data-block="fragen"] details[open] summary::after{content:'–'}
+[data-block="fragen"] summary::before,[data-block="fragen"] summary::after{content:'';position:absolute;right:4px;top:13px;width:14px;height:1.75px;margin-top:-.9px;border-radius:2px;background:var(--akzent);transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+[data-block="fragen"] summary::before{transform:rotate(90deg)}
+[data-block="fragen"] details[open] summary::before{transform:rotate(0deg)}
+[data-block="fragen"] summary:hover{color:#000}
+[data-block="fragen"] summary:focus-visible{outline:3px solid #9fd8b8;outline-offset:4px;border-radius:4px}
 [data-block="fragen"] p{color:var(--leise);margin-top:10px;max-width:640px}
-@media (max-width:760px){[data-block="fragen"] .zeile{grid-template-columns:1fr;gap:24px}[data-block="fragen"] details{padding:15px 0}[data-block="fragen"] summary{font-size:16px}}
+[data-block="fragen"] details[open] p{animation:f-auf .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes f-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:1100px){[data-block="fragen"] .haus svg{width:240px;height:160px;--z-sw:2.6}}
+@media (max-width:760px){
+  [data-block="fragen"] .zeile{grid-template-columns:1fr;gap:20px}
+  [data-block="fragen"] .links{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  [data-block="fragen"] .haus{margin:0 -4px 0 0;flex:none}
+  [data-block="fragen"] .haus svg{width:132px;height:88px;--z-sw:4.6}
+  [data-block="fragen"] .haus .fenster{display:none}
+  [data-block="fragen"] details{padding:15px 0}
+  [data-block="fragen"] summary{font-size:16px;padding-right:34px}
+  [data-block="fragen"] summary::before,[data-block="fragen"] summary::after{top:12.5px}
+}
+@media (prefers-reduced-motion:reduce){[data-block="fragen"] details[open] p{animation:none}[data-block="fragen"] summary::before{transition:none}}
 </style>
 
 <!-- ===== Block: anfrage (Formular: Telefon Pflicht, E-Mail kein Muss) ===== -->
 <style>
-[data-block="anfrage"]{padding:clamp(64px,9vw,120px) 0;background:var(--flaeche)}
+/* 02.01.2027: Navy wie die Bühne (Klammer oben/unten), unter dem Formular wird ein Plan-Blatt zum Haus; nach dem Absenden fertig gezeichnet */
+[data-block="anfrage"]{padding:calc(150px + clamp(20px,3vw,48px)) 0 clamp(64px,8vw,104px);color:#fff;background:linear-gradient(var(--grund) 0,#cfd4d4 30px,#43527a 73px,#17244b 100px)}
+[data-block="anfrage"] h2{color:#fff}
+[data-block="anfrage"] .klein{color:#a3afc4}
 [data-block="anfrage"] .zeile{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
-[data-block="anfrage"] .unter{font-size:18px;color:var(--leise);max-width:540px;margin-top:14px}
+[data-block="anfrage"] .unter{font-size:18px;color:#b7c2d7;max-width:540px;margin-top:14px}
 [data-block="anfrage"] form{display:grid;gap:12px}
-[data-block="anfrage"] input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid var(--linie);border-radius:14px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s}
+[data-block="anfrage"] input{width:100%;font:inherit;font-size:16px;padding:16px 18px;border:1px solid transparent;border-radius:14px;background:#fff;color:var(--tinte);outline:none;transition:border-color .2s,box-shadow .2s}
 [data-block="anfrage"] input::placeholder{color:var(--leise);opacity:1}
-[data-block="anfrage"] input:focus{border-color:var(--tinte)}
+[data-block="anfrage"] input:focus{border-color:var(--tinte);box-shadow:0 0 0 3px rgba(47,179,107,.55)}
 [data-block="anfrage"] .feld-falle{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 [data-block="anfrage"] form .knopf{margin-top:6px;padding:17px}
 [data-block="anfrage"] .schritt1{display:grid;gap:12px}
 [data-block="anfrage"] .schritt2{display:none;gap:12px}
 [data-block="anfrage"] form.zwei .schritt2{display:grid}
 [data-block="anfrage"] form.zwei #weiter{display:none}
-[data-block="anfrage"] .danach{display:none;background:var(--grund);border-radius:16px;padding:22px;margin-top:14px}
+[data-block="anfrage"] .danach{display:none;background:rgba(255,255,255,.07);border-radius:16px;padding:22px;margin-top:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 [data-block="anfrage"] .danach.an{display:block}
 [data-block="anfrage"] .danach b{display:block;font-size:18px;margin-bottom:6px}
 [data-block="anfrage"] .danach .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 [data-block="anfrage"] .danach .knopf{padding:11px 16px;font-size:14px}
-[data-block="anfrage"] .oder{margin-top:28px;padding-top:24px;border-top:1px solid var(--linie);display:grid;gap:10px}
-[data-block="anfrage"] .oder a{font-weight:600}
-@media (max-width:760px){[data-block="anfrage"] .zeile{grid-template-columns:1fr;gap:26px}[data-block="anfrage"] .unter{font-size:17px}[data-block="anfrage"] .oder{margin-top:20px;padding-top:18px}}
+[data-block="anfrage"] .danach .knopf.leise{background:rgba(255,255,255,.12);color:#fff}
+[data-block="anfrage"] .danach .knopf.leise:hover{background:rgba(255,255,255,.2)}
+[data-block="anfrage"] .oder{margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:10px}
+[data-block="anfrage"] .oder a{font-weight:600;color:#fff;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+[data-block="anfrage"] .oder a:hover{text-decoration-color:#fff}
+/* Plan-Blatt → Haus: Stufe A beim Hereinscrollen (Plan, Erdgeschoss, oben gestrichelt), Stufe B sobald .danach.an steht */
+[data-block="anfrage"] .plan{display:flex;justify-content:center;margin-top:30px}
+[data-block="anfrage"] .plan svg{width:400px;height:250px;--z-sw:1.4;--z-l:#e6ebf5;--z-w:#1f305d;--z-leise:rgba(230,235,245,.38);--z-g:#2fb36b;--z-gf:rgba(47,179,107,.34);--z-gp:#2fb36b}
+[data-block="anfrage"] .plan .blatt{fill:rgba(255,255,255,.045)}
+[data-block="anfrage"] .plan .gp{stroke:#fff}
+[data-block="anfrage"] .plan .b.zieh{stroke-dashoffset:1}
+[data-block="anfrage"] .plan .b-blend{opacity:0;transition:opacity var(--d,.6s) ease var(--v,0s)}
+[data-block="anfrage"] .plan .b-auf{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .35s ease var(--v,0s),transform .55s cubic-bezier(.3,1.5,.5,1) var(--v,0s)}
+[data-block="anfrage"] .plan .geist{transition:opacity .5s ease var(--v,0s)}
+[data-block="anfrage"]:has(.danach.an) .plan .b.zieh{stroke-dashoffset:0}
+[data-block="anfrage"]:has(.danach.an) .plan .b-blend,[data-block="anfrage"]:has(.danach.an) .plan .b-auf{opacity:1;transform:none}
+[data-block="anfrage"]:has(.danach.an) .plan .geist{opacity:0;--v:0s}
+[data-block="anfrage"]:has(.danach.an) .plan .b-ring{animation:z-ring 1.3s ease-out 1.75s 1 both}
+@media (max-width:760px){
+  [data-block="anfrage"]{padding:calc(88px + 26px) 0 56px;background:linear-gradient(var(--grund) 0,#cfd4d4 28px,#43527a 64px,#17244b 88px)}
+  [data-block="anfrage"] .zeile{grid-template-columns:1fr;gap:26px}
+  [data-block="anfrage"] .unter{font-size:17px}
+  [data-block="anfrage"] .oder{margin-top:20px;padding-top:18px}
+  [data-block="anfrage"] .plan{margin-top:16px}
+  [data-block="anfrage"] .plan svg{width:216px;height:135px;--z-sw:2.6}
+}
+@media (prefers-reduced-motion:reduce){[data-block="anfrage"] .plan *{transition:none!important;animation:none!important}}
 </style>
 
 <!-- ===== Block: fusszeile ===== -->
 <style>
-[data-block="fusszeile"]{border-top:1px solid var(--linie);padding:32px 0 48px;font-size:14px;color:var(--leise)}
-[data-block="fusszeile"] .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+[data-block="fusszeile"]{background:#121d3b;border-top:1px solid rgba(255,255,255,.07);padding:28px 0 44px;font-size:14px;color:#98a4bb}
+[data-block="fusszeile"] .huelle{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+[data-block="fusszeile"] .marke{display:inline-block;width:9px;height:9px;border-radius:2px;background:#2fb36b;margin-right:9px;vertical-align:1px}
 [data-block="fusszeile"] nav{display:flex;gap:20px;flex-wrap:wrap}
-[data-block="fusszeile"] a{text-decoration:none}
-[data-block="fusszeile"] a:hover{color:var(--tinte)}
+[data-block="fusszeile"] a{text-decoration:none;color:#c3cce0}
+[data-block="fusszeile"] a:hover{color:#fff}
 </style>
 </head>
 <body>
@@ -247,8 +405,8 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 
 <section data-block="start" aria-label="Neubaublick: 3D-Projektseiten für Bauträger">
   <div class="buehne" id="buehne">
-    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg?v=d41a6f04"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg?v=049a14ac"><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=bea5537a"><img src="img/start-quer.jpg?v=4af18a7b" alt="" fetchpriority="high"></picture>
-    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg?v=d41a6f04"><img src="img/ende-quer.jpg?v=049a14ac" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
+    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg?v=4685f51e"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg?v=ac09ba0d"><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=5ada6ddc"><img src="img/start-quer.jpg?v=903ab445" alt="" fetchpriority="high"></picture>
+    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg?v=4685f51e"><img src="img/ende-quer.jpg?v=ac09ba0d" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
   </div>
   <div class="pins" id="pins" aria-hidden="true"></div>
   <header class="kopf">
@@ -268,7 +426,8 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
   <p class="unter">Drei Live-Beispiele zum Ausprobieren. Wohnung antippen, Preis sehen, Grundriss öffnen.</p>
   <ul class="schritte"><li>Wohnung am Haus wählen</li><li>Grundriss in 3D</li><li>Durch die Räume gehen</li></ul>
   <div class="beispiele">
-    <a class="bsp" href="../../feldkante/"><figure><img src="img/beispiel-feldkante.webp?v=8b59e859" alt="FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Feldrand, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>FELDKANTE</b><span class="zeile">13 Wohnungen am Feldrand</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
+    <a class="bsp" href="../../feldkante/"><figure data-zeichnen><img src="img/beispiel-feldkante.webp?v=8b59e859" alt="FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Feldrand, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span>
+      <div class="tipp" aria-hidden="true"><i class="punkt"></i><div class="schild"><em></em>WE 08 · 3 Zi. · frei<small>79,2 m² · <strong>411.900 €</strong></small></div><svg class="finger" viewBox="0 0 36 42"><path d="M11 26V6a3 3 0 0 1 6 0v9a2.75 2.75 0 0 1 5.5 0v1.5a2.75 2.75 0 0 1 5.5 0V18a2.5 2.5 0 0 1 5 0v12c0 6-3.5 10-9 10h-6c-3.5 0-5.5-2-7.5-5l-4.2-6.4a2.3 2.3 0 0 1 3.6-2.8L11 26z" fill="#fff" stroke="#17244b" stroke-width="1.9" stroke-linejoin="round"/><path d="M17 15v5M22.5 16.5v4.5M28 18v4" fill="none" stroke="#17244b" stroke-width="1.7" stroke-linecap="round"/></svg></div></figure><div class="inhalt"><b>FELDKANTE</b><span class="zeile">13 Wohnungen am Feldrand</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
     <a class="bsp" href="../../parkweide/"><figure><img src="img/beispiel-parkweide.webp?v=2185909c" alt="PARKWEIDE: Stadtvilla aus hellem Klinker am Park, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>PARKWEIDE</b><span class="zeile">27 Wohnungen in der Stadt</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
     <a class="bsp" href="../../ahornzeile/"><figure><img src="img/beispiel-ahornzeile.webp?v=31e803a8" alt="AHORNZEILE: Reihe aus Stadthäusern in rotem Klinker mit Gärten" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>AHORNZEILE</b><span class="zeile">8 Stadthäuser</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
   </div>
@@ -278,33 +437,132 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 <section data-block="geld" id="geld"><div class="huelle">
   <h2>Warum das funktioniert.</h2>
   <div class="vier">
-    <div><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></div>
-    <div><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></div>
-    <div><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="../../feldkante/">Im Live-Beispiel ausprobieren&nbsp;→</a></small></div>
-    <div><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <path class="s leise gestr" d="M68.3 45L127.2 79 87.3 102 28.4 68z"/>
+      <path class="s" d="M68.3 45v-6M127.2 79v-6M87.3 102v-6M28.4 68v-6"/>
+      <path class="w blend" style="--v:.35s" d="M47.5 69L85.6 91 108.1 78V45L70 23 47.5 36z"/>
+      <path class="s zieh" pathLength="1" style="--v:.2s;--d:.45s" d="M47.5 69L85.6 91 108.1 78"/>
+      <path class="s zieh" pathLength="1" style="--v:.5s;--d:.45s" d="M47.5 69V36"/>
+      <path class="s zieh" pathLength="1" style="--v:.5s;--d:.45s" d="M85.6 91V58"/>
+      <path class="s zieh" pathLength="1" style="--v:.5s;--d:.45s" d="M108.1 78V45"/>
+      <path class="s zieh" pathLength="1" style="--v:.72s;--d:.4s" d="M47.5 58l38.1 22 22.5-13"/>
+      <path class="s zieh" pathLength="1" style="--v:.86s;--d:.4s" d="M47.5 47l38.1 22 22.5-13"/>
+      <path class="s zieh" pathLength="1" style="--v:1s;--d:.55s" d="M70 23l38.1 22-22.5 13-38.1-22z"/>
+      <path class="w blend" style="--v:1.3s" d="M57 37.5l26 15 15.6-9v-9l-26-15L57 28.5z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.3s;--d:.55s" d="M57 37.5v-9l15.6-9 26 15v9l-15.6 9zM83 52.5v-9M57 28.5l26 15 15.6-9"/>
+      <path class="gf blend" style="--v:1.75s" d="M66.5 69l19.1 11V69l-19.1-11z"/>
+      <path class="s leise blend" style="--v:1.55s" d="M51.8 66.5v-4M58.7 70.5v-4M51.8 55.5v-4M58.7 59.5v-4M51.8 44.5v-4M58.7 48.5v-4M70.9 55.5v-4M77.8 59.5v-4M70.9 77.5v-4M77.8 81.5v-4M102.9 76v-4M92.5 82v-4M102.9 65v-4M92.5 71v-4M102.9 54v-4M92.5 60v-4"/>
+      <circle class="gp auf" style="--v:1.95s" cx="76" cy="69" r="3.4"/>
+    </svg></i><b>Käufer sehen die Wohnung, bevor sie steht.</b><span>Vor dem Bau gibt es nichts zu besichtigen. Auf Ihrer Seite gehen Käufer trotzdem schon durch die Räume. So können sie sich früher entscheiden.</span><small>38&nbsp;% können sich vorstellen, nur nach einer Online-Besichtigung zu kaufen oder zu mieten. (<a href="https://www.bitkom.org/Presse/Presseinformation/70-Prozent-suchen-online-Immobilien" target="_blank" rel="noopener">Bitkom-Umfrage, 2021</a>)</small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <g class="s"><path class="blend" style="--v:0.35s;--d:.18s" d="M44 17L46.5 15"/><path class="blend" style="--v:0.41s;--d:.18s" d="M50 12.7L52.8 11.1"/><path class="blend" style="--v:0.47s;--d:.18s" d="M56.7 9.5L59.7 8.5"/><path class="blend" style="--v:0.54s;--d:.18s" d="M63.8 7.7L67 7.3"/><path class="blend" style="--v:0.60s;--d:.18s" d="M71.2 7.3L74.4 7.7"/><path class="blend" style="--v:0.66s;--d:.18s" d="M78.5 8.5L81.5 9.6"/><path class="blend" style="--v:0.72s;--d:.18s" d="M85.4 11.3L88.1 12.9"/><path class="blend" style="--v:0.78s;--d:.18s" d="M91.5 15.3L94 17.4"/><path class="blend" style="--v:0.85s;--d:.18s" d="M96.9 20.4L99 22.9"/><path class="blend" style="--v:0.91s;--d:.18s" d="M101.5 26.3L103.2 28.9"/><path class="blend" style="--v:0.97s;--d:.18s" d="M105.2 32.6L106.6 35.5"/><path class="blend" style="--v:1.03s;--d:.18s" d="M108.3 39.4L109.4 42.4"/><path class="blend" style="--v:1.09s;--d:.18s" d="M110.7 46.4L111.6 49.4"/><path class="blend" style="--v:1.16s;--d:.18s" d="M112.7 53.5L113.4 56.6"/></g>
+      <path class="s zieh" pathLength="1" style="--v:1.35s;--d:.2s" d="M110.2 55.4L114 60L115.8 54.3"/>
+      <g class="auf" style="--v:.1s"><path class="w" d="M37 32c-4.2-4.6-6.5-7.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 3.2-2.3 6.2-6.5 10.8z"/><path class="s" d="M37 32c-4.2-4.6-6.5-7.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 3.2-2.3 6.2-6.5 10.8z"/><circle cx="37" cy="21.2" r="2.2" fill="#17244b"/></g>
+      <text class="blend" style="--v:.2s" x="37" y="47" text-anchor="middle">Hamburg</text>
+      <path class="s" d="M90 94h62"/>
+      <path class="w blend" style="--v:1.4s" d="M104 94V70h20v24z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.4s;--d:.5s" d="M104 94V70h20v24"/>
+      <path class="s zieh" pathLength="1" style="--v:1.7s;--d:.6s" d="M104 78h20M104 86h20"/>
+      <path class="gf auf" style="--v:2.05s" d="M114 78h10v8h-10z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.6s;--d:1.3s" d="M136 94V52M120 57h30M136 50l-14 7M136 50l14 7M146 57v9"/>
+      <text class="t2 blend" style="--v:1.8s" x="121" y="108" text-anchor="middle">Baustelle</text>
+    </svg></i><b>Käufer können überall wohnen.</b><span>Viele neue Wohnungen werden gekauft, um sie zu vermieten. Wer vermietet, zieht nicht ein und muss nicht anreisen. Ein Käufer aus Hamburg sieht Ihre Wohnung genauso gut wie der Nachbar.</span><small>In wachsenden Großstädten werden über 70&nbsp;% der neuen Wohnungen in Mehrfamilienhäusern vermietet. (<a href="https://www.bbsr.bund.de/BBSR/DE/veroeffentlichungen/sonderveroeffentlichungen/2017/wohnungsbautaetigkeit-deutschland-dl.pdf" target="_blank" rel="noopener" title="BBSR: Aktuelle Trends der Wohnungsbautätigkeit in Deutschland, 2017, S. 25">BBSR, Daten von 2011</a>)</small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <path class="s leise blend" style="--v:.55s" d="M22 30v-2a6 6 0 0 1 6-6h104a6 6 0 0 1 6 6v2"/>
+      <g class="rein">
+        <path class="w" d="M20 30h120a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/>
+        <path class="s" d="M20 30h120a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/>
+        <text class="t2" x="34" y="47.5">Neue Anfrage</text>
+        <text class="gross" x="22" y="70">WE 08</text>
+        <text class="t2" x="22" y="85">3 Zimmer</text>
+        <path class="s zieh" pathLength="1" style="--v:.85s;--d:1.2s" d="M114 54h26v30h-26zM114 69h11M125 54v30M125 75h15"/>
+      </g>
+      <circle class="ring" style="--v:1.05s" cx="26.5" cy="44" r="3.6"/>
+      <circle class="gp auf" style="--v:.95s" cx="26.5" cy="44" r="3.6"/>
+    </svg></i><b>Ihr Vertrieb ruft vorbereitet an.</b><span>Jede Anfrage nennt die Wohnung. Das spart die Frage: „Was ist noch frei?“</span><small><a href="../../feldkante/">Im Live-Beispiel ausprobieren&nbsp;→</a></small></div>
+    <div data-zeichnen><i class="bild"><svg class="z" viewBox="0 0 160 112" aria-hidden="true">
+      <text class="t2" x="12" y="18">Rechenbeispiel</text>
+      <text x="12" y="33">12.500 €/Monat</text>
+      <path class="bf s wachs" style="--v:.2s;--d:.45s" d="M62 100V88.5h10V100z"/>
+      <path class="bf s wachs" style="--v:.34s;--d:.5s" d="M75 100V77h10v23z"/>
+      <path class="bf s wachs" style="--v:.48s;--d:.55s" d="M88 100V65.5h10V100z"/>
+      <path class="s leise gestr blend" style="--v:1.2s" d="M110 100V54h10v46"/>
+      <path class="s leise gestr blend" style="--v:1.32s" d="M123 100V42.5h10V100"/>
+      <path class="s leise gestr blend" style="--v:1.44s" d="M136 100V31h10v69"/>
+      <path class="s" d="M56 100h94"/>
+      <path class="s g zieh" pathLength="1" style="--v:.9s;--d:.5s" d="M104 104V46"/>
+      <circle class="gp auf" style="--v:1.35s" cx="104" cy="44" r="3"/>
+      <text class="tg blend" style="--v:1.45s" x="98" y="50" text-anchor="end">verkauft</text>
+    </svg></i><b>Früher verkauft heißt weniger Zinsen.</b><span>Viele Banken zahlen erst aus, wenn ein Teil verkauft ist. Ihre Seite kann schon mit den Plänen starten.</span><small>Rechenbeispiel: 3&nbsp;Mio.&nbsp;€ Kredit zu 5&nbsp;% kosten 12.500&nbsp;€ im Monat.</small></div>
   </div>
 </div></section>
 
 <section data-block="ablauf" id="ablauf"><div class="huelle">
   <h2>Erst sehen, dann entscheiden.</h2>
-  <div class="zahlen">
-    <div class="zahl"><b>48 h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
-    <div class="zahl"><b>4 Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
+  <div class="zahlen" data-zeichnen>
+    <div class="zahl"><b><i data-bis="48">48</i> h</b><span>bis Ihre Vorschau fertig ist. Aus Ihren Plänen.</span></div>
+    <div class="zahl"><b><i data-bis="4">4</i> Tage</b><span>bis die Seite live ist. Es zählen Werktage, sobald alles da ist.</span></div>
     <div class="zahl"><b>0 €</b><span>wenn Ihnen die Vorschau nicht gefällt.</span></div>
   </div>
-  <ol class="schritte">
-    <li><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></li>
-    <li><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></li>
-    <li><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></li>
+  <ol class="schritte" data-zeichnen>
+    <li><i class="bild"><svg class="z" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="w" d="M18 9h21l8 8v38H18z"/>
+      <path class="s zieh" pathLength="1" style="--v:.1s;--d:.6s" d="M18 9h21l8 8v38H18z"/>
+      <path class="s zieh" pathLength="1" style="--v:.55s;--d:.2s" d="M39 9v8h8"/>
+      <path class="gf blend" style="--v:.9s" d="M31 24h11v12H31z"/>
+      <path class="s zieh" pathLength="1" style="--v:.45s;--d:.5s" d="M23 24h19v25H23z"/>
+      <path class="s zieh" pathLength="1" style="--v:.7s;--d:.8s" d="M23 36h8M31 24v18M36 36h6"/>
+    </svg></i><b>Pläne schicken</b><span>Für die Vorschau reichen Grundrisse und Ansichten.</span></li>
+    <li><i class="bild"><svg class="z" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="w" d="M23 7h18a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.05s;--d:.6s" d="M23 7h18a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/>
+      <path class="s blend" style="--v:1.4s" d="M29 12h6"/>
+      <path class="gf blend" style="--v:1.85s" d="M32 31.5h7V39h-7z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.4s;--d:.5s" d="M25 47V24h14v23"/>
+      <path class="s zieh" pathLength="1" style="--v:1.65s;--d:.7s" d="M25 31.5h14M25 39h14M23 47h18"/>
+    </svg></i><b>Vorschau sehen</b><span>Kostenlos und ohne Pflicht.</span></li>
+    <li><i class="bild"><svg class="z" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="w" d="M11 14h42a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.95s;--d:.6s" d="M11 14h42a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/>
+      <path class="s zieh" pathLength="1" style="--v:2.3s;--d:.3s" d="M7 21.5h50"/>
+      <path class="s blend" style="--v:2.35s" d="M12 17.8h.01M15.6 17.8h.01M19.2 17.8h.01"/>
+      <path class="s zieh" pathLength="1" style="--v:2.4s;--d:.9s" d="M14 44V29h17v15M14 36.5h17M12 44h21"/>
+      <path class="s leise blend" style="--v:2.55s" d="M37 30h13M37 35h9"/>
+      <circle class="ring" style="--v:2.85s" cx="40" cy="41.5" r="3"/>
+      <circle class="gp auf" style="--v:2.7s" cx="40" cy="41.5" r="3"/>
+      <text class="tg blend nurgross" style="--v:2.75s;font-size:8.5px;font-weight:650" x="45.5" y="44.5">live</text>
+    </svg></i><b>Live gehen</b><span>Gefällt sie Ihnen? Dann geht die Seite live.</span></li>
   </ol>
 </div></section>
 
 <section data-block="garantie" id="garantie"><div class="huelle">
-  <div class="karte"><i>✓</i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
+  <div class="karte" data-zeichnen><i class="siegel"><svg class="z" viewBox="0 0 120 120" aria-hidden="true">
+      <path class="s striche" d="M60 9 60 3 M65.3 9.3 66 3.3 M70.6 10.1 71.9 4.2 M75.8 11.5 77.6 5.8 M80.7 13.4 83.2 7.9 M85.5 15.8 88.5 10.6 M90 18.7 93.5 13.9 M94.1 22.1 98.1 17.6 M97.9 25.9 102.4 21.9 M101.3 30 106.1 26.5 M104.2 34.5 109.4 31.5 M106.6 39.3 112.1 36.8 M108.5 44.2 114.2 42.4 M109.9 49.4 115.8 48.1 M110.7 54.7 116.7 54 M111 60 117 60 M110.7 65.3 116.7 66 M109.9 70.6 115.8 71.9 M108.5 75.8 114.2 77.6 M106.6 80.7 112.1 83.2 M104.2 85.5 109.4 88.5 M101.3 90 106.1 93.5 M97.9 94.1 102.4 98.1 M94.1 97.9 98.1 102.4 M90 101.3 93.5 106.1 M85.5 104.2 88.5 109.4 M80.7 106.6 83.2 112.1 M75.8 108.5 77.6 114.2 M70.6 109.9 71.9 115.8 M65.3 110.7 66 116.7 M60 111 60 117 M54.7 110.7 54 116.7 M49.4 109.9 48.1 115.8 M44.2 108.5 42.4 114.2 M39.3 106.6 36.8 112.1 M34.5 104.2 31.5 109.4 M30 101.3 26.5 106.1 M25.9 97.9 21.9 102.4 M22.1 94.1 17.6 98.1 M18.7 90 13.9 93.5 M15.8 85.5 10.6 88.5 M13.4 80.7 7.9 83.2 M11.5 75.8 5.8 77.6 M10.1 70.6 4.2 71.9 M9.3 65.3 3.3 66 M9 60 3 60 M9.3 54.7 3.3 54 M10.1 49.4 4.2 48.1 M11.5 44.2 5.8 42.4 M13.4 39.3 7.9 36.8 M15.8 34.5 10.6 31.5 M18.7 30 13.9 26.5 M22.1 25.9 17.6 21.9 M25.9 22.1 21.9 17.6 M30 18.7 26.5 13.9 M34.5 15.8 31.5 10.6 M39.3 13.4 36.8 7.9 M44.2 11.5 42.4 5.8 M49.4 10.1 48.1 4.2 M54.7 9.3 54 3.3"/>
+      <g class="s striche gruen"><path class="blend" style="--v:0.25s" d="M60 9 60 3"/><path class="blend" style="--v:0.27s" d="M65.3 9.3 66 3.3"/><path class="blend" style="--v:0.30s" d="M70.6 10.1 71.9 4.2"/><path class="blend" style="--v:0.32s" d="M75.8 11.5 77.6 5.8"/><path class="blend" style="--v:0.35s" d="M80.7 13.4 83.2 7.9"/><path class="blend" style="--v:0.37s" d="M85.5 15.8 88.5 10.6"/><path class="blend" style="--v:0.39s" d="M90 18.7 93.5 13.9"/><path class="blend" style="--v:0.42s" d="M94.1 22.1 98.1 17.6"/><path class="blend" style="--v:0.44s" d="M97.9 25.9 102.4 21.9"/><path class="blend" style="--v:0.47s" d="M101.3 30 106.1 26.5"/><path class="blend" style="--v:0.49s" d="M104.2 34.5 109.4 31.5"/><path class="blend" style="--v:0.51s" d="M106.6 39.3 112.1 36.8"/><path class="blend" style="--v:0.54s" d="M108.5 44.2 114.2 42.4"/><path class="blend" style="--v:0.56s" d="M109.9 49.4 115.8 48.1"/><path class="blend" style="--v:0.59s" d="M110.7 54.7 116.7 54"/><path class="blend" style="--v:0.61s" d="M111 60 117 60"/><path class="blend" style="--v:0.63s" d="M110.7 65.3 116.7 66"/><path class="blend" style="--v:0.66s" d="M109.9 70.6 115.8 71.9"/><path class="blend" style="--v:0.68s" d="M108.5 75.8 114.2 77.6"/><path class="blend" style="--v:0.71s" d="M106.6 80.7 112.1 83.2"/><path class="blend" style="--v:0.73s" d="M104.2 85.5 109.4 88.5"/><path class="blend" style="--v:0.75s" d="M101.3 90 106.1 93.5"/><path class="blend" style="--v:0.78s" d="M97.9 94.1 102.4 98.1"/><path class="blend" style="--v:0.80s" d="M94.1 97.9 98.1 102.4"/><path class="blend" style="--v:0.83s" d="M90 101.3 93.5 106.1"/><path class="blend" style="--v:0.85s" d="M85.5 104.2 88.5 109.4"/><path class="blend" style="--v:0.87s" d="M80.7 106.6 83.2 112.1"/><path class="blend" style="--v:0.90s" d="M75.8 108.5 77.6 114.2"/><path class="blend" style="--v:0.92s" d="M70.6 109.9 71.9 115.8"/><path class="blend" style="--v:0.95s" d="M65.3 110.7 66 116.7"/><path class="blend" style="--v:0.97s" d="M60 111 60 117"/><path class="blend" style="--v:0.99s" d="M54.7 110.7 54 116.7"/><path class="blend" style="--v:1.02s" d="M49.4 109.9 48.1 115.8"/><path class="blend" style="--v:1.04s" d="M44.2 108.5 42.4 114.2"/><path class="blend" style="--v:1.07s" d="M39.3 106.6 36.8 112.1"/><path class="blend" style="--v:1.09s" d="M34.5 104.2 31.5 109.4"/><path class="blend" style="--v:1.11s" d="M30 101.3 26.5 106.1"/><path class="blend" style="--v:1.14s" d="M25.9 97.9 21.9 102.4"/><path class="blend" style="--v:1.16s" d="M22.1 94.1 17.6 98.1"/><path class="blend" style="--v:1.19s" d="M18.7 90 13.9 93.5"/><path class="blend" style="--v:1.21s" d="M15.8 85.5 10.6 88.5"/><path class="blend" style="--v:1.23s" d="M13.4 80.7 7.9 83.2"/><path class="blend" style="--v:1.26s" d="M11.5 75.8 5.8 77.6"/><path class="blend" style="--v:1.28s" d="M10.1 70.6 4.2 71.9"/><path class="blend" style="--v:1.31s" d="M9.3 65.3 3.3 66"/><path class="blend" style="--v:1.33s" d="M9 60 3 60"/><path class="blend" style="--v:1.35s" d="M9.3 54.7 3.3 54"/><path class="blend" style="--v:1.38s" d="M10.1 49.4 4.2 48.1"/><path class="blend" style="--v:1.40s" d="M11.5 44.2 5.8 42.4"/><path class="blend" style="--v:1.43s" d="M13.4 39.3 7.9 36.8"/><path class="blend" style="--v:1.45s" d="M15.8 34.5 10.6 31.5"/><path class="blend" style="--v:1.47s" d="M18.7 30 13.9 26.5"/><path class="blend" style="--v:1.50s" d="M22.1 25.9 17.6 21.9"/><path class="blend" style="--v:1.52s" d="M25.9 22.1 21.9 17.6"/><path class="blend" style="--v:1.55s" d="M30 18.7 26.5 13.9"/><path class="blend" style="--v:1.57s" d="M34.5 15.8 31.5 10.6"/><path class="blend" style="--v:1.59s" d="M39.3 13.4 36.8 7.9"/><path class="blend" style="--v:1.62s" d="M44.2 11.5 42.4 5.8"/><path class="blend" style="--v:1.64s" d="M49.4 10.1 48.1 4.2"/><path class="blend" style="--v:1.67s" d="M54.7 9.3 54 3.3"/></g>
+      <circle class="scheibe auf" style="--v:1.6s" cx="60" cy="60" r="40"/>
+      <path class="s zieh" pathLength="1" style="--v:1.85s;--d:.5s;stroke-width:2.2" d="M44.5 61l10.5 10.5 21-22"/>
+    </svg></i><div><b>Mehr Anfragen oder keine Monatsgebühr.</b><p>So gilt sie: 60 Tage, gleich viel Geld für Werbung. Es zählen die Anfragen pro 100 Besucher. Bringt die neue Seite nicht mehr als Ihre alte? Dann bessern wir kostenlos nach, und die Gebühr pro Monat fällt weg.</p></div></div>
 </div></section>
 
 <section data-block="fragen" id="fragen"><div class="huelle zeile">
-  <h2>Häufige Fragen</h2>
+  <div class="links"><h2>Häufige Fragen</h2>
+    <div class="haus" data-zeichnen><svg class="z" viewBox="0 0 360 240" aria-hidden="true">
+      <path class="s zieh" pathLength="1" style="--d:.9s" d="M14 212h332"/>
+      <path class="w blend" style="--v:.3s" d="M52 212V92h240v120z"/>
+      <path class="s zieh" pathLength="1" style="--v:.2s;--d:1.1s" d="M52 212V92h240v120"/>
+      <path class="s zieh" pathLength="1" style="--v:.6s;--d:1.5s" d="M52 172h240M52 132h240M46 92h252"/>
+      <path class="w blend" style="--v:.9s" d="M104 92V62h144v30z"/>
+      <path class="s zieh" pathLength="1" style="--v:.9s;--d:.6s" d="M104 92V62h144v30M98 62h156"/>
+      <path class="s zieh" pathLength="1" style="--v:1.1s;--d:.5s" d="M56 92V80h48M248 80h40v12"/>
+      <path class="gf blend" style="--v:1.75s" d="M222 132h70v40h-70z"/>
+      <path class="w blend" style="--v:1.15s" d="M40 160h80v12H40zM40 120h80v12H40zM140 160h82v12h-82zM140 120h82v12h-82zM236 160h68v12h-68zM236 120h68v12h-68z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.1s;--d:2.2s" d="M40 160h80v12H40zM40 120h80v12H40zM140 160h82v12h-82zM140 120h82v12h-82zM236 160h68v12h-68zM236 120h68v12h-68z"/>
+      <path class="s blend fenster" style="--v:1.35s" d="M64 98h14v20H64zM92 98h14v20H92zM150 98h14v20h-14zM174 98h14v20h-14zM198 98h14v20h-14zM246 98h14v20h-14zM272 98h14v20h-14zM64 138h14v20H64zM92 138h14v20H92zM150 138h14v20h-14zM174 138h14v20h-14zM198 138h14v20h-14zM246 138h14v20h-14zM272 138h14v20h-14zM64 180h14v24H64zM92 180h14v24H92zM150 180h14v24h-14zM176 180h16v32h-16zM202 180h14v24h-14zM246 180h14v24h-14zM272 180h14v24h-14zM114 68h36v24h-36zM158 68h36v24h-36zM202 68h36v24h-36z"/>
+      <path class="s zieh" pathLength="1" style="--v:.45s;--d:1.8s" d="M30 212v-28M30 184c-13 0-18-13-10-21-3-12 11-19 18-12 10-4 16 9 9 16 6 10-4 17-17 17zM330 212v-20M330 192c-9 0-12-9-6-14-2-9 9-13 13-7 8-1 10 10 4 14 2 6-4 7-11 7z"/>
+      <circle class="ring" style="--v:2.05s" cx="257" cy="146" r="5"/>
+      <circle class="gp auf" style="--v:1.95s;stroke-width:2.2" cx="257" cy="146" r="5"/>
+    </svg></div>
+  </div>
   <div>
     <details><summary>Was ist ein Wohnungsfinder?</summary><p>Er zeigt alle Wohnungen direkt am Haus. Man tippt eine Wohnung an, sieht Preis, Status und Grundriss und fragt an. Bei uns kommen Räume wie im Foto und ein Rundgang dazu.</p></details>
     <details><summary>Was brauchen Sie von uns?</summary><p>Für die Vorschau reichen Grundrisse und Ansichten als PDF. Für die ganze Seite brauchen wir noch Ihre Preise. Und Ihre Bilder, falls es welche gibt.</p></details>
@@ -342,16 +600,66 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
     <div class="danach" id="danach"><b>Fast geschafft.</b><span class="klein">Bitte senden Sie die E-Mail jetzt ab. Hat sich nichts geöffnet?</span>
       <div class="knoepfe"><a class="knopf" id="nochmal" href="#">E-Mail nochmal öffnen</a><button class="knopf leise" id="kopie" type="button">Text kopieren</button></div></div>
     <div class="danach" id="danke"><b>Danke, ich rufe Sie an.</b></div>
+    <div class="plan" data-zeichnen aria-hidden="true"><svg class="z" viewBox="0 0 320 200">
+      <path class="blatt blend" style="--v:.1s" d="M146.4 65L268.2 135.4 186.4 182.6 64.5 112.3z"/>
+      <path class="s zieh" pathLength="1" style="--v:.1s;--d:.8s" d="M146.4 65L268.2 135.4 186.4 182.6 64.5 112.3z"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.4s;--d:.7s" d="M146.4 69.2l114.5 66.2-74.5 43-114.6-66.1z"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.7s;--d:.8s" d="M173.6 162.7l20 11.5-7.2 4.2-20-11.5zM170 164.8l20 11.5M180 170.5l-3.6 2.1"/>
+      <path class="s leise blend" style="--v:1.1s" d="M99.1 115.4l81.8 47.3M102.7 113.3l-6.4 3.7M184.6 160.6l-6.4 3.6M138.2 134.8l-5.5 3.2M96.2 115.4h5.8M178 162.7h5.8M132.5 136.4h5.9M239.1 137.5l-45.5 26.2M235.5 135.4l6.3 3.6M190 161.6l6.4 3.7M239.1 135.8v3.3M193.6 162v3.4"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.6s;--d:.7s" d="M150 86l81.8 47.3-45.4 26.2-81.9-47.2z"/>
+      <path class="s leise zieh" pathLength="1" style="--v:.95s;--d:1.3s" d="M186.4 107l-45.5 26.3M126.4 99.7l36.3 21M210 120.7l-45.5 26.2M182.7 136.4l21.9 12.6"/>
+      <path class="w blend" style="--v:1.35s;--d:.45s" d="M104.5 112.3l81.9 47.2 45.4-26.2v-16.8L150 69.2l-45.5 26.3z"/>
+      <path class="s zieh" pathLength="1" style="--v:1.3s;--d:.4s" d="M104.5 112.3l81.9 47.2 45.4-26.2"/>
+      <path class="s zieh" pathLength="1" style="--v:1.5s;--d:.35s" d="M104.5 112.3V95.5"/>
+      <path class="s zieh" pathLength="1" style="--v:1.5s;--d:.35s" d="M186.4 159.5v-16.8"/>
+      <path class="s zieh" pathLength="1" style="--v:1.5s;--d:.35s" d="M231.8 133.3v-16.8"/>
+      <path class="s zieh" pathLength="1" style="--v:1.8s;--d:.5s" d="M150 69.2l81.8 47.3-45.4 26.2-81.9-47.2z"/>
+      <path class="s leise blend" style="--v:1.95s" transform="translate(0 -16.8)" d="M186.4 107l-45.5 26.3M126.4 99.7l36.3 21M210 120.7l-45.5 26.2M182.7 136.4l21.9 12.6"/>
+      <path class="s blend" style="--v:2.1s" d="M111.8 109.1v-6.3M122.7 115.4v-6.3M133.6 121.7v-6.3M151.8 132.2v-6.3M162.7 138.5v-6.3M173.6 144.8v-6.3M222.7 131.2v-6.3M209.1 139v-6.3M195.5 146.9v-6.3"/>
+      <path class="s leise gestr blend geist" style="--v:2.25s" d="M104.5 95.5V61.9M186.4 142.7v-33.6M231.8 116.5V82.9M104.5 78.7l81.9 47.2 45.4-26.2M150 35.6l81.8 47.3-45.4 26.2-81.9-47.2zM122.7 51.4v12.5M182.7 86v12.6M213.7 68.2v12.6M153.6 33.5l60.1 34.7-31 17.8-60-34.6z"/>
+      <path class="w b-blend" style="--v:.1s;--d:.5s" d="M104.5 95.5l81.9 47.2 45.4-26.2V82.9L150 35.6l-45.5 26.3z"/>
+      <path class="s zieh b" pathLength="1" style="--v:.1s;--d:.5s" d="M104.5 95.5V61.9"/>
+      <path class="s zieh b" pathLength="1" style="--v:.1s;--d:.5s" d="M186.4 142.7v-33.6"/>
+      <path class="s zieh b" pathLength="1" style="--v:.1s;--d:.5s" d="M231.8 116.5V82.9"/>
+      <path class="s zieh b" pathLength="1" style="--v:.45s;--d:.45s" d="M104.5 78.7l81.9 47.2 45.4-26.2"/>
+      <path class="s zieh b" pathLength="1" style="--v:.55s;--d:.55s" d="M150 35.6l81.8 47.3-45.4 26.2-81.9-47.2z"/>
+      <path class="w b-blend" style="--v:.95s;--d:.4s" d="M122.7 63.9l60 34.7 31-17.8V68.2l-60.1-34.7-30.9 17.9z"/>
+      <path class="s zieh b" pathLength="1" style="--v:.95s;--d:.55s" d="M122.7 63.9V51.4l30.9-17.9 60.1 34.7v12.6l-31 17.8zM182.7 98.6V86M122.7 51.4l60 34.6 31-17.8"/>
+      <path class="s b-blend" style="--v:1.25s" d="M111.8 92.3V86M122.7 98.6v-6.3M133.6 104.9v-6.3M151.8 115.4v-6.3M162.7 121.7v-6.3M173.6 128v-6.3M222.7 114.4v-6.3M209.1 122.2v-6.3M195.5 130.1v-6.3M111.8 75.5v-6.3M122.7 81.8v-6.3M133.6 88.1v-6.3M151.8 98.6v-6.3M162.7 104.9v-6.3M173.6 111.2v-6.3M222.7 97.6v-6.3M209.1 105.4v-6.3M195.5 113.3V107"/>
+      <path class="gf b-blend" style="--v:1.45s" d="M145.5 119.1l40.9 23.6v-16.8l-40.9-23.6z"/>
+      <circle class="ring b-ring" cx="166" cy="122.5" r="4"/>
+      <circle class="gp b-auf" style="--v:1.65s" cx="166" cy="122.5" r="4"/>
+    </svg></div>
   </div>
 </div></section>
 
 </main>
 
 <section data-block="fusszeile"><footer class="huelle">
-  <span>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
+  <span><i class="marke" aria-hidden="true"></i>Neubaublick · Mannheim · Die Beispiele sind frei erfunden.</span>
   <nav aria-label="Rechtliches"><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
 </footer></section>
 
+<script>
+// Einblenden unter der Bühne (02.01.2027): jede Zeichnung läuft EINMAL, wenn sie ins Bild kommt, danach ist Ruhe.
+// Ohne JS oder bei „weniger Bewegung“ bleibt alles im Endbild: die Startzustände gelten nur mit html.anim.
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const html = document.documentElement, ziele = document.querySelectorAll('[data-zeichnen]');
+  html.classList.add('anim', 'still');
+  document.querySelectorAll('[data-bis]').forEach(el => { el.textContent = '0'; });
+  const zaehlen = box => box.querySelectorAll('[data-bis]').forEach((el, i) => {
+    const bis = +el.dataset.bis, d = 1100, t0 = performance.now() + i * 140;
+    const schritt = t => { const p = Math.min(1, Math.max(0, (t - t0) / d)); el.textContent = Math.round(bis * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(schritt); };
+    requestAnimationFrame(schritt);
+  });
+  const io = new IntersectionObserver(eintraege => eintraege.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target); e.target.classList.add('da'); zaehlen(e.target);
+  }), { rootMargin: '0px 0px -16% 0px' });
+  requestAnimationFrame(() => requestAnimationFrame(() => { html.classList.remove('still'); ziele.forEach(z => io.observe(z)); }));
+})();
+</script>
 <script>
 // Anfrage (wie v7): Telefon ist Pflicht, E-Mail kein Muss. ANFRAGE_ZIEL = EINE Stelle für den Empfänger.
 // Gesetzt = POST als JSON; „Danke, ich rufe Sie an“ erst bei ok-Antwort, sonst Rückfall auf die fertige E-Mail. Fallenfeld gegen Spam.

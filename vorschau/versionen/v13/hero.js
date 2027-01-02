@@ -1,6 +1,6 @@
-// Version 13 – „Aufbau“: Das Musterhaus FELDKANTE entsteht beim Laden Geschoss für Geschoss
-// (Klinker-EG wächst, dann die Putzgeschosse, zuletzt setzt sich das Holz-Staffelgeschoss auf).
-// Danach leuchten die freien Wohnungen kurz grün auf und bleiben dezent markiert. Langsame Drehung, mit Finger/Maus ziehbar.
+// Version 13 – „Aufbau“: Aus dem Plan wird das Musterhaus FELDKANTE. Der Grundriss zeichnet sich auf den Navy-Boden,
+// Drahtkanten steigen Geschoss für Geschoss hoch, eine Schnittebene fährt nach oben und lässt darunter das echte Haus stehen.
+// Danach gehen einige Fenster warm an, die freien Wohnungen leuchten kurz grün und bleiben dezent markiert. Langsame Drehung, ziehbar.
 // Haus aus dem gemeinsamen Modul ../gemeinsam3d/feldkante3d.js (Musterprojekt FELDKANTE, frei erfunden).
 import * as THREE from 'three';
 import { erstelleHaus, erstelleGrundstueck, richteRendererEin, STATUS_FARBEN } from '../gemeinsam3d/feldkante3d.js';
@@ -184,7 +184,6 @@ haus.gruppe.traverse((o) => { const m = o.material; if (!m || !o.userData) retur
   if (o.userData.rolle === 'pflanze' && m.flatShading) { m.flatShading = false; m.needsUpdate = true; }
   if (o.userData.rolle === 'raff' && m.envMap) { m.envMap = null; m.needsUpdate = true; } });   // Raffstore-Lamellen ohne Himmelsspiegelung = Shader der Bodenplatten
 const G = haus.geschosse;                         // [EG, 1. OG, 2. OG, Staffelgeschoss]
-const BASIS = [0, 3.05, 6.05];                    // Unterkante der Geschossbänder (aus dem Modul)
 const kontakt = haus.gruppe.getObjectByName('kontaktschatten');
 const FREI = [...haus.wohnungen.values()].filter((w) => w.status === 'frei');
 const GRUEN = new THREE.Color('#16b15e'), KANTE = new THREE.Color('#47f59a');
@@ -196,44 +195,219 @@ const pv = new THREE.Vector3();
 function setzePins() { if (!pinsBox.classList.contains('an')) return; for (const { el, p } of PINS) { pv.copy(p); haus.gruppe.localToWorld(pv); pv.project(camera);
   el.style.transform = `translate(${((pv.x + 1) / 2 * R.w).toFixed(1)}px, ${((1 - pv.y) / 2 * R.h).toFixed(1)}px)`; } }
 
-// Absteckung auf dem Rasen (Schnurgerüst): weiße Linien über die Hausecken hinaus + Pflöcke. Nur am Anfang zu sehen.
-const absteckung = (() => {
-  const g = new THREE.Group(); const pos = []; const idx = [];
-  const band = (ax, az, bx, bz, b = 0.09) => { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), nx = -dz / L * b / 2, nz = dx / L * b / 2, i = pos.length / 3;
-    pos.push(ax + nx, 0.03, az + nz, ax - nx, 0.03, az - nz, bx - nx, 0.03, bz - nz, bx + nx, 0.03, bz + nz); idx.push(i, i + 2, i + 1, i, i + 3, i + 2); };
-  const X = 15, Z = 6.5, U = 2.6;
-  band(-X - U, Z, X + U, Z, 0.16); band(-X - U, -Z, X + U, -Z, 0.16); band(-X, -Z - U, -X, Z + U, 0.16); band(X, -Z - U, X, Z + U, 0.16);
-  band(-8, -Z, -8, 2.9, 0.1); band(8, -Z, 8, 2.9, 0.1); band(-8, 2.9, 8, 2.9, 0.1);       // Staffelgeschoss (feiner)
-  const pflock = (x, z) => { const b2 = 0.05, hh = 0.6; for (const [ax, az, bx, bz] of [[x - b2, z + b2, x + b2, z + b2], [x + b2, z - b2, x - b2, z - b2], [x - b2, z - b2, x - b2, z + b2], [x + b2, z + b2, x + b2, z - b2]]) {
-    const i = pos.length / 3; pos.push(ax, 0, az, bx, 0, bz, bx, hh, bz, ax, hh, az); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); } };   // weiße Absteckpflöcke
-  for (const [x, z] of [[-X - U, Z], [X + U, Z], [-X - U, -Z], [X + U, -Z], [-X, Z + U], [X, Z + U], [-X, -Z - U], [X, -Z - U]]) pflock(x, z);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-  const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
-  const linien = new THREE.Mesh(geo, mat); linien.renderOrder = 1; g.add(linien);
-  // Baufeld: offene Erde (unbeleuchtet wie der Kontaktschatten des Moduls → derselbe Shader), weicher Rand über eine kleine Canvas-Textur
-  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const cx = cv.getContext('2d');
-  cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 64); cx.filter = 'blur(5px)'; cx.fillStyle = '#fff'; cx.fillRect(10, 10, 108, 44);
-  const alpha = new THREE.CanvasTexture(cv);
-  const erdeMat = new THREE.MeshBasicMaterial({ color: '#2c4374', alphaMap: alpha, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-  const erde = new THREE.Mesh(new THREE.PlaneGeometry(36, 20), erdeMat); erde.rotation.x = -Math.PI / 2; erde.position.set(0, 0.01, 0.6); erde.renderOrder = -2; g.add(erde);
-  g.userData.setze = (a) => { mat.opacity = 0.92 * a; erdeMat.opacity = a; g.visible = a > 0.003; };
-  return g;
-})();
-scene.add(absteckung);
+// ------------------------------------------------------------------ Bauplan: alle Linien aus der echten Hausgeometrie des Moduls (nichts erfunden)
+// Grundriss = Klickquader der EG-Wohnungen + Terrassen, Drahtmodell = Geschosshöhen, Staffel, Dach, Balkonplatten und die Glasflächen der Fenster.
+const tv = new THREE.Vector3();
+const r3 = (x) => Math.round(x * 1000) / 1000;
+haus.gruppe.updateMatrixWorld(true);
+const eckenVon = (m) => { const p = m.geometry.attributes.position, L = []; for (let k = 0; k < p.count; k++) L.push(tv.fromBufferAttribute(p, k).applyMatrix4(m.matrixWorld).clone()); return L; };
+const kaesten = (m) => { const P = eckenVon(m), L = []; for (let k = 0; k + 24 <= P.length; k += 24) L.push(new THREE.Box3().setFromPoints(P.slice(k, k + 24))); return L; };   // Klickquader: je 24 Ecken
+const flaechenVon = (m) => { const P = eckenVon(m), n = m.geometry.attributes.normal, L = [];                                             // Sammler-Flächen: je 4 Ecken
+  for (let k = 0; k + 4 <= P.length; k += 4) L.push({ b: new THREE.Box3().setFromPoints(P.slice(k, k + 4)), n: new THREE.Vector3().fromBufferAttribute(n, k) }); return L; };
+const teilIn = (gr, name) => gr.children.find((m) => m.name === name || m.userData.rolle === name);
+const WOHN = [...haus.wohnungen.values()];
+const geschossVon = (w) => w.daten.geschoss;
 
-// ------------------------------------------------------------------ Ablauf (Sekunden ab Start)
+// Grundriss EG: Wohnungen (hohe Klickquader) und Terrassen (flache Klickquader)
+const RECHTECKE = [];
+for (const w of WOHN.filter((w) => geschossVon(w) === 0)) for (const b of kaesten(teilIn(w.gruppe, 'klick'))) {
+  const hoch = b.max.y - b.min.y > 2; RECHTECKE.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, art: hoch ? 'w' : 't', id: (hoch ? 'W' : 'T') + w.nr }); }
+const HUELLE = RECHTECKE.filter((r) => r.art === 'w').reduce((a, r) => ({ x0: Math.min(a.x0, r.x0), x1: Math.max(a.x1, r.x1), z0: Math.min(a.z0, r.z0), z1: Math.max(a.z1, r.z1) }), { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 });
+const HOEHEN_VOLL = [...new Set(WOHN.filter((w) => geschossVon(w) < 3).flatMap((w) => kaesten(teilIn(w.gruppe, 'klick')).filter((b) => b.max.y - b.min.y > 2).map((b) => r3(b.max.y))))].sort((a, b) => a - b);   // 3,05 · 6,05 · 9,62
+// Kanten zwischen verschieden belegten Rasterzellen (Zellen ohne Wohnung innerhalb der Hülle = Treppenhauskern)
+function rasterKanten(rechtecke, huelle) {
+  const xs = [...new Set(rechtecke.flatMap((r) => [r3(r.x0), r3(r.x1)]))].sort((a, b) => a - b), zs = [...new Set(rechtecke.flatMap((r) => [r3(r.z0), r3(r.z1)]))].sort((a, b) => a - b);
+  const KERN = { art: 'k', id: 'kern' };
+  const zelle = (i, j) => { if (i < 0 || j < 0 || i >= xs.length - 1 || j >= zs.length - 1) return null; const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2;
+    return rechtecke.find((r) => cx > r.x0 && cx < r.x1 && cz > r.z0 && cz < r.z1) || (huelle && cx > huelle.x0 && cx < huelle.x1 && cz > huelle.z0 && cz < huelle.z1 ? KERN : null); };
+  const L = [], art = (A, B) => { const a = A ? A.art : '', b = B ? B.art : '', drin = (q) => q === 'w' || q === 'k';
+    return drin(a) && drin(b) ? 'innen' : drin(a) || drin(b) ? 'huelle' : 'terrasse'; };
+  const neu = (A, B, p, q) => { if ((A ? A.id : '') !== (B ? B.id : '')) L.push({ a: p, b: q, art: art(A, B) }); };
+  for (let i = 0; i < xs.length; i++) for (let j = 0; j < zs.length - 1; j++) neu(zelle(i - 1, j), zelle(i, j), [xs[i], zs[j]], [xs[i], zs[j + 1]]);
+  for (let j = 0; j < zs.length; j++) for (let i = 0; i < xs.length - 1; i++) neu(zelle(i, j - 1), zelle(i, j), [xs[i], zs[j]], [xs[i + 1], zs[j]]);
+  return L;
+}
+const PLAN = rasterKanten(RECHTECKE, HUELLE);
+// Zeichenzeit je Punkt: wie ein Stift, der an der linken vorderen Hausecke beginnt und sich über alle Linien ausbreitet (kürzeste Wege)
+const schl = (p) => p[0] + '|' + p[1];
+const planZeiten = (() => {
+  const nb = new Map(); for (const k of PLAN) for (const [p, q] of [[k.a, k.b], [k.b, k.a]]) { if (!nb.has(schl(p))) nb.set(schl(p), []); nb.get(schl(p)).push([schl(q), Math.hypot(p[0] - q[0], p[1] - q[1])]); }
+  const start = schl([r3(HUELLE.x0), r3(HUELLE.z1)]), d = new Map([[start, 0]]), offen = new Set([start]);
+  while (offen.size) { let u = null; for (const s of offen) if (u === null || d.get(s) < d.get(u)) u = s; offen.delete(u);
+    for (const [q, l] of nb.get(u) || []) { const n = d.get(u) + l; if (!d.has(q) || n < d.get(q) - 1e-9) { d.set(q, n); offen.add(q); } } }
+  const max = Math.max(...d.values()); return (p) => (d.get(schl(p)) ?? max) / max;
+})();
+// Staffelgeschoss (Lärchenwände über dem Hauptdach), Staffeldach (anthrazit), Höhen
+const W13 = WOHN.find((w) => geschossVon(w) === 3), DACH = haus.geschosse[3].children.find((g) => !g.userData.nr);
+const STAFFEL = new THREE.Box3().setFromPoints(eckenVon(teilIn(W13.gruppe, 'laerche')).filter((p) => p.y > 9.5));
+STAFFEL.min.y = Math.min(...kaesten(teilIn(W13.gruppe, 'klick')).filter((b) => b.max.y - b.min.y > 2).map((b) => b.min.y));   // Fußboden Staffel
+const DACHPLATTE = new THREE.Box3().setFromPoints(eckenVon(teilIn(DACH, 'rahmen')).filter((p) => p.y > STAFFEL.max.y - 0.001));
+const HAUS_MESHES = []; haus.gruppe.traverse((o) => { if (o.isMesh && o.userData.rolle && o.material) HAUS_MESHES.push(o); });
+const HOCH = HAUS_MESHES.reduce((y, m) => Math.max(y, new THREE.Box3().setFromObject(m).max.y), 0) + 0.04;   // oberste Kante (PV)
+const G_UNTEN = G.map((g) => { const b = new THREE.Box3(); g.traverse((o) => { if (o.isMesh && o.userData.rolle) b.expandByObject(o); }); return b.min.y; });
+
+// Drahtmodell: achsparallele Strecken [x0,y0,z0,x1,y1,z1, nx,ny,nz]; n = Außenrichtung der Fassade (0 = immer voll sichtbar, z. B. Dachkanten)
+const DRAHT = [];
+const strecke = (a, b, n = [0, 0, 0]) => DRAHT.push([a[0], a[1], a[2], b[0], b[1], b[2], n[0], n[1], n[2]]);
+const kasten = (b) => {   // 12 Kanten; Kanten der Oberseite immer sichtbar (Dachrand), übrige mit der Summe der beiden Flächennormalen
+  const X = [b.min.x, b.max.x], Z = [b.min.z, b.max.z], nx = (i) => (i ? 1 : -1);
+  for (const [y, oben] of [[b.min.y, false], [b.max.y, true]]) { for (let i = 0; i < 2; i++) { strecke([X[i], y, Z[0]], [X[i], y, Z[1]], oben ? undefined : [nx(i), 0, 0]); strecke([X[0], y, Z[i]], [X[1], y, Z[i]], oben ? undefined : [0, 0, nx(i)]); } }
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) strecke([X[i], b.min.y, Z[j]], [X[i], b.max.y, Z[j]], [nx(i), 0, nx(j)]); };
+{ const hue = PLAN.filter((k) => k.art === 'huelle'), oben = HOEHEN_VOLL[HOEHEN_VOLL.length - 1];
+  const fassade = (k) => (k.a[0] === k.b[0] ? [Math.abs(k.a[0] - HUELLE.x0) < 0.01 ? -1 : 1, 0, 0] : [0, 0, Math.abs(k.a[1] - HUELLE.z0) < 0.01 ? -1 : 1]);
+  for (const h of HOEHEN_VOLL) for (const k of hue) strecke([k.a[0], h, k.a[1]], [k.b[0], h, k.b[1]], h === oben ? undefined : fassade(k));   // Geschosskanten der Hülle
+  const richt = new Map(); const merk = (p, r, n) => { const s = schl(p); if (!richt.has(s)) richt.set(s, { p, r: new Set(), n: [0, 0, 0] }); const e = richt.get(s); e.r.add(r); if (!e.r.has('n' + n)) { e.r.add('n' + n); e.n = e.n.map((v, i) => v + n[i]); } };
+  for (const k of hue) { const r = k.a[0] === k.b[0] ? 'z' : 'x', n = fassade(k); merk(k.a, r, n); merk(k.b, r, n); }
+  for (const k of PLAN.filter((k) => k.art === 'innen')) for (const p of [k.a, k.b]) if (richt.has(schl(p))) richt.get(schl(p)).r.add('innen');
+  for (const { p, r, n } of richt.values()) if (r.has('innen') || (r.has('x') && r.has('z'))) strecke([p[0], 0, p[1]], [p[0], oben, p[1]], n); }   // Ecken + Wohnungsgrenzen senkrecht
+kasten(STAFFEL); kasten(DACHPLATTE);
+// Balkone der Obergeschosse: Plattenoberkante (weiße Platte außerhalb der Hülle) und Geländeroberkante
+const draussen = (x, z, t = 0.02) => x < HUELLE.x0 - t || x > HUELLE.x1 + t || z < HUELLE.z0 - t || z > HUELLE.z1 + t;
+for (const w of WOHN.filter((w) => geschossVon(w) === 1 || geschossVon(w) === 2)) {
+  const platten = flaechenVon(teilIn(w.gruppe, 'weiss')).filter((f) => f.n.y > 0.9 && (draussen(f.b.min.x, f.b.min.z, 0.3) || draussen(f.b.max.x, f.b.max.z, 0.3)));
+  if (!platten.length) continue;
+  const yP = platten[0].b.max.y, yG = Math.max(...eckenVon(teilIn(w.gruppe, 'laerche')).map((p) => p.y));
+  const umriss = rasterKanten(platten.map((f) => ({ x0: f.b.min.x, x1: f.b.max.x, z0: f.b.min.z, z1: f.b.max.z, art: 'b', id: 'b' })), null)
+    .filter((k) => draussen((k.a[0] + k.b[0]) / 2, (k.a[1] + k.b[1]) / 2));
+  const punkte = new Map(), aussen = (x, z) => [x < HUELLE.x0 ? -1 : x > HUELLE.x1 ? 1 : 0, 0, z < HUELLE.z0 ? -1 : z > HUELLE.z1 ? 1 : 0];
+  for (const k of umriss) { const n = aussen((k.a[0] + k.b[0]) / 2, (k.a[1] + k.b[1]) / 2); for (const y of [yP, yG]) strecke([k.a[0], y, k.a[1]], [k.b[0], y, k.b[1]], n); for (const p of [k.a, k.b]) if (draussen(p[0], p[1])) punkte.set(schl(p), p); }
+  for (const p of punkte.values()) strecke([p[0], yP, p[1]], [p[0], yG, p[1]], aussen(p[0], p[1]));
+}
+// Fenster: Glasflächen je Öffnung zusammengefasst (Flügel + Festverglasung = ein Rechteck)
+haus.gruppe.traverse((m) => { if (!m.isMesh || m.userData.rolle !== 'glas') return; let lauf = null;
+  const ab = () => { if (!lauf) return; const { ax, e, u0, u1, y0, y1, n } = lauf, P = (u, y) => (ax === 'x' ? [e, y, u] : [u, y, e]);
+    strecke(P(u0, y0), P(u1, y0), n); strecke(P(u1, y0), P(u1, y1), n); strecke(P(u1, y1), P(u0, y1), n); strecke(P(u0, y1), P(u0, y0), n); lauf = null; };
+  for (const f of flaechenVon(m)) { const ax = Math.abs(f.n.x) > 0.5 ? 'x' : 'z', b = f.b;
+    const q = { ax, e: ax === 'x' ? b.min.x : b.min.z, u0: ax === 'x' ? b.min.z : b.min.x, u1: ax === 'x' ? b.max.z : b.max.x, y0: b.min.y, y1: b.max.y, n: [Math.round(f.n.x), 0, Math.round(f.n.z)] };
+    if (lauf && lauf.ax === ax && Math.abs(lauf.e - q.e) < 0.02 && Math.abs(lauf.y0 - q.y0) < 0.3 && Math.abs(lauf.y1 - q.y1) < 0.3 && q.u0 < lauf.u1 + 0.35 && q.u1 > lauf.u0 - 0.35) {
+      lauf.u0 = Math.min(lauf.u0, q.u0); lauf.u1 = Math.max(lauf.u1, q.u1); lauf.y0 = Math.min(lauf.y0, q.y0); lauf.y1 = Math.max(lauf.y1, q.y1); } else { ab(); lauf = q; } }
+  ab(); });
+// doppelte und überlappende Strecken zusammenlegen (sonst flimmern deckungsgleiche Linien)
+function bereinigt(liste) {
+  const gruppen = new Map(), rest = [];
+  for (const s of liste) { const d = [Math.abs(s[3] - s[0]), Math.abs(s[4] - s[1]), Math.abs(s[5] - s[2])], lang = d.filter((x) => x > 1e-3).length;
+    if (lang === 0) continue; if (lang > 1) { rest.push(s); continue; }
+    const ax = d.findIndex((x) => x > 1e-3), key = ax + '|' + [0, 1, 2].filter((i) => i !== ax).map((i) => r3(s[i])).join('|');
+    if (!gruppen.has(key)) gruppen.set(key, { ax, p: s.slice(0, 3), iv: [] }); gruppen.get(key).iv.push([Math.min(s[ax], s[ax + 3]), Math.max(s[ax], s[ax + 3]), s.slice(6, 9)]); }
+  for (const { ax, p, iv } of gruppen.values()) { iv.sort((a, b) => a[0] - b[0]); let [a, b, n] = iv[0]; n = n.slice();
+    const raus = () => { const A = p.slice(), B = p.slice(); A[ax] = a; B[ax] = b; rest.push([...A, ...B, ...n]); };
+    // deckungsgleiche Strecken: eine „immer sichtbare“ (n = 0) gewinnt, sonst Normalen addieren
+    const misch = (m) => { if (!n.some((x) => x) || !m.some((x) => x)) n = [0, 0, 0]; else n = n.map((x, i) => x + m[i]); };
+    for (const [c, e, m] of iv.slice(1)) { if (c <= b + 1e-3) { b = Math.max(b, e); misch(m); } else { raus(); a = c; b = e; n = m.slice(); } } raus(); }
+  return rest;
+}
+
+// ------------------------------------------------------------------ Linien-Shader (EIN Programm für Plan, Drahtmodell und Schnittfläche)
+// uZeit/aZeit: Stift zeichnet die Linie; uFront: Drahtkanten wachsen bis zu dieser Höhe; uSchnitt: darunter steht schon das echte Haus.
+const LINIE_VS = `attribute float aZeit; attribute vec3 aNormal; uniform float uHoehe; varying float vT; varying float vY; varying vec3 vN; varying vec3 vW;
+void main(){ vec4 w = modelMatrix * vec4(position.x, position.y + uHoehe, position.z, 1.0); vY = w.y; vT = aZeit; vN = aNormal; vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const LINIE_FS = `uniform vec3 uFarbe; uniform float uAlpha; uniform float uZeit; uniform float uFront; uniform float uWeich; uniform float uSchnitt; uniform float uGrund; uniform float uSpitze; uniform float uGlanz; uniform float uHinten;
+varying float vT; varying float vY; varying vec3 vN; varying vec3 vW;
+#include <common>
+void main(){
+  if (vY < uSchnitt) discard;
+  float fertig = step(vT, uZeit), vorn = clamp((uFront - vY) / uWeich, 0.0, 1.0);
+  float a = uAlpha * max(fertig, uGrund) * vorn;
+  if (dot(vN, vN) > 0.01) a *= mix(uHinten, 1.0, smoothstep(-0.2, 0.15, dot(normalize(vN), normalize(cameraPosition - vW))));   // Rückseite zart
+  if (a < 0.003) discard;
+  float hell = fertig * uSpitze * (1.0 - smoothstep(0.0, 0.09, uZeit - vT)) + uGlanz * (1.0 - smoothstep(0.0, 1.8, uFront - vY));
+  gl_FragColor = vec4(uFarbe * (1.0 + hell), a);
+  #include <colorspace_fragment>
+}`;
+const LINIEN_MATS = [];
+function linienMat(farbe, o = {}) {
+  const m = new THREE.ShaderMaterial({ vertexShader: LINIE_VS, fragmentShader: LINIE_FS, transparent: true, depthWrite: !!o.deckend, toneMapped: false, fog: false, side: THREE.DoubleSide,
+    uniforms: { uFarbe: { value: new THREE.Color(farbe) }, uAlpha: { value: o.alpha ?? 1 }, uZeit: { value: 0 }, uFront: { value: 1e4 }, uWeich: { value: o.weich ?? 1 }, uSchnitt: { value: -1e4 },
+      uGrund: { value: o.grund ?? 0 }, uSpitze: { value: o.spitze ?? 0 }, uGlanz: { value: o.glanz ?? 0 }, uHinten: { value: o.hinten ?? 1 }, uHoehe: { value: 0 } } });
+  m.userData.alpha = o.alpha ?? 1; LINIEN_MATS.push(m); return m;
+}
+function linienGeo(segs, zeit) {   // zeit(p) → Zeichenzeit je Endpunkt (optional)
+  const pos = [], t = [], n = []; for (const s of segs) { pos.push(...s.slice(0, 6)); t.push(zeit ? zeit([s[0], s[2]]) : 0, zeit ? zeit([s[3], s[5]]) : 0); const q = s.length > 6 ? s.slice(6, 9) : [0, 0, 0]; n.push(...q, ...q); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aZeit', new THREE.Float32BufferAttribute(t, 1)); g.setAttribute('aNormal', new THREE.Float32BufferAttribute(n, 3)); return g;
+}
+function flaechenGeo(rects) {   // [[x0,x1,z0,z1]] auf y = 0
+  const pos = [], idx = []; for (const [x0, x1, z0, z1] of rects) { const i = pos.length / 3; pos.push(x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1); idx.push(i, i + 2, i + 1, i, i + 3, i + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aZeit', new THREE.Float32BufferAttribute(new Array(pos.length / 3).fill(0), 1));
+  g.setAttribute('aNormal', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0), 3)); g.setIndex(idx); return g;
+}
+const umrissVon = (b) => [[b.min.x, 0, b.min.z, b.max.x, 0, b.min.z], [b.max.x, 0, b.min.z, b.max.x, 0, b.max.z], [b.max.x, 0, b.max.z, b.min.x, 0, b.max.z], [b.min.x, 0, b.max.z, b.min.x, 0, b.min.z]];
+
+// ------------------------------------------------------------------ Ablauf (Sekunden ab Start), ca. 4 s bis zum fertigen Haus
+// plan: Stift zeichnet den Grundriss · blatt: Grundriss wird zur Planfläche · front: Drahtkanten steigen Geschoss für Geschoss ·
+// schnitt: Schnittebene fährt hoch, darunter steht das echte Haus · fenster: einige Fenster gehen warm an · glanz: freie Wohnungen grün, Punkte
+const ABLAUF = { plan: [0.0, 1.0], blatt: [0.45, 1.0], front: [0.55, 2.45], schnitt: [1.0, 3.5], fenster: [3.0, 4.1], glanz: [3.6, 4.2, 6.1], schwenk: 0, fertig: 6.3 };
+const FENSTER_ABEND = 0.46;   // Stärke „Fenster an“ am Ende (uAbend des Moduls, nur die Glas-Uniform; 0 = wie vorher)
+const KAPPE = '#27437f', LINIE_HELL = '#f1f6ff', LINIE_INNEN = '#9fbbe9', LINIE_DRAHT = '#b9cff5';
+const planZeit = (p) => ABLAUF.plan[0] + planZeiten(p) * (ABLAUF.plan[1] - ABLAUF.plan[0]);
+const planSeg = (art) => PLAN.filter((k) => k.art === art).map((k) => [k.a[0], 0, k.a[1], k.b[0], 0, k.b[1]]);
+const BAU = new THREE.Group(); BAU.name = 'bauplan';
+const bauTeil = (obj, ro) => { obj.renderOrder = ro; obj.frustumCulled = false; BAU.add(obj); return obj; };
+const L_TER = bauTeil(new THREE.LineSegments(linienGeo(planSeg('terrasse'), planZeit), linienMat(LINIE_INNEN, { alpha: 0.8, grund: 0.24, spitze: 1.3 })), 4);
+const L_INN = bauTeil(new THREE.LineSegments(linienGeo(planSeg('innen'), planZeit), linienMat(LINIE_INNEN, { alpha: 0.75, grund: 0.24, spitze: 1.3 })), 4);
+const L_HUE = bauTeil(new THREE.LineSegments(linienGeo(planSeg('huelle'), planZeit), linienMat(LINIE_HELL, { alpha: 1, grund: 0.3, spitze: 1.0 })), 5);
+const L_DRAHT = bauTeil(new THREE.LineSegments(linienGeo(bereinigt(DRAHT)), linienMat(LINIE_DRAHT, { alpha: 0.55, weich: 1.5, glanz: 1.1, hinten: 0.16 })), 4);
+// Schnittfläche (deckend, verdeckt das offene Innere) in drei Umrissen: Vollgeschosse (Ring + Staffelfeld), Staffelgeschoss, Staffeldach
+const S = STAFFEL, H = HUELLE;
+const RING = [[H.x0, H.x1, S.max.z, H.z1], [H.x0, S.min.x, H.z0, S.max.z], [S.max.x, H.x1, H.z0, S.max.z]]; if (S.min.z > H.z0 + 1e-3) RING.push([S.min.x, S.max.x, H.z0, S.min.z]);
+const K_RING = bauTeil(new THREE.Mesh(flaechenGeo(RING), linienMat(KAPPE, { deckend: true })), 3);
+const K_STAFFEL = bauTeil(new THREE.Mesh(flaechenGeo([[S.min.x, S.max.x, S.min.z, S.max.z]]), linienMat(KAPPE, { deckend: true })), 3);
+const K_DACH = bauTeil(new THREE.Mesh(flaechenGeo([[DACHPLATTE.min.x, DACHPLATTE.max.x, DACHPLATTE.min.z, DACHPLATTE.max.z]]), linienMat(KAPPE, { deckend: true })), 3);
+const L_STAFFEL = bauTeil(new THREE.LineSegments(linienGeo(umrissVon(STAFFEL)), linienMat(LINIE_HELL)), 5);
+const L_DACH = bauTeil(new THREE.LineSegments(linienGeo(umrissVon(DACHPLATTE)), linienMat(LINIE_HELL)), 5);
+scene.add(BAU); window.__zeiten.bauplan = Math.round(performance.now());
+
+// Schnittebene: Kopien der Hausmaterialien mit einem Verwerfen oberhalb uSchnittY (nur zur Laufzeit; die geteilten Modul-Materialien bleiben unberührt).
+// Bewusst per Shader statt clippingPlanes: renderer.compile() kennt den Clipping-Zustand nicht und würde beim ersten Schnittbild nachübersetzen (Ruckler).
+const SCHNITT_U = { value: 1e4 };
+let ABEND_U = null;                                      // Glas-Uniform uAbend des Moduls (Fensterlicht)
+let klone = null, klonAn = false;
+function kloneHolen() {
+  if (klone) return klone; klone = new Map();
+  for (const m of HAUS_MESHES) { const o = m.material; if (klone.has(o)) continue;
+    const k = o.clone(), ob = o.onBeforeCompile, eigenerSchluessel = Object.prototype.hasOwnProperty.call(o, 'customProgramCacheKey');
+    k.onBeforeCompile = (sh, r) => { ob.call(o, sh, r); if (sh.uniforms.uAbend) ABEND_U = sh.uniforms.uAbend;
+      sh.uniforms.uSchnittY = SCHNITT_U;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSchnittY;').replace('#include <project_vertex>', '#include <project_vertex>\nvSchnittY = (modelMatrix * vec4(transformed, 1.0)).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSchnittY;\nvarying float vSchnittY;').replace('#include <clipping_planes_fragment>', 'if (vSchnittY > uSchnittY) discard;\n#include <clipping_planes_fragment>'); };
+    k.customProgramCacheKey = eigenerSchluessel ? () => o.customProgramCacheKey() + '|schnitt' : () => 'fk-schnitt|' + ob.toString();
+    klone.set(o, k); }
+  return klone;
+}
+function bauMaterial(an) {
+  if (an === klonAn) return; klonAn = an; const K = an ? kloneHolen() : null;
+  for (const m of HAUS_MESHES) { if (an) { m.userData.original ||= m.material; m.material = K.get(m.userData.original); } else if (m.userData.original) m.material = m.userData.original; }
+}
+const abendUniform = () => ABEND_U || (ABEND_U = renderer.properties.get((HAUS_MESHES.find((m) => m.userData.rolle === 'glas').userData.original || HAUS_MESHES.find((m) => m.userData.rolle === 'glas').material)).uniforms?.uAbend || null);
+function aufraeumen() {   // nach dem Aufbau: Kopien und Linien freigeben → danach dieselben Programme wie vorher
+  bauMaterial(false); if (klone) { for (const k of klone.values()) k.dispose(); klone = null; }
+  BAU.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); BAU.visible = false;
+}
+
 const glatt = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };   // weich an beiden Enden
 const raus = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - Math.pow(1 - x, 3); };                 // weich auslaufend
-// Startet sofort mit sichtbarer Bewegung (Ege/Prüfung: am Handy sonst nur Wiese). Wachsen: schneller Anfang, weiches Ende.
-const ABLAUF = { eg: [0.0, 1.15], og1: [0.75, 1.9], og2: [1.5, 2.65], sg: [2.3, 3.6], glanz: [3.7, 4.3, 6.2], schwenk: 0, fertig: 6.4 };
-const wachsK = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - Math.pow(1 - x, 2.6); };
-function wachse(gr, basis, s) { const k = Math.max(s, 0.0008); gr.visible = s > 0.0008; gr.scale.y = k; gr.position.y = basis * (1 - k); }
+// Schnitt: ruhig anlaufen, gleichmäßig durch die Geschosse, weich oben ankommen (Anfang knapp unter dem Boden)
+function schnittBei(t) { const [a, b] = ABLAUF.schnitt, x = Math.min(1, Math.max(0, (t - a) / (b - a))); const e = 0.5 * x + 0.5 * (0.5 - 0.5 * Math.cos(Math.PI * x)); return -0.25 + e * (HOCH + 0.25); }
+function frontBei(t) { const [a, b] = ABLAUF.front, x = Math.min(1, Math.max(0, (t - a) / (b - a))); return -0.6 + (0.55 * x + 0.45 * (1 - Math.pow(1 - x, 2))) * (HOCH + 2.2); }
+const setze = (m, werte) => { for (const k in werte) m.material.uniforms[k].value = werte[k]; };
 function zustand(t, ohneUi = false) {
-  const s = [wachsK(...ABLAUF.eg, t), wachsK(...ABLAUF.og1, t), wachsK(...ABLAUF.og2, t)];
-  for (let i = 0; i < 3; i++) wachse(G[i], BASIS[i], s[i]);
-  const sg = raus(...ABLAUF.sg, t); G[3].visible = sg > 0; G[3].position.y = 4.2 * (1 - sg);
-  if (kontakt) kontakt.material.opacity = s[0];
-  absteckung.userData.setze(1 - glatt(0.15, 1.2, t));
+  const c = schnittBei(t), bauen = t < ABLAUF.schnitt[1];
+  bauMaterial(bauen); SCHNITT_U.value = c; BAU.visible = bauen;
+  for (let i = 0; i < 4; i++) G[i].visible = !bauen || c > G_UNTEN[i];
+  if (kontakt) kontakt.material.opacity = bauen ? glatt(0, 1.3, c) : 1;
+  if (bauen) {
+    const cc = Math.max(0, c), blatt = glatt(...ABLAUF.blatt, t), yS0 = STAFFEL.min.y, yS1 = STAFFEL.max.y, yD1 = DACHPLATTE.max.y;
+    const ring = 1 - glatt(yS0 - 0.12, yS0, cc), ende = 1 - glatt(yD1, yD1 + 0.1, cc), imDach = cc >= yS1 ? 1 : 0;
+    for (const m of LINIEN_MATS) m.uniforms.uZeit.value = t;
+    setze(L_TER, { uHoehe: 0.02, uSchnitt: c, uAlpha: L_TER.material.userData.alpha });   // Terrassen bleiben am Boden, bis das echte Haus beginnt
+    setze(L_DRAHT, { uSchnitt: c, uFront: frontBei(t), uAlpha: L_DRAHT.material.userData.alpha });
+    setze(L_INN, { uHoehe: cc + 0.02, uAlpha: L_INN.material.userData.alpha * ring * ende });   // der Grundriss hebt sich mit der Schnittebene
+    setze(L_HUE, { uHoehe: cc + 0.024, uAlpha: ring * ende });
+    setze(L_STAFFEL, { uHoehe: cc + 0.024, uAlpha: (1 - ring) * (1 - imDach) * ende });
+    setze(L_DACH, { uHoehe: cc + 0.024, uAlpha: imDach * ende });
+    setze(K_RING, { uHoehe: cc + 0.006, uAlpha: blatt * ring * ende }); setze(K_STAFFEL, { uHoehe: cc + 0.006, uAlpha: blatt * (1 - imDach) * ende }); setze(K_DACH, { uHoehe: cc + 0.006, uAlpha: imDach * ende });
+    for (const o of [L_STAFFEL, L_DACH, K_RING, K_STAFFEL, K_DACH]) o.visible = o.material.uniforms.uAlpha.value > 0.003;
+  }
+  const au = abendUniform(); if (au) au.value = FENSTER_ABEND * glatt(...ABLAUF.fenster, t);
   // Freie Wohnungen: kurz kräftig, dann dezent
   const [g0, g1, g2] = ABLAUF.glanz; const auf = raus(g0, g1, t), ab = glatt(g1, g2, t);
   const deck = auf * (0.72 - 0.46 * ab), kante = auf * (1 - 0.15 * ab);
@@ -295,7 +469,7 @@ const loslassen = () => { zieht = false; };
 leinwand.addEventListener('pointerup', loslassen); leinwand.addEventListener('pointercancel', loslassen);
 
 // ------------------------------------------------------------------ Schleife (pausiert außerhalb des Bildes, im Hintergrund, bei reduzierter Bewegung)
-let bereit = false, laeuft = false, imBild = true, sichtbar = document.visibilityState !== 'hidden', letzte = 0, bilder = 0, tFps = 0;
+let aufgeraeumt = false, bereit = false, laeuft = false, imBild = true, sichtbar = document.visibilityState !== 'hidden', letzte = 0, bilder = 0, tFps = 0;
 window.__stats = {};
 function zeichne() {
   setzeKamera(winkel()); himmel.position.copy(camera.position); setzePins();
@@ -307,7 +481,9 @@ function schleife(now) {
   if (!(bereit && imBild && sichtbar && brauchtBewegung())) { laeuft = false; return; }
   const roh = now - letzte; const dt = Math.min(0.25, roh / 1000); letzte = now;
   if (zeit > 0 && zeit < 3) window.__zeiten.laengstesBild = Math.max(window.__zeiten.laengstesBild || 0, Math.round(roh));
-  if (!SOFORT && zeit < ABLAUF.fertig + 1) { zeit += dt; zustand(zeit); if (!window.__zeiten.ersteBewegung) window.__zeiten.ersteBewegung = Math.round(now); if (zeit >= ABLAUF.fertig) window.__fertig = true; }
+  if (zeit > 0 && zeit < ABLAUF.fertig) window.__zeiten.laengstesBildAufbau = Math.max(window.__zeiten.laengstesBildAufbau || 0, Math.round(roh));
+  if (!SOFORT && zeit < ABLAUF.fertig + 1) { zeit += dt; zustand(zeit); if (!window.__zeiten.ersteBewegung) window.__zeiten.ersteBewegung = Math.round(now); if (zeit >= ABLAUF.fertig) window.__fertig = true;
+    if (!aufgeraeumt && zeit > ABLAUF.schnitt[1] + 0.3) { aufgeraeumt = true; aufraeumen(); } }
   if (!RUHIG) schwenkZeit += dt * (SOFORT ? 1 : glatt(ABLAUF.schwenk, ABLAUF.schwenk + 2.5, zeit));
   if (!zieht && Math.abs(tempo) > 0.002) { versatz = THREE.MathUtils.clamp(versatz + tempo * dt, -0.75, 0.75); tempo *= Math.exp(-dt * 3.5); }
   zeichne();
@@ -321,17 +497,27 @@ groesse();
 document.fonts?.ready.then(() => { rahmen(); if (bereit && !laeuft) zeichne(); });   // Satzhöhe steht erst mit der Schrift fest
 
 // ------------------------------------------------------------------ Start (schnell zum ersten 3D-Bild):
-// 1) Shader sofort übersetzen lassen, während Texturen noch laden (Endzustand sichtbar, damit alle Varianten dabei sind).
-// 2) Texturen da → Endzustand einmal in ein 8×8-Feld zeichnen: lädt Texturen hoch und legt die GPU-Pipelines an, kostet fast keine Pixel.
-// 3) Startzustand zeichnen, einblenden, Aufbau läuft im selben Bild los.
-function endzustandFuerVorbereitung() { zustand(99, true); for (const w of FREI) { w.overlay.visible = w.umriss.visible = true; } absteckung.visible = true; setzeKamera(R.L.phi); camera.updateMatrixWorld(); }
-endzustandFuerVorbereitung();
-const shaderFertig = (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).catch(() => {}).then(() => { window.__zeiten.shader = Math.round(performance.now()); });
+// 1) Shader sofort übersetzen lassen, während Texturen noch laden: Endzustand (Originalmaterialien) UND Bauzustand (Schnitt-Kopien + Linien).
+// 2) Texturen da → beide Zustände einmal in ein 8×8-Feld zeichnen: lädt Texturen hoch und legt die GPU-Pipelines an, kostet fast keine Pixel.
+// 3) Startzustand zeichnen, einblenden, Aufbau läuft im selben Bild los. (Reduzierte Bewegung / ?ende: nur der Endzustand, wie bisher.)
+function vorbereitung(bau) {
+  if (bau) { zustand(ABLAUF.schnitt[0] + 0.3, true); SCHNITT_U.value = 1e4; for (const g of G) g.visible = true;
+    BAU.traverse((o) => { o.visible = true; if (o.material) o.material.uniforms.uAlpha.value = 1; }); }
+  else { zustand(99, true); for (const w of FREI) { w.overlay.visible = w.umriss.visible = true; } }
+  setzeKamera(R.L.phi); camera.updateMatrixWorld();
+}
+const uebersetze = () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).catch(() => {});
+vorbereitung(false); const shaderEnde = uebersetze();
+let shaderBau = Promise.resolve(); if (!SOFORT) { vorbereitung(true); shaderBau = uebersetze(); }
+window.__zeiten.uebersetztAb = Math.round(performance.now());
+const shaderFertig = Promise.all([shaderEnde, shaderBau]).then(() => { window.__zeiten.shader = Math.round(performance.now()); });
 zustand(SOFORT ? 99 : 0, true);
 Promise.all([haus.bereit, grund.bereit, shaderFertig]).then(() => {
   window.__zeiten.texturen = Math.round(performance.now());
-  endzustandFuerVorbereitung();
-  renderer.setViewport(0, 0, 8, 8); renderer.render(scene, camera); renderer.setViewport(0, 0, R.w, R.h);
+  renderer.setViewport(0, 0, 8, 8);
+  vorbereitung(false); renderer.render(scene, camera);
+  if (!SOFORT) { vorbereitung(true); renderer.render(scene, camera); }
+  renderer.setViewport(0, 0, R.w, R.h);
   zustand(SOFORT ? 99 : 0);
   if (SOFORT) hinweis.classList.add('an');
   bereit = true; zeichne();
@@ -343,4 +529,4 @@ Promise.all([haus.bereit, grund.bereit, shaderFertig]).then(() => {
   });
 });
 
-window.__v13 = { haus, renderer, camera, scene, zustand, rahmen, R, LAYOUT, setzeZeit: (t) => { zeit = t; zustand(t); zeichne(); } };
+window.__v13 = { get zeit() { return zeit; }, get laeuft() { return laeuft; }, haus, renderer, camera, scene, zustand, rahmen, R, LAYOUT, ABLAUF, BAU, bauMaterial, setzeZeit: (t) => { zeit = t; zustand(t); zeichne(); } };
