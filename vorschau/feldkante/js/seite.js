@@ -385,8 +385,10 @@
     const basisName = typ(basis(w.typ)).name;
     const vorlageHinweis = G && G.vorlage !== w.nr
       ? `<p class="ai-notiz">Grundriss ${basisName}, gezeigt an ${G.vorlage}${t.gespiegelt ? ', hier gespiegelt' : ''}. ${egHinweis(w) ? egHinweis(w) + '.' : 'Gleicher Grundriss.'}</p>` : '';
-    const fotoHinweis = t.raeume.some(r => r.foto) || !MUSTER ? ''
-      : `<button class="knopf knopf-rand ai-muster" data-tat="muster">${musterText()}</button><p class="ai-notiz">${musterNotiz()}</p>`;
+    // Ohne eigene Raumfotos: Knopf zu den Räumen der Musterwohnung unten bei den Knöpfen (immer sichtbar), Erklärung in der Liste
+    const ohneFotos = !t.raeume.some(r => r.foto) && !!MUSTER;
+    const fotoHinweis = ohneFotos ? `<p class="ai-notiz">${musterNotiz()}</p>` : '';
+    const musterKnopf = ohneFotos ? `<button class="knopf knopf-rand ai-muster" data-tat="muster">${musterText()}</button>` : '';
     info.innerHTML = `<div class="ai-kopf"><b>${w.nr}</b>${chip(w.status)}</div>
       <p class="ai-meta">${etageLang(w)} · ${w.lage} · ${t.name}</p>
       <dl class="ai-fakten">
@@ -403,7 +405,7 @@
       ${vorlageHinweis}${fotoHinweis}
       <p class="ai-notiz">Visualisierung, Möblierung beispielhaft.</p>
       </div>
-      <div class="ai-knoepfe">${w.status !== 'verkauft' ? `<button class="knopf knopf-gruen" data-tat="anfrage">${frei ? 'Diese Wohnung anfragen' : 'Auf die Warteliste'}</button>` : ''}
+      <div class="ai-knoepfe">${musterKnopf}${w.status !== 'verkauft' ? `<button class="knopf knopf-gruen" data-tat="anfrage">${frei ? 'Diese Wohnung anfragen' : 'Auf die Warteliste'}</button>` : ''}
         <button class="knopf knopf-rand ai-zurueck" data-tat="zu">Zurück zum Haus</button></div>`;
   }
 

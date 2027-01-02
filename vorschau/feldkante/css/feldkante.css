@@ -452,6 +452,9 @@ section[id] { scroll-margin-top: var(--kopf); }
 .ai-raeume em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--gruen); color: #fff; border-radius: 999px; padding: 2px 7px; margin-left: 6px; }
 .ai-raeume .qm { white-space: nowrap; color: var(--tinte); font-weight: 500; }
 .ai-notiz { font-size: 13px; color: var(--leise); }
+/* Lange Raumlisten (WE 13, Typ P) enger, damit Liste und Knopf am Laptop ohne Scrollen passen (02.01.2027) */
+.ai-raeume:has(li:nth-child(7)) button, .ai-raeume:has(li:nth-child(7)) span.zeile2 { padding: 5px 0; font-size: 13.5px; }
+.ai-scroll > * { flex-shrink: 0; }   /* nichts zusammendrücken: der Knopf „Räume in WE 08 ansehen“ wurde sonst gequetscht; der Bereich scrollt stattdessen */
 .ai-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; }
 .ai-knoepfe { display: grid; gap: 8px; margin-top: auto; flex: none; padding-top: 4px; }
 
@@ -657,7 +660,7 @@ section[id] { scroll-margin-top: var(--kopf); }
   .an-plan { top: calc(56px + var(--oben, 0px)); right: 0; bottom: var(--unten, 150px); }
   .an-hinweise { top: 60px; left: 50%; }
   .an-info { top: auto; left: 0; right: 0; bottom: 70px; width: auto; border-radius: 0; box-shadow: none; padding: 10px 14px; background: transparent; gap: 8px; overflow: visible; }
-  .an-info .ai-scroll, .an-info .ai-meta, .an-info .ai-zurueck { display: none; }
+  .an-info .ai-scroll, .an-info .ai-meta, .an-info .ai-zurueck, .an-info .ai-muster { display: none; }   /* am Handy führt der Tab zur Musterwohnung */
   .an-hinweise span { font-size: 12px; padding: 4px 10px; }
   .ai-kopf b { font-size: 22px; }
   .ai-fakten { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 10px; }
@@ -679,7 +682,7 @@ section[id] { scroll-margin-top: var(--kopf); }
 @media (orientation: portrait) and (min-width: 761px) and (max-width: 1100px) {
   .an-plan { right: 0; bottom: var(--unten, 230px); }
   .an-info { top: auto; left: 16px; right: 16px; bottom: 80px; width: auto; max-height: 140px; }
-  .an-info .ai-scroll { display: none; }
+  .an-info .ai-scroll, .an-info .ai-muster { display: none; }
   .ansicht[data-modus="plan"] .an-tabs { left: 50%; }
 }
 
@@ -689,7 +692,7 @@ section[id] { scroll-margin-top: var(--kopf); }
 }
 
 /* Knopf zur Musterwohnung bei Wohnungen ohne eigene Raumfotos */
-.ai-muster { width: 100%; margin: 12px 0 6px; }
+.ai-muster { width: 100%; }
 
 /* sehr schmale Handys: Raumschilder etwas kleiner, den Rest erledigt das Entzerren in seite.js */
 @media (max-width: 400px) {
