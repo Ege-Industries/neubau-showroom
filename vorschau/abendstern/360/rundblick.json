@@ -100,8 +100,9 @@
    "gier": 152,
    "nick": -7,
    "mitte": 152,
-   "bild": null,
-   "maske": null,
+   "bild": "360/bad.webp",
+   "klein": "360/bad-klein.webp",
+   "maske": "360/bad-maske.webp",
    "wege": [
     {
      "raum": "wohnen",
