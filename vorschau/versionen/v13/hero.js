@@ -33,16 +33,25 @@ buehne.appendChild(leinwand);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(27, 1, 0.5, 1600);
 // Himmel ohne Tone-Mapping: Nebel wird in three.js nach dem Tone-Mapping gemischt, so passen Horizont und Boden genau zusammen
-// 02.01.2027 (Eges Wunsch): Umgebung weg, Boden navy. Himmel als ruhiger Navy-Verlauf, oben dunkler, zum Horizont heller.
-const HIMMEL = { oben: new THREE.Color('#0d172d'), mitte: new THREE.Color('#17264a'), horizont: new THREE.Color('#25385f') };
+// 02.01.2027 (Eges Wunsch, zweite Runde): Boden navy, darüber wieder ein klar sichtbarer Himmel mit derselben weichen Horizontlinie wie
+// in der ersten Fassung (Nebel 110–680). Blaue Stunde: oben dunkel, zum Horizont hell, hinter dem Haus warm. Der warme Schein steht fest im
+// Bild (nicht in der Welt), damit links hinter dem weißen Satz immer genug Kontrast bleibt.
+const HIMMEL = { oben: new THREE.Color('#101c38'), mitte: new THREE.Color('#2b4478'), horizont: new THREE.Color('#6583b8'), warm: new THREE.Color('#f0cdb0') };
+const HIMMEL_U = { uOben: { value: HIMMEL.oben }, uMitte: { value: HIMMEL.mitte }, uHorizont: { value: HIMMEL.horizont }, uWarm: { value: HIMMEL.warm },
+  uBreite: { value: 1 }, uGlut: { value: new THREE.Vector3(0.75, 0.29, 0.86) }, uTief: { value: 0.085 } };      // uGlut: Mitte, Breite (Anteil der Bildbreite), Stärke
+// y = Höhe über dem Horizont: der warme Schein liegt tief und wird nach oben schmaler und schwächer (wie echtes Abendlicht)
+const HORIZONT_GLSL = `uniform vec3 uHorizont; uniform vec3 uWarm; uniform vec3 uGlut; uniform float uBreite; uniform float uTief;
+    float glut(float y){ float q = (gl_FragCoord.x / uBreite - uGlut.x) / (uGlut.y * (1.0 - 2.2 * min(y, 0.3))); return uGlut.z * exp(-q * q) * exp(-pow(y / uTief, 1.7)); }
+    vec3 horizontFarbe(){ return mix(uHorizont, uWarm, glut(0.0)); }`;
 const himmel = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.ShaderMaterial({
-  uniforms: { uOben: { value: HIMMEL.oben }, uMitte: { value: HIMMEL.mitte }, uHorizont: { value: HIMMEL.horizont } },
+  uniforms: HIMMEL_U,
   vertexShader: 'varying vec3 vDir;\nvoid main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform vec3 uOben; uniform vec3 uMitte; uniform vec3 uHorizont; varying vec3 vDir;
+  fragmentShader: `uniform vec3 uOben; uniform vec3 uMitte; varying vec3 vDir;
+    ${HORIZONT_GLSL}
     #include <common>
     #include <dithering_pars_fragment>
-    void main(){ float y = max(vDir.y, 0.0);
-      vec3 c = mix(uHorizont, uMitte, smoothstep(0.0, 0.16, y)); c = mix(c, uOben, smoothstep(0.12, 0.62, y));
+    void main(){ float y = max(normalize(vDir).y, 0.0);
+      vec3 c = mix(uHorizont, uMitte, smoothstep(0.0, 0.13, y)); c = mix(c, uOben, smoothstep(0.06, 0.25, y)); c = mix(c, uWarm, glut(y));
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
       #include <dithering_fragment>
@@ -50,7 +59,7 @@ const himmel = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.S
   side: THREE.BackSide, depthWrite: false, fog: false, dithering: true, toneMapped: false,
 }));
 himmel.renderOrder = -10; himmel.frustumCulled = false; scene.add(himmel);
-scene.fog = new THREE.Fog(HIMMEL.horizont.clone(), 70, 560);
+scene.fog = new THREE.Fog(HIMMEL.horizont.clone(), 110, 680);
 
 // ------------------------------------------------------------------ Haus + Grundstück
 const haus = erstelleHaus({ stil: 'echt' });
@@ -63,6 +72,10 @@ scene.add(grund.gruppe, haus.gruppe);
 const teil = (r) => grund.gruppe.children.find((m) => m.userData.rolle === r);
 // EIN Material für alle Flächen mit Farbe je Ecke (Boden, Gärten, Straße, Nachbarhäuser) = ein Shader
 const BODEN_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+// Der Boden läuft in genau die Horizontfarbe des Himmels an dieser Bildstelle aus (auch in den warmen Schein)
+BODEN_MAT.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { uHorizont: HIMMEL_U.uHorizont, uWarm: HIMMEL_U.uWarm, uGlut: HIMMEL_U.uGlut, uBreite: HIMMEL_U.uBreite, uTief: HIMMEL_U.uTief });
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HORIZONT_GLSL)
+    .replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(horizontFarbe(), 1.0)).rgb, smoothstep(fogNear, fogFar, vFogDepth));'); };
 const BODEN_NAH = new THREE.Color('#22376a'), BODEN_FERN = new THREE.Color('#1b2d5a');   // Navy (wird beleuchtet, daher dunkler als der Himmel)
 function bodenBauen(nah, fern) {
   // Ein Mesh, ohne Textur: Ringe (Ellipse längs zum Haus), Farbe je Ecke von „nah“ (Gärten) zu „fern“ (helles Feld)
@@ -454,6 +467,7 @@ function groesse() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(Math.min(dpr, Math.sqrt(3.4e6 / (w * h))));
   renderer.setSize(w, h, false); R.w = w; R.h = h; rahmen();
+  HIMMEL_U.uBreite.value = renderer.domElement.width; if (R.L === LAYOUT.hoch) HIMMEL_U.uGlut.value.set(0.52, 0.56, 0.84); else HIMMEL_U.uGlut.value.set(0.75, 0.29, 0.86); HIMMEL_U.uTief.value = R.L === LAYOUT.hoch ? 0.066 : 0.085;   // warmer Schein hinter dem Haus
   if (bereit && !laeuft) zeichne();
 }
 
