@@ -1,0 +1,175 @@
+{
+ "ankunft": "wohnen",
+ "raeume": {
+  "wohnen": {
+   "name": "Wohnen",
+   "punkt": [
+    -1.5,
+    1.62,
+    1.9
+   ],
+   "gier": 50,
+   "nick": -3,
+   "mitte": 50,
+   "bild": null,
+   "maske": null,
+   "blender": {
+    "ort": [
+     -1.5,
+     -1.9,
+     1.62
+    ],
+    "blick_grad": -40
+   },
+   "wege": [
+    {
+     "raum": "kueche",
+     "text": "Zur Küche",
+     "ort": [
+      -3.0,
+      1.15,
+      -1.6
+     ]
+    },
+    {
+     "raum": "balkon",
+     "text": "Auf den Balkon",
+     "ort": "balkontuer"
+    }
+   ]
+  },
+  "kueche": {
+   "name": "Küche",
+   "punkt": [
+    -5.4,
+    1.62,
+    0.6
+   ],
+   "gier": 148,
+   "nick": -6,
+   "mitte": 148,
+   "bild": null,
+   "maske": null,
+   "blender": {
+    "ort": [
+     -5.4,
+     -0.6,
+     1.62
+    ],
+    "blick_grad": 58
+   },
+   "wege": [
+    {
+     "raum": "wohnen",
+     "text": "Ins Wohnzimmer",
+     "ort": [
+      1.6,
+      1.1,
+      5.4
+     ]
+    },
+    {
+     "raum": "balkon",
+     "text": "Auf den Balkon",
+     "ort": "balkontuer"
+    }
+   ]
+  },
+  "schlafen": {
+   "name": "Schlafen",
+   "punkt": [
+    -3.4,
+    1.62,
+    -6.15
+   ],
+   "gier": 128,
+   "nick": -7,
+   "mitte": 128,
+   "bild": null,
+   "maske": null,
+   "blender": {
+    "ort": [
+     -3.4,
+     6.15,
+     1.62
+    ],
+    "blick_grad": 38
+   },
+   "wege": [
+    {
+     "raum": "wohnen",
+     "text": "Ins Wohnzimmer",
+     "ort": [
+      0.32,
+      1.15,
+      -4.78
+     ]
+    }
+   ]
+  },
+  "bad": {
+   "name": "Bad",
+   "punkt": [
+    2.75,
+    1.62,
+    -6.0
+   ],
+   "gier": 152,
+   "nick": -7,
+   "mitte": 152,
+   "bild": null,
+   "maske": null,
+   "blender": {
+    "ort": [
+     2.75,
+     6.0,
+     1.62
+    ],
+    "blick_grad": 62
+   },
+   "wege": [
+    {
+     "raum": "wohnen",
+     "text": "Ins Wohnzimmer",
+     "ort": [
+      1.86,
+      1.15,
+      -4.78
+     ]
+    }
+   ]
+  },
+  "balkon": {
+   "name": "Balkon",
+   "punkt": [
+    -6.2,
+    1.62,
+    10.5
+   ],
+   "gier": 30,
+   "nick": -11,
+   "mitte": 30,
+   "bild": null,
+   "maske": null,
+   "blender": {
+    "ort": [
+     -6.2,
+     -10.5,
+     1.62
+    ],
+    "blick_grad": -60
+   },
+   "hochkant": {
+    "gier": 37,
+    "nick": -14
+   },
+   "wege": [
+    {
+     "raum": "wohnen",
+     "text": "Ins Wohnzimmer",
+     "ort": "balkontuer"
+    }
+   ]
+  }
+ }
+}

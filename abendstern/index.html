@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Abendstern, Musterhafen</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16202f"><meta name="description" content="Wohnturm Abendstern in Musterhafen. Etage wählen, hineinfliegen und durch die Wohnung gehen. Musterprojekt, frei erfunden.">
+<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/turm.css">
+<script>if(location.search.includes('test')){window.__K=[];for(const k of ['error','warn']){const a=console[k];console[k]=(...x)=>{__K.push(k+' '+x.map(String).join(' ').slice(0,900));a(...x)}}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script><style>#muster{pointer-events:auto}#muster a{color:inherit;text-decoration:none}#muster a:hover{color:var(--elfenbein)}#muster a:focus-visible{outline:2px solid var(--messing);outline-offset:3px}
+#nbZurueck{display:block;padding:6px 0 7px;margin-top:-6px;font-size:15px;font-weight:500;color:var(--elfenbein)!important}#muster span{display:block;font-size:12.5px}
+@media (max-width:760px){#muster{max-width:none!important}#nbZurueck{font-size:14px}#muster span{font-size:11.5px}}</style></head>
+<body data-modus="turm"><canvas id="bild" aria-label="Wohnturm Abendstern in der Abenddämmerung"></canvas>
+<header id="marke" class="lage"><b>Abendstern</b><span>Musterhafen</span></header>
+<div id="muster" class="lage"><a id="nbZurueck" href="/">← Zurück zu Neubaublick</a><span>Musterprojekt, frei erfunden · <a href="/impressum/">Impressum</a></span></div>
+<button id="schild" type="button"><b>Etage 21 West</b><span>frei</span></button>
+<section id="wahl" class="lage aussen"><h1>Etage wählen und hineinfliegen</h1><p id="hilfe"></p><button id="hinein" class="knopf" type="button" disabled>Wohnung wird geladen</button></section>
+<nav id="ansichten" class="lage aussen" aria-label="Ansichten"><button type="button" data-ansicht="stadt" aria-pressed="false">Über der Stadt</button><button type="button" data-ansicht="ganz" aria-pressed="true">Ganzer Turm</button><button type="button" data-ansicht="fuss" aria-pressed="false">Am Fuß</button></nav>
+<div id="punkte" class="innen"></div>
+<section id="drin" class="lage innen"><div id="raum">Wohnen</div><p id="hilfe2"></p><p id="hilfe3"></p><p id="hilfe4">Beispielbild, dieser Raum wird noch berechnet.</p><nav id="raeume" aria-label="Räume"><button type="button" data-raum="wohnen">Wohnen</button><button type="button" data-raum="kueche">Küche</button><button type="button" data-raum="schlafen">Schlafen</button><button type="button" data-raum="bad">Bad</button><button type="button" data-raum="balkon">Balkon</button></nav></section>
+<button id="hinaus" class="lage innen" type="button">Zurück zum Turm</button>
+<div id="karte" class="lage innen"><canvas aria-label="Grundriss mit Standort"></canvas></div>
+<div id="vorhang"><b>Abendstern</b><span id="lade">Die Stadt wird beleuchtet</span></div>
+<script type="module" src="js/haupt.js"></script><script>document.getElementById('nbZurueck').addEventListener('click',function(e){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(_){}})</script></body></html>

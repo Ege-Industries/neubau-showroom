@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Importmap vor allen modulepreload-Zeilen (sonst beim Neuladen aus dem Cache: „Failed to resolve module specifier three“) -->
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <title>Zeigen Sie Ihr Haus, bevor es steht | Neubaublick</title>
 <meta name="description" content="3D-Projektseite für Bauträger: Ihr Haus in 3D, jede Wohnung mit Preis und Status. Kostenlose Vorschau in 48 Stunden.">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#eef1ee">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -111,73 +111,55 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 
 <!-- ===== Block: kaeufer (So sehen es Ihre Käufer) ===== -->
 <style>
-/* 02.01.2027: weicher Übergang aus dem Navy der Startbühne + drei Live-Beispiele als große, ganz klickbare Karten */
+/* 02.01.2027: weicher Übergang aus dem Navy der Startbühne + das Live-Beispiel ABENDSTERN groß, drei weitere klein */
 [data-block="kaeufer"]{padding:calc(clamp(64px,9vw,120px) + 70px) 0 clamp(64px,9vw,120px);background:linear-gradient(#17244b 0,#43527a 40px,#c9cfd4 105px,var(--flaeche) 150px)}
 [data-block="kaeufer"] .unter{margin-top:14px;color:var(--leise);font-size:18px;max-width:40em}
 [data-block="kaeufer"] .schritte{display:flex;flex-wrap:wrap;gap:8px 10px;margin:22px 0 0;padding:0;list-style:none}
 [data-block="kaeufer"] .schritte li{font-size:14.5px;font-weight:550;background:#fff;border-radius:999px;padding:7px 14px 7px 12px;box-shadow:0 1px 0 var(--linie)}
 [data-block="kaeufer"] .schritte li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--frei);margin-right:8px;vertical-align:1px}
-[data-block="kaeufer"] .beispiele{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px;margin-top:34px}
-[data-block="kaeufer"] .bsp{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;text-decoration:none;color:var(--tinte);box-shadow:0 1px 0 var(--linie),0 10px 30px -18px rgba(20,35,60,.35);transition:transform .25s ease,box-shadow .25s ease}
+[data-block="kaeufer"] .beispiele{display:grid;grid-template-columns:1.75fr 1fr;gap:22px;margin-top:34px}
+[data-block="kaeufer"] .bsp{text-decoration:none;color:var(--tinte);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--linie),0 10px 30px -18px rgba(20,35,60,.35);transition:transform .25s ease,box-shadow .25s ease}
 [data-block="kaeufer"] .bsp:hover{transform:translateY(-3px);box-shadow:0 1px 0 var(--linie),0 18px 40px -18px rgba(20,35,60,.45)}
 [data-block="kaeufer"] .bsp:focus-visible{outline:3px solid #9fd8b8;outline-offset:3px}
-[data-block="kaeufer"] .bsp figure{position:relative;margin:0}
-[data-block="kaeufer"] .bsp img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#dfe4da}
-[data-block="kaeufer"] .bsp figure span{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;background:rgba(255,255,255,.92);color:#38423e;border-radius:6px;padding:3px 8px}
-[data-block="kaeufer"] .bsp .inhalt{display:flex;flex-direction:column;gap:4px;padding:18px 20px 20px;flex:1}
-[data-block="kaeufer"] .bsp b{font-size:21px;font-weight:700;letter-spacing:.04em}
-[data-block="kaeufer"] .bsp .zeile{color:var(--leise);font-size:16px}
-[data-block="kaeufer"] .bsp .los{margin-top:auto;padding-top:16px}
-[data-block="kaeufer"] .bsp .los i{display:inline-flex;align-items:center;gap:8px;font-style:normal;background:var(--akzent);color:#fff;border-radius:999px;padding:11px 18px;font-size:15.5px;font-weight:600;transition:background .2s}
-[data-block="kaeufer"] .bsp:hover .los i{background:var(--akzent-dunkel)}
+[data-block="kaeufer"] .bsp img{display:block;width:100%;height:100%;object-fit:cover;background:#26303f}
+[data-block="kaeufer"] .bsp b{font-weight:700;letter-spacing:.04em}
+/* ABENDSTERN: das Live-Beispiel (Ege, 02.01.2027). Text liegt auf dem dunklen Wasser unter dem Turm */
+[data-block="kaeufer"] .gross{position:relative;display:block;min-height:540px;color:#fff}
+[data-block="kaeufer"] .gross figure{position:absolute;inset:0;margin:0}
+[data-block="kaeufer"] .gross img{object-position:50% 30%}
+[data-block="kaeufer"] .gross figure::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(to top,rgba(9,15,26,.86),rgba(9,15,26,0))}
+[data-block="kaeufer"] .gross .inhalt{position:absolute;left:28px;right:28px;bottom:26px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+[data-block="kaeufer"] .gross b{display:block;font-size:30px;line-height:1.15}
+[data-block="kaeufer"] .gross .zeile{display:block;margin-top:3px;font-size:16px;color:rgba(255,255,255,.82)}
+[data-block="kaeufer"] .gross .los{display:inline-flex;align-items:center;gap:8px;background:var(--akzent);border-radius:999px;padding:14px 24px;font-size:16.5px;font-weight:600;white-space:nowrap;transition:background .2s}
+[data-block="kaeufer"] .gross:hover .los{background:var(--akzent-dunkel)}
+/* Die drei anderen: klein, ruhig, ganze Zeile klickbar */
+[data-block="kaeufer"] .weitere{display:grid;grid-template-rows:repeat(3,1fr);gap:16px}
+[data-block="kaeufer"] .klein{display:grid;grid-template-columns:44% 1fr auto;align-items:center;gap:16px;background:#fff;padding-right:18px;min-height:150px}
+[data-block="kaeufer"] .klein figure{margin:0;align-self:stretch;position:relative;overflow:hidden}
+[data-block="kaeufer"] .klein img{position:absolute;inset:0}
+[data-block="kaeufer"] .klein b{display:block;font-size:17px}
+[data-block="kaeufer"] .klein .zeile{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:var(--leise)}
+[data-block="kaeufer"] .klein .pfeil{color:var(--akzent);font-size:20px;font-weight:600}
 [data-block="kaeufer"] .musterhinweis{margin-top:22px;font-size:13px;color:var(--leise)}
-@media (max-width:1100px){[data-block="kaeufer"] .beispiele{grid-template-columns:1fr 1fr}[data-block="kaeufer"] .bsp:first-child{grid-column:1 / -1}[data-block="kaeufer"] .bsp:first-child img{aspect-ratio:21/9}}
+@media (max-width:1100px){[data-block="kaeufer"] .beispiele{grid-template-columns:1fr}[data-block="kaeufer"] .klein{grid-template-columns:200px 1fr auto;min-height:110px}}
 @media (max-width:760px){
   [data-block="kaeufer"]{padding:118px 0 56px;background:linear-gradient(#142047 0,#43527a 30px,#c9cfd4 80px,var(--flaeche) 116px)}
   [data-block="kaeufer"] .unter{font-size:16px}
   [data-block="kaeufer"] .schritte{margin-top:16px;gap:6px}
   [data-block="kaeufer"] .schritte li{font-size:13px;padding:5px 11px 5px 10px}
-  [data-block="kaeufer"] .beispiele{gap:12px;margin-top:22px}
+  [data-block="kaeufer"] .beispiele{gap:12px;margin-top:20px}
   [data-block="kaeufer"] .bsp{border-radius:14px}
-  [data-block="kaeufer"] .bsp:first-child img{aspect-ratio:16/9}
-  [data-block="kaeufer"] .bsp .inhalt{padding:12px 13px 14px}
-  [data-block="kaeufer"] .bsp b{font-size:16px}
-  [data-block="kaeufer"] .bsp .zeile{font-size:13.5px;line-height:1.35}
-  [data-block="kaeufer"] .bsp .los{padding-top:10px}
-  [data-block="kaeufer"] .bsp .los i{padding:8px 12px;font-size:13.5px}
-  [data-block="kaeufer"] .bsp:first-child .inhalt{padding:14px 16px 16px}
-  [data-block="kaeufer"] .bsp:first-child b{font-size:19px}
-  [data-block="kaeufer"] .bsp:first-child .zeile{font-size:15px}
-  [data-block="kaeufer"] .bsp:first-child .los i{padding:10px 16px;font-size:15px}
-  [data-block="kaeufer"] .bsp figure span{font-size:11px;left:8px;top:8px;padding:2px 6px}
-  [data-block="kaeufer"] .bsp:not(:first-child) .los i{display:flex;justify-content:center;width:100%;padding:9px 4px;font-size:12.5px;white-space:nowrap}
-  [data-block="kaeufer"] .bsp:not(:first-child) .los i span{display:none}
+  [data-block="kaeufer"] .gross{min-height:0;aspect-ratio:4/5}
+  [data-block="kaeufer"] .gross .inhalt{left:16px;right:16px;bottom:16px;display:block}
+  [data-block="kaeufer"] .gross b{font-size:23px}
+  [data-block="kaeufer"] .gross .zeile{font-size:15px}
+  [data-block="kaeufer"] .gross .los{display:flex;justify-content:center;margin-top:12px;padding:13px 16px;font-size:16px}
+  [data-block="kaeufer"] .weitere{gap:8px;grid-template-rows:none}
+  [data-block="kaeufer"] .klein{grid-template-columns:104px 1fr auto;min-height:72px;gap:13px;padding-right:14px}
+  [data-block="kaeufer"] .klein b{font-size:15px}
+  [data-block="kaeufer"] .klein .zeile{font-size:13.5px}
 }
-@media (max-width:380px){[data-block="kaeufer"] .bsp:not(:first-child) .inhalt{padding:11px 9px 12px}[data-block="kaeufer"] .bsp:not(:first-child) .los i{font-size:11.5px;padding:9px 2px}}
-/* Bildzoom beim Darüberfahren (nur PARKWEIDE/AHORNZEILE; bei FELDKANTE sitzt das Preisschild fest auf der Wohnung) */
-[data-block="kaeufer"] .bsp figure{overflow:hidden}
-@media (hover:hover){[data-block="kaeufer"] .bsp:not(:first-child) img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}[data-block="kaeufer"] .bsp:not(:first-child):hover img{transform:scale(1.045)}}
-/* FELDKANTE: ein Finger tippt auf WE 08 (1. OG, Ost-Ecke), Punkt + Preisschild wie im Live-Beispiel. Werte aus beispiele/feldkante/js/daten.js */
-[data-block="kaeufer"] .tipp{position:absolute;left:81.5%;top:59%;width:0;height:0;pointer-events:none}
-[data-block="kaeufer"] .tipp .punkt{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#2fb36b;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(47,179,107,.32),0 2px 6px rgba(8,30,20,.3)}
-[data-block="kaeufer"] .tipp .punkt::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid #2fd47c;opacity:0}
-[data-block="kaeufer"] .tipp .schild{position:absolute;left:0;bottom:17px;transform:translateX(-74%);transform-origin:74% 100%;background:#fff;color:var(--tinte);border-radius:9px;padding:7px 11px 8px;font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;box-shadow:0 8px 20px -6px rgba(10,20,40,.38)}
-[data-block="kaeufer"] .tipp .schild::after{content:'';position:absolute;left:74%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#fff;transform:rotate(45deg)}
-[data-block="kaeufer"] .tipp .schild em{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb36b;margin:0 7px 1px 0;vertical-align:middle}
-[data-block="kaeufer"] .tipp .schild small{display:block;font-size:12.5px;font-weight:500;color:var(--leise)}
-[data-block="kaeufer"] .tipp .schild strong{color:var(--tinte);font-weight:650}
-[data-block="kaeufer"] .tipp .finger{position:absolute;left:-11.7px;top:-2.5px;width:30px;height:35px;transform:translate(9px,13px);transform-origin:11.7px 2.5px}
-html.anim [data-block="kaeufer"] figure:not(.da) .tipp>*{opacity:0}
-[data-block="kaeufer"] .da .finger{animation:k-finger 1.7s cubic-bezier(.3,.6,.25,1) .3s both}
-[data-block="kaeufer"] .da .punkt{animation:k-auf .45s cubic-bezier(.3,1.6,.5,1) 1.32s both}
-[data-block="kaeufer"] .da .punkt::after{animation:k-ring 1.2s ease-out 1.4s 1 both}
-[data-block="kaeufer"] .da .schild{animation:k-schild .5s cubic-bezier(.2,.9,.3,1.2) 1.5s both}
-@keyframes k-finger{0%{opacity:0;transform:translate(50px,56px)}18%{opacity:1}56%{transform:translate(0,0) scale(1)}66%{transform:translate(0,0) scale(.86)}76%{transform:translate(0,0) scale(1)}100%{opacity:1;transform:translate(9px,13px)}}
-@keyframes k-auf{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
-@keyframes k-ring{0%{opacity:0;transform:scale(1)}2%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
-@keyframes k-schild{from{opacity:0;transform:translateX(-74%) translateY(8px) scale(.94)}to{opacity:1;transform:translateX(-74%)}}
-@media (max-width:1100px){[data-block="kaeufer"] .tipp{top:63.4%}}
-@media (max-width:760px){[data-block="kaeufer"] .tipp{top:60.2%}[data-block="kaeufer"] .tipp .schild{font-size:12.5px;padding:6px 10px 7px}[data-block="kaeufer"] .tipp .schild small{font-size:12px}}
 </style>
 
 <!-- ===== Zeichnungen: EIN Strich für alle Grafiken unter der Bühne (Navy, Grün, Weiß; gleich dicke Linien, runde Enden) ===== -->
@@ -497,7 +479,7 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
   </header>
   <div class="text">
     <h1>Zeigen Sie Ihr Haus, bevor es steht.</h1>
-    <div class="knoepfe"><a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a><a class="knopf hell" href="../../feldkante/">Live-Beispiel ansehen</a></div>
+    <div class="knoepfe"><a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a><a class="knopf hell" href="../../abendstern/">Live-Beispiel ansehen</a></div>
   </div>
   <p class="hinweis" id="hinweis"><i></i>frei <span>· Musterprojekt FELDKANTE, frei erfunden</span></p>
   <noscript><style>[data-block="start"] .standbild-start{display:none}[data-block="start"] .standbild-ende{display:block}[data-block="start"] .hinweis{opacity:1}</style></noscript>
@@ -505,15 +487,17 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
 
 <section data-block="kaeufer" id="kaeufer"><div class="huelle">
   <h2>So sehen es Ihre Käufer.</h2>
-  <p class="unter">Drei Live-Beispiele zum Ausprobieren. Wohnung antippen, Preis sehen, Grundriss öffnen.</p>
-  <ul class="schritte"><li>Wohnung am Haus wählen</li><li>Grundriss in 3D</li><li>Durch die Räume gehen</li></ul>
+  <p class="unter">Ein Live-Beispiel zum Ausprobieren, am Handy und am Laptop.</p>
+  <ul class="schritte"><li>Etage wählen</li><li>Hineinfliegen</li><li>Durch die Räume gehen</li></ul>
   <div class="beispiele">
-    <a class="bsp" href="../../feldkante/"><figure data-zeichnen><img src="img/beispiel-feldkante.webp?v=8b59e859" alt="FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Feldrand, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span>
-      <div class="tipp" aria-hidden="true"><i class="punkt"></i><div class="schild"><em></em>WE 08 · 3 Zi. · frei<small>79,2 m² · <strong>411.900 €</strong></small></div><svg class="finger" viewBox="0 0 36 42"><path d="M11 26V6a3 3 0 0 1 6 0v9a2.75 2.75 0 0 1 5.5 0v1.5a2.75 2.75 0 0 1 5.5 0V18a2.5 2.5 0 0 1 5 0v12c0 6-3.5 10-9 10h-6c-3.5 0-5.5-2-7.5-5l-4.2-6.4a2.3 2.3 0 0 1 3.6-2.8L11 26z" fill="#fff" stroke="#17244b" stroke-width="1.9" stroke-linejoin="round"/><path d="M17 15v5M22.5 16.5v4.5M28 18v4" fill="none" stroke="#17244b" stroke-width="1.7" stroke-linecap="round"/></svg></div></figure><div class="inhalt"><b>FELDKANTE</b><span class="zeile">13 Wohnungen am Feldrand</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
-    <a class="bsp" href="../../parkweide/"><figure><img src="img/beispiel-parkweide.webp?v=2185909c" alt="PARKWEIDE: Stadtvilla aus hellem Klinker am Park, Abendlicht" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>PARKWEIDE</b><span class="zeile">27 Wohnungen in der Stadt</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
-    <a class="bsp" href="../../ahornzeile/"><figure><img src="img/beispiel-ahornzeile.webp?v=31e803a8" alt="AHORNZEILE: Reihe aus Stadthäusern in rotem Klinker mit Gärten" loading="lazy" width="960" height="600"><span>Musterprojekt</span></figure><div class="inhalt"><b>AHORNZEILE</b><span class="zeile">8 Stadthäuser</span><span class="los"><i>Live-Beispiel ansehen <span aria-hidden="true">→</span></i></span></div></a>
+    <a class="bsp gross" href="../../abendstern/"><figure><picture><source media="(max-width:760px)" srcset="img/beispiel-abendstern-hoch.webp?v=b537424a"><img src="img/beispiel-abendstern.webp?v=448185f2" alt="ABENDSTERN: Wohnturm am Wasser in der Abenddämmerung, dahinter die Lichter der Stadt" loading="lazy" width="1440" height="1060"></picture></figure><div class="inhalt"><span><b>ABENDSTERN</b><span class="zeile">Wohnturm am Wasser</span></span><span class="los">Live-Beispiel ansehen <span aria-hidden="true">→</span></span></div></a>
+    <div class="weitere">
+      <a class="bsp klein" href="../../feldkante/"><figure><img src="img/beispiel-feldkante.webp?v=8b59e859" alt="FELDKANTE: Mehrfamilienhaus mit 13 Wohnungen am Feldrand, Abendlicht" loading="lazy" width="960" height="600"></figure><span><b>FELDKANTE</b><span class="zeile">13 Wohnungen am Feldrand</span></span><span class="pfeil" aria-hidden="true">→</span></a>
+      <a class="bsp klein" href="../../parkweide/"><figure><img src="img/beispiel-parkweide.webp?v=2185909c" alt="PARKWEIDE: Stadtvilla aus hellem Klinker am Park, Abendlicht" loading="lazy" width="960" height="600"></figure><span><b>PARKWEIDE</b><span class="zeile">27 Wohnungen in der Stadt</span></span><span class="pfeil" aria-hidden="true">→</span></a>
+      <a class="bsp klein" href="../../ahornzeile/"><figure><img src="img/beispiel-ahornzeile.webp?v=31e803a8" alt="AHORNZEILE: Reihe aus Stadthäusern in rotem Klinker mit Gärten" loading="lazy" width="960" height="600"></figure><span><b>AHORNZEILE</b><span class="zeile">8 Stadthäuser</span></span><span class="pfeil" aria-hidden="true">→</span></a>
+    </div>
   </div>
-  <p class="musterhinweis">Alle drei sind Musterprojekte, frei erfunden: Projekte, Bauträger und Preise gibt es nicht.</p>
+  <p class="musterhinweis">Alle vier sind Musterprojekte, frei erfunden: Projekte, Bauträger und Preise gibt es nicht.</p>
 </div></section>
 
 <section data-block="geld" id="geld"><div class="huelle">
