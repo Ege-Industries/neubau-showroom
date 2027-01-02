@@ -4,8 +4,8 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#14233b;color:#fff;font:500 15px/1.45 Albert,"Avenir Next",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #r{position:fixed;inset:0;height:100dvh}.r360{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:0;opacity:0;transition:opacity .5s}.da .r360{opacity:1}.r360:active{cursor:grabbing}.r360:focus-visible{box-shadow:inset 0 0 0 2px #c9a177}
 .fl{position:fixed;background:rgba(20,35,59,.82);border-radius:10px;pointer-events:none}
-#n{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));padding:14px 18px;max-width:min(380px,calc(100vw - 32px))}#n h1{font:400 26px/1.15 Marcellus,Georgia,serif;margin:0 0 4px}#n p{margin:0;color:#d8dfeb}
-#w{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;pointer-events:auto}#w button{font:600 15px/1 Albert,"Avenir Next",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.34);background:none;color:#fff;cursor:pointer}#w button[aria-pressed=true]{background:#c9a177;border-color:#c9a177;color:#14233b}@media(max-width:480px){#n{padding:14px}#w button{padding:0 10px}}#w button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#n{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));padding:14px 18px;width:min(360px,calc(100vw - 32px))}#n h1{font:400 26px/1.15 Marcellus,Georgia,serif;margin:0 0 4px}#n p{margin:0;color:#d8dfeb}
+#w{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;pointer-events:auto}#w button{font:600 15px/1 Albert,"Avenir Next",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.34);background:none;color:#fff;cursor:pointer}#w button[aria-pressed=true]{background:#c9a177;border-color:#c9a177;color:#14233b}@media(max-width:480px){#n{padding:14px}#w button{padding:0 10px}}#w button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #k{right:calc(16px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px}#k svg{display:block}
 #r{transition:opacity .28s}#r.weg{opacity:0}
 #h{left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;display:flex;gap:10px;align-items:center;transition:opacity .4s;white-space:nowrap;animation:wink 2.4s ease-in-out infinite}.gezogen~#h{opacity:0}@keyframes wink{50%{transform:translate(calc(-50% + 14px),-50%)}}@media (prefers-reduced-motion:reduce){#h{animation:none}}
@@ -22,14 +22,16 @@ const RAEUME = [
   { id: 'schlafen', kurz: 'Schlafen', name: 'Schlafen', bild: '3-schlafen', nord: 45, blick: 30 },
   { id: 'zimmer2', kurz: 'Zimmer 2', name: 'Zimmer 2', bild: '3-zimmer2', nord: -135, blick: -26 },
   { id: 'bad', kurz: 'Bad', name: 'Bad', bild: '3-bad', nord: -30, blick: -24 },
+  { id: 'diele', kurz: 'Diele', name: 'Diele', bild: '3-diele', nord: 100, blick: 8 },
+  { id: 'penthouse', kurz: 'Penthouse', name: 'Wohnen im Penthouse', bild: 'ph-wohnen', nord: 125, blick: 4, wo: 'Penthouse' },
 ];
 const WORT = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'], $ = i => document.getElementById(i);
 const schmal = matchMedia('(max-width:760px)').matches, buehne = $('r'); let R = null, jetzt = null, lauf = 0;
-const url = (r, k) => `img/${r.bild}${k ? '-klein' : ''}.webp`;
+const url = (r, k) => `img/${r.bild}${k ? '-klein' : ''}.webp?v=3`;
 function blick(h) { $('nadel').setAttribute('transform', `rotate(${(-h).toFixed(1)} 22 22)`); const w = 'Blick nach ' + WORT[Math.round(h / 45) % 8]; if ($('richtung').textContent !== w) $('richtung').textContent = w; }
 async function zeige(r, sofort) {
   if (r === jetzt) return; jetzt = r; const n = ++lauf;
-  document.querySelector('#n h1').textContent = r.name; for (const b of $('w').children) b.setAttribute('aria-pressed', b.dataset.id === r.id);
+  document.querySelector('#n h1').textContent = r.name; document.querySelector('#n p').textContent = 'Musterprojekt PARKWEIDE, ' + (r.wo || 'Wohnung B.07'); for (const b of $('w').children) b.setAttribute('aria-pressed', b.dataset.id === r.id);
   if (!sofort) { buehne.classList.add('weg'); await new Promise(f => setTimeout(f, 290)); if (n !== lauf) return; }
   const schon = R?.gezogen; R?.ende(); const mitte = (360 - r.nord) % 360;
   R = window.R = new Rund360(buehne, { bild: url(r), klein: url(r, 1), mitte, blick: r.blick + mitte, hoehe: -5, weite: schmal ? 70 : 58, text: r.name + ' rundum, ziehen zum Umsehen', beiBlick: blick, beiDa: () => buehne.classList.remove('weg') });
