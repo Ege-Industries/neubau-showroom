@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101c38">
+<title>FELDKANTE in Echtzeit (Musterprojekt)</title>
+<script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.min.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<style>
+  html,body{margin:0;height:100%;background:#14235a;color:#e8ecf6;font:15px/1.4 -apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+  canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+  .feld{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;gap:4px;background:rgba(12,19,42,.82);padding:12px 16px;border-radius:12px;width:min(340px,calc(100vw - 32px));box-sizing:border-box}
+  .feld label{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:10px;min-height:44px}
+  input[type=range]{width:100%;accent-color:#e9b27c}
+  #werte{font-variant-numeric:tabular-nums;color:#c3cde4;font-size:14px;margin-top:2px}
+  .ohne .feld{display:none}
+</style>
+</head>
+<body>
+<div class="feld"><label>Lampen<input id="lampen" type="range" min="0" max="1" step="0.01" value="1"></label><label hidden style="display:none">Aufschneiden<input id="schnitt" type="range" min="0" max="13" step="0.05" value="13"></label><div id="werte">lädt …</div></div>
+<script type="module">
+// Aufruf: echt-test.html?projekt=feldkante&satz=klein|gross&lampen=0..1&schnitt=m&phi=rad&hoehe=rad&zoom=1&ohne (ohne = Regler aus)&pos=x,y,z&ziel=x,y,z&fov=35 (feste Kamera)
+import * as THREE from 'three';
+import { ladeHausEcht, glaettung } from './haus-echt.js';
+const Q = new URLSearchParams(location.search), zahl = (n, s) => (Q.has(n) ? parseFloat(Q.get(n)) : s), T0 = performance.now();
+if (Q.has('ohne')) document.body.classList.add('ohne');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('ohne') });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 0.5, 1600);
+// Himmel und Boden wie v13/hero.js
+const H = { uOben: { value: new THREE.Color('#101c38') }, uMitte: { value: new THREE.Color('#2b4478') }, uHorizont: { value: new THREE.Color('#6583b8') }, uWarm: { value: new THREE.Color('#f0cdb0') }, uBreite: { value: 1 }, uGlut: { value: new THREE.Vector3(0.75, 0.29, 0.86) }, uTief: { value: 0.085 }, uBoden: { value: new THREE.Color('#14235a') } };
+const GL = `uniform vec3 uHorizont; uniform vec3 uWarm; uniform vec3 uGlut; uniform float uBreite; uniform float uTief;
+float glut(float y){ float q = (gl_FragCoord.x / uBreite - uGlut.x) / (uGlut.y * (1.0 - 2.2 * min(y, 0.3))); return uGlut.z * exp(-q * q) * exp(-pow(y / uTief, 1.7)); }
+#include <common>
+#include <dithering_pars_fragment>`;
+const himmel = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.ShaderMaterial({ uniforms: H, side: THREE.BackSide, depthWrite: false, fog: false, dithering: true, toneMapped: false,
+  vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform vec3 uOben; uniform vec3 uMitte; varying vec3 vDir; ${GL}
+  void main(){ float y = max(normalize(vDir).y, 0.0); vec3 c = mix(uHorizont, uMitte, smoothstep(0.0, 0.13, y)); c = mix(c, uOben, smoothstep(0.06, 0.25, y)); c = mix(c, uWarm, glut(y)); gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+  #include <dithering_fragment>
+  }` }));
+himmel.renderOrder = -10; himmel.frustumCulled = false; scene.add(himmel); scene.fog = new THREE.Fog('#6583b8', 110, 680);
+const grund = new THREE.Mesh(new THREE.CircleGeometry(900, 96).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: H, toneMapped: false, dithering: true,
+  vertexShader: 'varying float vT; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vT = -p.z; gl_Position = projectionMatrix * p; }',
+  fragmentShader: `uniform vec3 uBoden; varying float vT; ${GL}
+  void main(){ gl_FragColor = vec4(uBoden, 1.0);
+  #include <colorspace_fragment>
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(mix(uHorizont, uWarm, glut(0.0)), 1.0)).rgb, smoothstep(110.0, 680.0, vT));
+  #include <dithering_fragment>
+  }` }));
+grund.position.y = -0.02; grund.renderOrder = -5; scene.add(grund);
+// Straße wie v13, aber nur als weiches Band ohne Rand: quer glockenförmig, längs und in der Tiefe auslaufend. Im Hochformat (Handy) ganz aus.
+let strasse; { const g = new THREE.PlaneGeometry(600, 30).rotateX(-Math.PI / 2); g.translate(130, 0.03, -32.6);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, dithering: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    vertexShader: 'varying vec3 vP; varying float vT; void main(){ vP = position; vec4 p = modelViewMatrix * vec4(position, 1.0); vT = -p.z; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `#include <common>
+    #include <dithering_pars_fragment>
+    varying vec3 vP; varying float vT;
+    void main(){ float q = vP.z + 32.6; vec3 c = vec3(0.20, 0.235, 0.39);
+      float a = smoothstep(0.0, 1.0, 1.0 - min(1.0, abs(q) / 14.0)) * 0.6 * smoothstep(-125.0, -20.0, vP.x) * (1.0 - smoothstep(60.0, 260.0, vP.x)) * (1.0 - smoothstep(90.0, 330.0, vT));
+      gl_FragColor = vec4(c, a);
+      #include <dithering_fragment>
+    }` });
+  const s = new THREE.Mesh(g, m); s.renderOrder = -4; scene.add(s); strasse = s; }
+// Kamera wie rahmen() der Startseite
+const LAY = { quer: { fov: 26, phi: 0.66, hoehe: 0.13, ziel: new THREE.Vector3(-0.5, 4.6, 1.0), breite: 0.575, hoch: 0.66, mx: 0.37, my: -0.15 }, hoch: { fov: 40, phi: 0.74, hoehe: 0.15, ziel: new THREE.Vector3(0, 4.6, 1.0), breite: 0.87, hoch: 0.5, mx: -0.01, my: -0.07 } };
+const ecken = []; for (const x of [-16.8, 16.8]) for (const y of [0, 12.9]) for (const z of [-7, 9.6]) ecken.push(new THREE.Vector3(x, y, z));
+if (Q.has('breite')) { LAY.hoch.breite = zahl('breite', 0.87); LAY.hoch.mx = zahl('mx', 0); }
+let phi = 0, hoehe = 0, abst = 80, zoom = zahl('zoom', 1), L = LAY.quer, versatz = [0, 0], w = 1, h = 1;
+const richt = (p, e) => new THREE.Vector3(Math.sin(p) * Math.cos(e), Math.sin(e), Math.cos(p) * Math.cos(e));
+const klein = Q.get('satz') ? Q.get('satz') === 'klein' : Math.min(innerWidth, innerHeight) < 600, fein = glaettung(klein);
+function rahmen(neu) {
+  w = innerWidth; h = innerHeight; renderer.setPixelRatio(zahl('dpr', fein.wert(w, h))); renderer.setSize(w, h, false); const a = w / h; L = a < 0.9 ? LAY.hoch : LAY.quer; strasse.visible = L === LAY.quer; if (neu) { phi = zahl('phi', L.phi); hoehe = zahl('hoehe', L.hoehe); }
+  camera.fov = L.fov; camera.aspect = a; camera.clearViewOffset(); camera.updateProjectionMatrix(); const d = richt(L.phi, L.hoehe), v = new THREE.Vector3(); let R = 60, b;
+  for (let i = 0; i < 9; i++) { camera.position.copy(L.ziel).addScaledVector(d, R); camera.lookAt(L.ziel); camera.updateMatrixWorld(); b = [9, -9, 9, -9]; for (const e of ecken) { v.copy(e).project(camera); b = [Math.min(b[0], v.x), Math.max(b[1], v.x), Math.min(b[2], v.y), Math.max(b[3], v.y)]; } if (i < 8) R *= Math.max((b[1] - b[0]) / 2 / L.breite, (b[3] - b[2]) / 2 / L.hoch); }
+  abst = R; versatz = [((b[0] + b[1]) / 2 - L.mx) / 2 * w, -((b[2] + b[3]) / 2 - L.my) / 2 * h];
+  H.uBreite.value = renderer.domElement.width; if (L === LAY.hoch) { H.uGlut.value.set(0.52, 0.56, 0.84); H.uTief.value = 0.066; } else { H.uGlut.value.set(0.75, 0.29, 0.86); H.uTief.value = 0.085; }
+}
+function stelle() { if (Q.has('pos')) { camera.fov = zahl('fov', 35); camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.position.fromArray(Q.get('pos').split(',').map(Number)); camera.lookAt(...Q.get('ziel').split(',').map(Number)); return; } camera.position.copy(L.ziel).addScaledVector(richt(phi, hoehe), abst / zoom); camera.lookAt(L.ziel); const k = Math.max(0, 1.6 - 0.6 * zoom) / 1; if (zoom <= 1 || Q.has('versatz')) camera.setViewOffset(w, h, versatz[0], versatz[1], w, h); else camera.setViewOffset(w, h, versatz[0] * k, versatz[1] * k, w, h); }
+rahmen(true); addEventListener('resize', () => { rahmen(false); stelle(); });
+
+const haus = await ladeHausEcht({ basis: `./${Q.get('projekt') || 'feldkante'}-echt/`, klein, renderer }); scene.add(haus.gruppe); await haus.vorbereiten(renderer, scene, camera); const geladen = Math.round(performance.now() - T0);
+const reg = (id, f) => { const e = document.getElementById(id); e.addEventListener('input', () => f(parseFloat(e.value))); return e; };
+reg('lampen', (v) => haus.setzeLampen(v)).value = zahl('lampen', 1); haus.setzeLampen(zahl('lampen', 1));
+reg('schnitt', (v) => haus.setzeSchnitt(v >= 12.99 ? null : v)); if (Q.has('schnitt')) { haus.setzeSchnitt(zahl('schnitt')); document.getElementById('schnitt').value = zahl('schnitt'); }
+const finger = new Map(); let alt = 0;
+const lw = renderer.domElement;
+lw.addEventListener('pointerdown', (e) => { finger.set(e.pointerId, [e.clientX, e.clientY]); lw.setPointerCapture(e.pointerId); alt = 0; });
+lw.addEventListener('pointermove', (e) => { const p = finger.get(e.pointerId); if (!p) return; if (finger.size === 1) { phi -= (e.clientX - p[0]) * 0.005; hoehe = Math.min(1.3, Math.max(0.02, hoehe + (e.clientY - p[1]) * 0.004)); } finger.set(e.pointerId, [e.clientX, e.clientY]);
+  if (finger.size === 2) { const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (alt) zoom = Math.min(7, Math.max(0.5, zoom * d / alt)); alt = d; } });
+for (const n of ['pointerup', 'pointercancel']) lw.addEventListener(n, (e) => { finger.delete(e.pointerId); alt = 0; });
+lw.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(7, Math.max(0.5, zoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
+let n = 0, t0 = performance.now(), fps = 0, vorher = t0; const aus = document.getElementById('werte');
+renderer.setAnimationLoop(() => {
+  if (Q.has('dreh')) phi += 0.004; stelle(); renderer.render(scene, camera); n++; const t = performance.now(); if (!Q.has('dpr') && fein.takt(t - vorher)) { rahmen(false); (window.__stufen ||= []).push([Math.round(t), renderer.domElement.width + 'x' + renderer.domElement.height]); } vorher = t;
+  if (Q.has('bremse')) { const ende = performance.now() + zahl('bremse', 0) * (Q.has('konstant') ? 1 : renderer.domElement.width * renderer.domElement.height / 7.5e6); while (performance.now() < ende); }      // Prüfhilfe: schwaches Gerät nachahmen (Zeit je Bild wächst mit der Bildpunktzahl)
+  if (t - t0 > 500) { fps = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; const r = renderer.info; window.__werte = { fps, aufrufe: r.render.calls, dreiecke: r.render.triangles, texturen: r.memory.textures, geladen, klein, punkte: renderer.domElement.width + 'x' + renderer.domElement.height }; aus.textContent = `${fps} Bilder pro Sekunde, geladen in ${(geladen / 1000).toLocaleString('de', { maximumFractionDigits: 1 })} s`; }
+  window.__bereit = true;
+});
+</script>
+</body>
+</html>
