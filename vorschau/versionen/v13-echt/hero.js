@@ -146,15 +146,21 @@ const umrissVon = ({ min: a, max: b }) => [[a[0], 0, a[2], b[0], 0, a[2]], [b[0]
 const GRUEN = new THREE.Color('#16b15e'), KANTE = new THREE.Color('#47f59a');
 const UMRISS_MAT = linienMat(KANTE, { alpha: 0 });
 const FLAECHE_MAT = new THREE.MeshBasicMaterial({ color: GRUEN, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
-// Zwei Lagen: erst färben (dunkle Rahmen bleiben dunkel, Putz und Holz behalten ihre Struktur), dann ein Hauch Grün darüber
-const TOENUNG_MAT = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
-  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
-const TOENUNG = new THREE.Color().setRGB(0.58, 1.0, 0.76, THREE.SRGBColorSpace), OHNE = new THREE.Color(1, 1, 1);
+// Zwei Lagen: erst färben (Ergebnis = 2 × Farbe × Bild, so bleiben Rahmen dunkel und Putz und Latten behalten ihre Struktur), dann ein Hauch Grün darüber.
+// Putz und Klinker werden nur getönt, Holz bekommt deutlich weniger Rot und mehr Grün, sonst wird es oliv.
+const toenung = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+const TOENUNG = [{ mat: toenung(), stark: [0.58, 1, 0.76], ruhig: [0.73, 1, 0.84] }, { mat: toenung(), stark: [0.25, 1.35, 0.95], ruhig: [0.43, 1.22, 0.98] }];      // Putz/Klinker, Holz: Faktor je Farbkanal beim Aufleuchten und danach
 const markierung = new THREE.Group(); markierung.visible = false; scene.add(markierung);
-{ const pos = [], idx = [], linien = [];      // alle sechs Wohnungen in je einem Netz
-  for (const w of FREI) { const i0 = pos.length / 3; pos.push(...w.flaeche); for (const i of w.ecken) idx.push(i0 + i); for (let i = 0; i < w.umriss.length; i += 6) linien.push(w.umriss.slice(i, i + 6)); }
+{ const pos = [], idx = [], linien = [];      // alle sechs Wohnungen zusammen
+  const holz = [], stein = [];      // Holz = Staffelgeschoss und alles, was vor der Fassade hängt (Balkonbrüstungen)
+  for (const w of FREI) { const i0 = pos.length / 3; pos.push(...w.flaeche); for (const i of w.ecken) idx.push(i0 + i);
+    for (let i = 0; i < w.ecken.length; i += 3) { const e = w.ecken.slice(i, i + 3), mitte = (a) => (w.flaeche[e[0] * 3 + a] + w.flaeche[e[1] * 3 + a] + w.flaeche[e[2] * 3 + a]) / 3;
+      (mitte(1) > 9.3 || (mitte(1) > 2.9 && (mitte(2) > 6.7 || Math.abs(mitte(0)) > 15.2)) ? holz : stein).push(...e.map((k) => i0 + k)); }
+    for (let i = 0; i < w.umriss.length; i += 6) linien.push(w.umriss.slice(i, i + 6)); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-  [[g, TOENUNG_MAT, 4.95], [g, FLAECHE_MAT, 5], [linienGeo(linien), UMRISS_MAT, 6]].forEach(([geom, mat, ro]) => { const m = new THREE.Mesh(geom, mat); m.renderOrder = ro; markierung.add(m); }); }
+  const teil = (liste) => { const t = new THREE.BufferGeometry(); t.setAttribute('position', g.attributes.position); t.setIndex(liste); return t; };
+  [[teil(stein), TOENUNG[0].mat, 4.95], [teil(holz), TOENUNG[1].mat, 4.95], [g, FLAECHE_MAT, 5], [linienGeo(linien), UMRISS_MAT, 6]].forEach(([geom, mat, ro]) => { const m = new THREE.Mesh(geom, mat); m.renderOrder = ro; markierung.add(m); }); }
 const PINS = FREI.map((w) => ({ el: pinsBox.appendChild(document.createElement('i')), p: new THREE.Vector3(...w.punkt) }));
 // Fensterscheiben der freien Wohnungen aussparen: die Fassade wird grün, das Licht in den Zimmern bleibt warm
 function scheibenAussparen(fenster) {
@@ -217,21 +223,38 @@ function zustand(t, th = t, ohneUi = false) {
   }
   // Freie Wohnungen: kurz kräftig, dann dezent
   const [g0, g1, g2] = ABLAUF.glanz, auf = raus(g0, g1, th), ab = glatt(g1, g2, th);
-  FLAECHE_MAT.opacity = auf * (0.66 - 0.57 * ab); TOENUNG_MAT.color.copy(OHNE).lerp(TOENUNG, auf * (1 - 0.35 * ab)); UMRISS_MAT.uniforms.uAlpha.value = auf * (1 - 0.15 * ab); markierung.visible = auf > 0.004;
+  FLAECHE_MAT.opacity = auf * (0.66 - 0.57 * ab); for (const { mat, stark, ruhig } of TOENUNG) { const f = (i) => (1 + (stark[i] + (ruhig[i] - stark[i]) * ab - 1) * auf) / 2; mat.color.setRGB(f(0), f(1), f(2), THREE.SRGBColorSpace); } UMRISS_MAT.uniforms.uAlpha.value = auf * (1 - 0.15 * ab); markierung.visible = auf > 0.004;
   if (!ohneUi) { hinweis.classList.toggle('an', th >= g0 + 0.3); const pinsAn = th >= g0 + 0.25; if (pinsAn !== pinsBox.classList.contains('an')) { pinsBox.classList.toggle('an', pinsAn); setzePins(); } }
 }
 
 // ------------------------------------------------------------------ Kamera: natürliche Brennweite, Haus groß, Ausschnitt je Format
 const ECKEN = []; { const a = [-16.8, 0, -7.0], b = [16.8, 12.9, 9.6]; for (let i = 0; i < 8; i++) ECKEN.push(new THREE.Vector3(i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2])); }
-// quer: Text links, Haus rechts; hoch: Satz oben, Haus in der Mitte, Knopf unten. Im Hochformat etwas kleiner als v13 (0.87 statt 1.04), damit beide Hausecken ganz im Bild sind.
+// quer: Text links, Haus rechts; hoch: Satz oben, Haus in der Mitte, Knopf unten. Im Hochformat füllt das Haus die Breite bis auf den Rand.
 const LAYOUT = {
   quer: { fov: 26, phi: 0.66, hoehe: 0.13, ziel: new THREE.Vector3(-0.5, 4.6, 1.0), breite: 0.575, hoch: 0.66, mx: 0.37, my: -0.15 },
-  hoch: { fov: 40, phi: 0.74, hoehe: 0.15, ziel: new THREE.Vector3(0, 4.6, 1.0), breite: 0.87, hoch: 0.5, mx: -0.01, my: -0.07 },
+  hoch: { fov: 40, phi: 0.74, hoehe: 0.15, ziel: new THREE.Vector3(0, 4.6, 1.0), rand: 9, hoch: 0.5, tief: 0.6, my: -0.07 },      // rand = Luft links und rechts in Pixeln, tief = Anteil der freien Höhe über dem Haus
 };
 const R = { w: 1, h: 1, L: LAYOUT.quer, d: 60, dir: new THREE.Vector3(), off: [0, 0] };
 const v = new THREE.Vector3();
 function projiziere() { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of ECKEN) { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return { x0, x1, y0, y1 }; }
+// Hochformat: beim Drehen wird das Haus verschieden breit und wandert zur Seite. Abstand und Mitte laufen deshalb mit dem Winkel mit (Tabelle aus den
+// echten Hauskanten), damit auch beim Ziehen nie eine Ecke abgeschnitten wird.
+const DREH = { n: 48, von: 0, bis: 1, d: [], cx: [], an: false };
+const KANTEN = (() => { const m = new Map(), z = (x, y, q) => m.set(x + '|' + y + '|' + q, new THREE.Vector3(x, y, q)); for (const k of DRAHT) { z(k[0], k[1], k[2]); z(k[3], k[4], k[5]); } for (const k of PLAN) { z(k[0], 0, k[1]); z(k[2], 0, k[3]); } return [...m.values()]; })();
+let AUSSEN = null;      // nur die Punkte, die bei irgendeinem Winkel am Rand liegen
+function umfang(punkte, merken) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, a, b, c, d; for (const p of punkte) { v.copy(p).project(camera); if (v.x < x0) { x0 = v.x; a = p; } if (v.x > x1) { x1 = v.x; b = p; } if (v.y < y0) { y0 = v.y; c = p; } if (v.y > y1) { y1 = v.y; d = p; } } if (merken) for (const p of [a, b, c, d]) merken.add(p); return { x0, x1, y0, y1 }; }
+function rahmenHoch(L, oben, unten) {
+  const breite = 1 - 2 * L.rand / R.w, stelle = (phi, d) => { R.d = d; DREH.an = false; setzeKamera(phi); camera.updateMatrixWorld(); };
+  if (!AUSSEN) { const m = new Set(); for (let i = 0; i <= 64; i++) { stelle(L.phi - 1 + i / 32, 90); umfang(KANTEN, m); } AUSSEN = [...m]; }
+  const passend = (phi, hoehe) => { let d = 90; for (let k = 0; k < 7; k++) { stelle(phi, d); const b = umfang(AUSSEN); d *= Math.max((b.x1 - b.x0) / 2 / breite, hoehe ? (b.y1 - b.y0) / 2 / hoehe : 0); } return d; };
+  const d0 = passend(L.phi, Math.min(L.hoch, (unten - oben) / R.h)); DREH.von = L.phi - 0.93; DREH.bis = L.phi + 0.93;
+  for (let i = 0; i <= DREH.n; i++) { const phi = DREH.von + (DREH.bis - DREH.von) * i / DREH.n, d = passend(phi, 0); DREH.d[i] = 0.5 * (d0 + d + Math.hypot(d0 - d, 0.004 * d0)); stelle(phi, DREH.d[i]); const b = umfang(AUSSEN); DREH.cx[i] = (b.x0 + b.x1) / 2; }
+  stelle(L.phi, d0); const b = umfang(AUSSEN), haus = (b.y1 - b.y0) / 2 * R.h, kopf = oben + (unten - oben - haus) * L.tief;      // kopf = Bildzeile der Dachkante
+  R.off = [0, (1 - b.y1) / 2 * R.h - kopf]; DREH.an = true; setzeKamera(L.phi); camera.updateMatrixWorld();
+}
 function setzeKamera(phi) {
+  if (DREH.an) { const t = THREE.MathUtils.clamp((phi - DREH.von) / (DREH.bis - DREH.von), 0, 1) * DREH.n, i = Math.min(DREH.n - 1, Math.floor(t)), f = t - i;
+    R.d = DREH.d[i] + (DREH.d[i + 1] - DREH.d[i]) * f; R.off[0] = (DREH.cx[i] + (DREH.cx[i + 1] - DREH.cx[i]) * f) / 2 * R.w; camera.setViewOffset(R.w, R.h, R.off[0], R.off[1], R.w, R.h); }
   const L = R.L; const dir = R.dir.set(Math.sin(phi) * Math.cos(L.hoehe), Math.sin(L.hoehe), Math.cos(phi) * Math.cos(L.hoehe));
   camera.position.copy(L.ziel).addScaledVector(dir, R.d); camera.lookAt(L.ziel);
 }
@@ -241,10 +264,9 @@ function freiesBand() {
   const unten = hinweis.getBoundingClientRect().top - r.top - 10; return unten - oben > 120 ? { oben, unten } : null;
 }
 function rahmen() {
-  const a = R.w / R.h; R.L = a < 0.9 ? LAYOUT.hoch : LAYOUT.quer; const L = R.L;
-  let hochAnteil = L.hoch, my = L.my; const band = R.L === LAYOUT.hoch ? freiesBand() : null;
-  if (band) { hochAnteil = Math.min(L.hoch, (band.unten - band.oben) / R.h); my = 1 - (band.oben + band.unten) / R.h; }
+  const a = R.w / R.h; R.L = a < 0.9 ? LAYOUT.hoch : LAYOUT.quer; const L = R.L, hochAnteil = L.hoch, my = L.my; DREH.an = false;
   camera.aspect = a; camera.fov = L.fov; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  if (L === LAYOUT.hoch) { const band = freiesBand() || { oben: R.h * 0.3, unten: R.h * 0.78 }; rahmenHoch(L, band.oben, band.unten); return; }
   R.d = 60;
   for (let k = 0; k < 8; k++) { setzeKamera(L.phi); camera.updateMatrixWorld(); const b = projiziere(); R.d *= Math.max((b.x1 - b.x0) / 2 / L.breite, (b.y1 - b.y0) / 2 / hochAnteil); }
   setzeKamera(L.phi); camera.updateMatrixWorld(); const b = projiziere();
@@ -281,7 +303,7 @@ leinwand.addEventListener('pointerup', loslassen); leinwand.addEventListener('po
 let aufgeraeumt = false, bereit = false, laeuft = false, imBild = true, sichtbar = document.visibilityState !== 'hidden', letzte = 0, bilder = 0, tFps = 0;
 window.__stats = {};
 function zeichne() {
-  setzeKamera(winkel()); himmel.position.copy(camera.position); setzePins();
+  setzeKamera(winkel()); camera.updateMatrixWorld(); himmel.position.copy(camera.position); setzePins();      // erst die Kamera auffrischen, sonst hängen die Punkte ein Bild hinterher
   renderer.render(scene, camera);
 }
 const brauchtBewegung = () => !aus && (!RUHIG || zieht || Math.abs(tempo) > 0.002);
@@ -295,7 +317,7 @@ function schleife(now) {
     if (!aufgeraeumt && hausZeit > ABLAUF.schnitt[1] + 0.3) { aufgeraeumt = true; aufraeumen(); } }
   if (!RUHIG) schwenkZeit += dt * (SOFORT ? 1 : glatt(ABLAUF.schwenk, ABLAUF.schwenk + 2.5, zeit));
   if (!zieht && Math.abs(tempo) > 0.002) { versatz = THREE.MathUtils.clamp(versatz + tempo * dt, -0.75, 0.75); tempo *= Math.exp(-dt * 3.5); }
-  if (fein.takt(roh)) groesse(); else if (schaerfe < 1 && hausZeit > ABLAUF.fertig) { schaerfe = 1; groesse(); }
+  if (fein.takt(roh)) { groesse(); (window.__stufen ||= []).push([Math.round(zeit * 10) / 10, leinwand.width, +fein.stufe.toFixed(2)]); } else if (schaerfe < 1 && hausZeit > ABLAUF.fertig && fein.stufe >= 1) { schaerfe = 1; groesse(); }      // nicht schärfer stellen, solange die Bremse greift
   zeichne();
   bilder++; if (now - tFps > 1000) { const i = renderer.info; window.__stats = { drawCalls: i.render.calls, dreiecke: i.render.triangles, fps: Math.round(bilder * 1000 / (now - tFps)), texturen: i.memory.textures, programme: i.programs.length, pixel: renderer.getPixelRatio(), klein: KLEIN }; bilder = 0; tFps = now; }
   requestAnimationFrame(schleife);

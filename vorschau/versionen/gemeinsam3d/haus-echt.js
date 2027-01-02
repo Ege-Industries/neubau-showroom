@@ -80,6 +80,8 @@ export function glaettung(klein = false, { erholen = false } = {}) {
   let stufe = 1, start = true, fest = false, zahl = 0, lang = 0, zeit = 0, davor = 0, vorstufe = 1, ruhe = 0, warten = 8000, probe = false;
   const neu = () => { zahl = lang = zeit = 0; };
   return {
+    /** 1 = volle Schärfe, kleiner = gerade gebremst */
+    get stufe() { return stufe; },
     wert(w, h) { const n = globalThis.devicePixelRatio || 1, z = klein ? Math.min(n, 2.5) : Math.min(2.8, Math.max(2, n * 1.41)); return Math.min(z, Math.sqrt((klein ? 2.6e6 : 7.5e6) / (w * h))) * stufe; },
     takt(ms) {
       if (ms > 250) return false; if (fest) { if (!erholen || (ruhe += ms) < warten) return false; fest = false; ruhe = 0; }

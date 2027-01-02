@@ -37,12 +37,14 @@ function alsImg(blob) { return new Promise((ja, nein) => { const i = new Image()
 async function hole(url) { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; }
 
 /** Binärdatei lesen: Kopf (JSON) + Byte-Ebenen mit Differenzen, siehe geo() im Backskript. */
-async function leseHaus(url) {
+const bildpause = () => new Promise((ja) => (globalThis.document?.visibilityState === 'hidden' || !globalThis.requestAnimationFrame ? setTimeout(ja, 4) : requestAnimationFrame(() => setTimeout(ja, 0))));
+async function leseHaus(url, sanft = false) {
   const r = await hole(url); let b = await r.arrayBuffer(); const v = new Uint8Array(b);
   if (v[0] === 0x1f && v[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const d = new DataView(b), n = d.getUint32(4, true), kopf = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), B = new Uint8Array(b); let o = 8 + n;
   const lo = kopf.min, sp = kopf.max.map((m, i) => (m - lo[i]) / 65535), teile = {};
   for (const g of kopf.gruppen) {
+    if (sanft) await bildpause();
     const E = g.ecken, pos = new Float32Array(E * 3), uv = new Uint16Array(E * 2), nor = new Int8Array(E * 4), nb = new Uint8Array(E * 2);
     for (let s = 0; s < 5; s++) { let a = 0; const l = o, h = o + E; for (let i = 0; i < E; i++) { a = (a + B[l + i] + (B[h + i] << 8)) & 65535; if (s < 3) pos[i * 3 + s] = lo[s] + a * sp[s]; else uv[i * 2 + s - 3] = a; } o += 2 * E; }
     const lauf = g.name === 'latten' ? new Float32Array(E) : null; if (lauf) { let a = 0; for (let i = 0; i < E; i++) { a = (a + B[o + i] + (B[o + E + i] << 8)) & 65535; lauf[i] = a / 64; } o += 2 * E; }
@@ -72,40 +74,48 @@ function agxRueck(farbe, ev) {
 
 /** Kantenglättung über die Auflösung: etwas feiner rechnen als der Bildschirm zeigt (zusätzlich zu antialias: true). wert(w, h) -> für renderer.setPixelRatio;
  *  takt(ms) je Bild mit der Zeit seit dem letzten Bild aufrufen: kommt das Gerät nicht mit, rechnet es gröber und gibt true zurück (dann Größe neu setzen).
- *  Wird es dadurch nicht schneller (z. B. Stromsparmodus mit festen 30 Bildern), geht es zurück auf volle Schärfe und bleibt dabei. */
-export function glaettung(klein = false) {
-  let stufe = 1, start = true, fest = false, zahl = 0, lang = 0, zeit = 0, davor = 0;
+ *  Wird es dadurch nicht schneller (z. B. Stromsparmodus mit festen 30 Bildern), geht es auf die Schärfe davor zurück und bleibt dabei.
+ *  erholen = true: läuft es nach einer Bremsung wieder flüssig, wird nach 8 s probehalber schärfer gerechnet (klappt es nicht, erst nach 16, 32 … s wieder). */
+export function glaettung(klein = false, { erholen = false } = {}) {
+  let stufe = 1, start = true, fest = false, zahl = 0, lang = 0, zeit = 0, davor = 0, vorstufe = 1, ruhe = 0, warten = 8000, probe = false;
   const neu = () => { zahl = lang = zeit = 0; };
   return {
+    /** 1 = volle Schärfe, kleiner = gerade gebremst */
+    get stufe() { return stufe; },
     wert(w, h) { const n = globalThis.devicePixelRatio || 1, z = klein ? Math.min(n, 2.5) : Math.min(2.8, Math.max(2, n * 1.41)); return Math.min(z, Math.sqrt((klein ? 2.6e6 : 7.5e6) / (w * h))) * stufe; },
     takt(ms) {
-      if (fest || ms > 250) return false; zahl++; zeit += ms; if (ms > 19.5) lang++;
+      if (ms > 250) return false; if (fest) { if (!erholen || (ruhe += ms) < warten) return false; fest = false; ruhe = 0; }
+      zahl++; zeit += ms; if (ms > 19.5) lang++;
       if (start) { if (zahl >= 40 || zeit > 1500) { start = false; neu(); } return false; }      // Laden und Übersetzen zählen nicht
       if (zahl < 60 && zeit < 1200) return false;
       const mittel = zeit / zahl, langsam = lang > zahl / 2; neu();
-      if (davor && mittel > davor * 0.9) { stufe = 1; fest = true; return true; }
-      davor = 0; if (!langsam || stufe <= 0.5) return false;
-      davor = mittel; stufe = Math.max(0.5, stufe * Math.min(0.85, Math.max(0.6, Math.sqrt(15 / mittel)))); return true;
+      if (davor && mittel > davor * 0.9) { stufe = vorstufe; fest = true; davor = ruhe = 0; warten = Math.min(120000, warten * 2); return true; }
+      davor = 0;
+      if (!langsam) { probe = false; if (!erholen || stufe >= 1 || (ruhe += mittel * 60) < warten) return false; ruhe = 0; probe = true; stufe = Math.min(1, stufe * 1.3); return true; }
+      ruhe = 0; if (stufe <= 0.5) return false; if (probe) { probe = false; warten = Math.min(120000, warten * 2); }
+      davor = mittel; vorstufe = stufe; stufe = Math.max(0.5, stufe * Math.min(0.85, Math.max(0.6, Math.sqrt(15 / mittel)))); return true;
     },
   };
 }
 
 /**
- * @param {{basis?: string, klein?: boolean, renderer?: THREE.WebGLRenderer, boden?: boolean}} opt
+ * @param {{basis?: string, klein?: boolean, renderer?: THREE.WebGLRenderer, boden?: boolean, sanft?: boolean}} opt
  *   klein = Handy-Satz (halbe Kantenlänge aller Texturen). renderer = Texturen schon beim Laden auf die Grafikkarte bringen (kein Ruckler beim ersten Bild).
+ *   sanft = Einlesen und Hochladen auf mehrere Bilder verteilen, wenn währenddessen schon eine Animation läuft.
  */
-export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false, renderer = null, boden = true } = {}) {
+export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false, renderer = null, boden = true, sanft = false } = {}) {
   if (!basis.endsWith('/')) basis += '/';
   const namen = ['aussen-farbe', 'aussen-himmel', 'aussen-lampen', 'innen-farbe', 'innen-himmel', 'innen-lampen', ...(boden ? ['boden'] : [])];
   const aniso = renderer ? Math.min(klein ? 4 : 8, renderer.capabilities.getMaxAnisotropy()) : 4;
   const bildLaden = (n) => hole(`${basis}${n}${klein ? '-klein' : ''}.webp`).then((r) => r.blob()).then(inBild);
-  const [{ kopf, teile }, ...bilder] = await Promise.all([leseHaus(basis + 'haus.bin'), ...namen.map(bildLaden)]);
+  const [{ kopf, teile }, ...bilder] = await Promise.all([leseHaus(basis + 'haus.bin', sanft), ...namen.map(bildLaden)]);
   const T = {};
-  bilder.forEach((b, i) => {
+  for (const [i, b] of bilder.entries()) {
+    if (sanft) await bildpause();
     const t = new THREE.Texture(b); t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
     t.anisotropy = namen[i].endsWith('farbe') ? aniso : Math.min(2, aniso); t.colorSpace = namen[i].endsWith('farbe') ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; T[namen[i]] = t;
     if (renderer) { renderer.initTexture(t); b.close?.(); }
-  });
+  }
   // Safari wirft den Grafikspeicher im Hintergrund gern weg: dann die Bilder (aus dem Browser-Cache) neu holen, sonst bliebe das Haus schwarz
   const wieder = () => namen.forEach((n) => bildLaden(n).then((b) => { if (T[n]) { T[n].dispose(); T[n].source = new THREE.Source(b); T[n].needsUpdate = true; } }).catch(() => {}));
   renderer?.domElement.addEventListener('webglcontextrestored', wieder);
@@ -114,7 +124,7 @@ export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false,
     uEv: { value: 2 ** ev }, uT: { value: 1 }, uTag: { value: 1 }, uSchnitt: { value: 1e9 }, uSchnittFarbe: { value: new THREE.Color('#2a3350') },
     uOben: { value: F(S.oben) }, uMitte: { value: F(S.mitte) }, uHorizont: { value: F(S.horizont) }, uWarm: { value: F(S.warm) }, uGrund: { value: F(S.boden) }, uWarmRicht: { value: new THREE.Vector2(Math.sin(az), -Math.cos(az)) },
     uSonne: { value: new THREE.Vector3(...(kopf.sonne || [-0.652, 0.225, 0.724])) }, uFern: { value: 0 }, uDurch: { value: 0.80 },
-    uBodenfarbe: { value: new THREE.Color(S.boden) }, uSpiegel: { value: 1 }, uSchein: { value: 1 },
+    uBodenfarbe: { value: new THREE.Color(S.boden) }, uSpiegel: { value: 1 }, uSchein: { value: 1 }, uBlatt: { value: 1 },      // uBlatt: Stärke von Schatten und Lichtschein auf dem Seitenboden (0–1)
   };
   const V = (n) => ({ value: new THREE.Vector2(...kopf.karten[n]) }), eigene = [];
   function material(art, schnitt) {
@@ -194,7 +204,7 @@ export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false,
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U, { tB: { value: T.boden }, kL: V('boden_lampen') });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', 'centroid varying vec2 vUvA;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>\nvUvA = uv;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\ncentroid varying vec2 vUvA; uniform sampler2D tB; uniform vec2 kL; uniform float uT; uniform float uSchein; uniform vec3 uBodenfarbe;`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\ncentroid varying vec2 vUvA; uniform sampler2D tB; uniform vec2 kL; uniform float uT; uniform float uSchein; uniform float uBlatt; uniform vec3 uBodenfarbe;`)
         .replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', /* glsl */`
           vec3 v = texture2D(tB, vec2(vUvA.x, clamp(vUvA.y, 0.002, 0.998) * 0.5)).rgb; vec3 l = pow(texture2D(tB, vec2(vUvA.x, 0.5 + clamp(vUvA.y, 0.002, 0.998) * 0.5)).rgb, vec3(kL.y)) * kL.x;
           float s = dot(v, vec3(0.3, 0.5, 0.2)); s = pow(s, 1.5);                     // Kontaktschatten etwas kräftiger, sonst geht er auf dunklem Navy unter
@@ -208,6 +218,7 @@ export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false,
               weg = smoothstep(fogNear, fogFar, vFogDepth);
             #endif
           #endif
+          weg = 1.0 - (1.0 - weg) * uBlatt;
           vec3 sa = sRGBTransferOETF(vec4(a, 1.0)).rgb, sb = sRGBTransferOETF(vec4(min(b, 1.0), 1.0)).rgb, sg = sRGBTransferOETF(vec4(uBodenfarbe, 1.0)).rgb;
           float k = clamp(dot(sa, vec3(1.0)) / dot(sg, vec3(1.0)), 0.0, 1.0);
           gl_FragColor = vec4((sb - sa) * (1.0 - weg), mix(k, 1.0, weg));`);
