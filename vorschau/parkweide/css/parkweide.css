@@ -38,6 +38,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html.gesperrt { overflow: hidden; }
 body { margin: 0; background: var(--weiss); color: var(--tinte); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
@@ -184,8 +185,11 @@ section[id] { scroll-margin-top: var(--kopf); }
 .k-fakten dd { margin: 2px 0 0; font-weight: 600; font-size: 16px; }
 .k-fakten dd.gross { font-family: var(--serif); font-weight: 400; font-size: 24px; color: var(--bronze-hell); line-height: 1.15; }
 .k-fakten dd.weg { color: rgba(255, 255, 255, .6); font-weight: 500; }
-.k-knoepfe { margin-top: 18px; display: flex; gap: 10px; }
-.k-knoepfe .knopf { flex: 1; }
+.k-knoepfe { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+.k-knoepfe .knopf { flex: 1 1 200px; padding: 0 16px; }
+.knopf-hell { background: #fff; color: var(--blau); }
+.knopf-hell:hover { background: var(--weiss2); }
+.knopf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; flex: none; }
 .k-notiz { margin-top: 14px; font-size: 14px; color: rgba(255, 255, 255, .8); line-height: 1.7; }
 .k-notiz button { border: 1px solid var(--linie-hell); background: transparent; color: #fff; padding: 1px 9px; font-weight: 600; font-size: 13px; margin: 0 2px; }
 .k-notiz button:hover { border-color: var(--bronze-hell); }
@@ -249,6 +253,10 @@ section[id] { scroll-margin-top: var(--kopf); }
 .typen { background: var(--weiss2); }
 .typen-reihe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; outline: none; }
 .typ { background: #fff; border-top: 2px solid var(--bronze); padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
+.typ-bild { position: relative; display: block; border: 0; padding: 0; margin: -22px -20px 6px; background: #D3D7D8; aspect-ratio: 16 / 10; overflow: hidden; }
+.typ-bild img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.typ-bild:hover img { transform: scale(1.03); }
+.typ-bild span { position: absolute; left: 0; bottom: 0; background: var(--blau); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px; }
 .typ-kicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--bronze); font-weight: 600; }
 .typ h3 { font-size: 30px; color: var(--blau); margin-top: 2px; }
 .typ-oben { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--linie); }
@@ -524,6 +532,10 @@ section[id] { scroll-margin-top: var(--kopf); }
   .typen-reihe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; gap: 12px; margin: 0 -18px; padding: 0 18px 4px; scrollbar-width: none; }
   .typen-reihe::-webkit-scrollbar { display: none; }
   .typ { flex: 0 0 84%; scroll-snap-align: start; padding: 14px 16px 14px; gap: 5px; }
+  .typ-bild { margin: -14px -16px 4px; aspect-ratio: 16 / 8; }
+  .typ-raeume { display: none !important; }
+  .k-knoepfe { flex-direction: column; gap: 8px; }
+  .k-knoepfe .knopf { flex: none; min-height: 46px; }
   .typ-oben { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 10px; }
   .typ h3 { font-size: 25px; }
   .typ-flaeche { font-size: 13px; flex-wrap: nowrap; }
@@ -621,7 +633,84 @@ section[id] { scroll-margin-top: var(--kopf); }
   .ph-preis { font-size: 12.5px; }
 }
 
+
+/* ---------- Grundriss in 3D (Vollbild) ---------- */
+.ansicht { position: fixed; inset: 0; z-index: 100; background: #D3D7D8; color: var(--tinte); overflow: hidden; touch-action: manipulation; --akopf: 60px; }
+.ansicht[hidden] { display: none; }
+.an-kopf { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: var(--akopf); display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--weiss); border-bottom: 1px solid var(--linie); }
+.an-zurueck, .an-zu { flex: none; white-space: nowrap; border: 0; background: transparent; color: var(--blau); min-height: 40px; padding: 0 14px; font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(20, 35, 59, .35); border-radius: 2px; }
+.an-zurueck:hover, .an-zu:hover { box-shadow: inset 0 0 0 1px var(--blau); }
+.an-zu { width: 40px; padding: 0; font-size: 24px; line-height: 1; letter-spacing: 0; margin-left: auto; }
+.an-titel { font-family: var(--serif); font-size: 20px; color: var(--blau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: lining-nums; }
+.an-plan { position: absolute; top: calc(var(--akopf) + var(--oben, 0px) + 8px); bottom: 20px; left: 0; right: 400px; display: grid; place-items: center; container-type: size; }
+.an-planbox { position: relative; width: min(94cqw, calc(94cqh * var(--ar, 1.6))); aspect-ratio: var(--ar, 1.6); }
+.an-planbox.hoch { width: min(100cqw, calc(100cqh * var(--ar, .8))); }
+.an-planrahmen { position: absolute; inset: 0; overflow: hidden; }
+.an-planrahmen.gespiegelt { transform: scaleX(-1); }
+.an-planrahmen img { position: absolute; left: var(--ix, 0%); top: var(--iy, 0%); width: var(--iw, 100%); height: var(--ih, 100%); max-width: none; }
+.an-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.an-linien line { stroke: rgba(20, 35, 59, .6); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.an-hinweise { position: absolute; z-index: 6; top: calc(var(--akopf) + 10px); left: calc((100% - 400px) / 2); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 94%; pointer-events: none; }
+.an-hinweise:empty { display: none; }
+.an-hinweise span { background: var(--blau); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; padding: 5px 11px; }
+.an-punkte { position: absolute; inset: 0; pointer-events: none; }
+.punkt { position: absolute; width: 0; height: 0; }
+.punkt-mini { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--blau); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.punkt.m:not(.schieb) .punkt-mini { display: none; }
+.punkt-text { position: absolute; left: 0; top: 9px; transform: translateX(-50%); background: #fff; color: var(--blau); padding: 4px 9px 4px; font-size: 13px; font-weight: 600; white-space: nowrap; line-height: 1.2; text-align: center; border-radius: 2px; box-shadow: 0 2px 8px rgba(20, 35, 59, .16); }
+.punkt-text small { display: block; font-weight: 500; font-size: 11.5px; color: var(--bronze-dunkel); font-variant-numeric: lining-nums; }
+.punkt.aussen .punkt-text { background: var(--weiss2); }
+.punkt.o .punkt-text { top: auto; bottom: 9px; }
+.punkt.l .punkt-text { left: auto; right: 9px; top: 0; transform: translateY(-50%); }
+.punkt.r .punkt-text { left: 9px; top: 0; transform: translateY(-50%); }
+.punkt.m .punkt-text { top: 0; transform: translate(-50%, -50%); }
+.an-info { position: absolute; z-index: 5; top: calc(var(--akopf) + 16px); right: 16px; bottom: 16px; width: 370px; background: var(--blau); color: #fff; padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; box-shadow: var(--schatten); }
+.ai-kopf { display: flex; align-items: center; gap: 12px; }
+.ai-kopf b { font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 1; font-variant-numeric: lining-nums; }
+.ai-meta { font-size: 13.5px; color: rgba(255, 255, 255, .72); margin-top: -6px; }
+.ai-fakten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; padding-top: 12px; border-top: 1px solid var(--linie-hell); }
+.ai-fakten dt { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+.ai-fakten dd { margin: 2px 0 0; font-weight: 600; font-size: 15px; }
+.ai-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; }
+.ai-raeume { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie-hell); font-size: 13.5px; }
+.ai-raeume li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ai-raeume .qm { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ai-notiz { font-size: 12.5px; color: rgba(255, 255, 255, .66); }
+.ai-knoepfe { display: grid; gap: 8px; flex: none; }
+.an-info .knopf-rand { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
+.an-info .knopf-rand:hover { box-shadow: inset 0 0 0 1px #fff; }
+.an-schwarz, .schwarz { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; }
+.schwarz { position: fixed; z-index: 150; }
+.an-schwarz.zu, .schwarz.zu { pointer-events: auto; }
+.an-planbox.rein { animation: rein .42s ease-out; }
+@keyframes rein { from { transform: scale(1.05); } to { transform: scale(1); } }
+
+/* Grundriss hochkant (Handy, Tablet): Infofeld unten, Grundriss darüber */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
+  .ansicht { --akopf: 52px; }
+  .an-kopf { padding: 0 10px; gap: 8px; }
+  .an-zurueck { padding: 0 10px; min-height: 36px; font-size: 11px; letter-spacing: .08em; }
+  .an-zu { width: 36px; min-height: 36px; }
+  .an-titel { font-size: 16px; }
+  .an-plan { right: 0; bottom: var(--unten, 150px); top: calc(var(--akopf) + var(--oben, 0px) + 4px); }
+  .an-hinweise { left: 50%; top: calc(var(--akopf) + 8px); }
+  .an-info { top: auto; left: 0; right: 0; bottom: 0; width: auto; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; box-shadow: none; }
+  .an-info .ai-scroll, .an-info .ai-meta, .an-info .ai-zurueck { display: none; }
+  .ai-kopf b { font-size: 26px; }
+  .ai-fakten { grid-template-columns: auto auto auto auto; justify-content: space-between; gap: 2px 10px; padding-top: 8px; }
+  .ai-fakten dd { font-size: 13.5px; }
+  .ai-knoepfe .knopf { min-height: 44px; }
+  .punkt-text { font-size: 12px; padding: 3px 7px; }
+  .punkt-text small { font-size: 10.5px; }
+}
+@media (max-width: 380px) {
+  .punkt-text { font-size: 11px; padding: 2px 6px; }
+  .punkt-text small { font-size: 10px; }
+  .ai-fakten dd { font-size: 12.5px; }
+  .ai-fakten dt { font-size: 9.5px; letter-spacing: .08em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .eingang, .formular.blink { animation: none !important; }
+  .eingang, .formular.blink, .an-planbox.rein { animation: none !important; }
 }

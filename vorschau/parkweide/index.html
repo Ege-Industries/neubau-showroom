@@ -10,7 +10,7 @@
 <link rel="icon" href="img/favicon.svg?v=00b90e70" type="image/svg+xml">
 <link rel="preload" as="image" href="img/hero-hoch-1080.webp?v=8cb4e144" imagesrcset="img/hero-hoch-720.webp?v=ef1cd766 720w, img/hero-hoch-1080.webp?v=8cb4e144 1080w" imagesizes="100vw" media="(orientation: portrait) and (max-width: 1100px)">
 <link rel="preload" as="image" href="img/hero-quer-1920.webp?v=e6f5cbfd" imagesrcset="img/hero-quer-1280.webp?v=c477ae4f 1280w, img/hero-quer-1920.webp?v=e6f5cbfd 1920w" imagesizes="(min-width: 1101px) 58vw, 100vw" media="(orientation: landscape), (min-width: 1101px)">
-<link rel="stylesheet" href="css/parkweide.css?v=ca05c2f1">
+<link rel="stylesheet" href="css/parkweide.css?v=b77db4ea">
 </head>
 <body>
 <!-- Neubaublick-Leiste (02.01.2027): Musterprojekt-Hinweis und Weg zurück zur Neubaublick-Seite -->
@@ -412,7 +412,27 @@
   </div>
 </footer>
 
-<script src="js/daten.js?v=b4d357d6"></script>
-<script src="js/seite.js?v=72055aba"></script>
+<!-- Wohnung von innen: Grundriss in 3D (Vollbild). Raumbilder folgen später. -->
+<div class="ansicht" id="ansicht" role="dialog" aria-modal="true" aria-labelledby="anTitel" hidden>
+  <div class="an-kopf">
+    <button class="an-zurueck" id="anZurueck" type="button"><span aria-hidden="true">←</span> <span>Zur Liste</span></button>
+    <p class="an-titel" id="anTitel"></p>
+    <button class="an-zu" id="anZu" type="button" aria-label="Schließen">×</button>
+  </div>
+  <div class="an-hinweise" id="anHinweise"></div>
+  <div class="an-plan" id="anPlan">
+    <div class="an-planbox" id="anPlanbox">
+      <div class="an-planrahmen" id="anPlanRahmen"><img id="anPlanBild" alt="" decoding="async"></div>
+      <svg class="an-linien" id="anLinien" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="an-punkte" id="anPunkte"></div>
+    </div>
+  </div>
+  <aside class="an-info" id="anInfo"></aside>
+  <div class="an-schwarz" id="anSchwarz"></div>
+</div>
+<div class="schwarz" id="schwarz" aria-hidden="true"></div>
+
+<script src="js/daten.js?v=24a5edd0"></script>
+<script src="js/seite.js?v=31098fe4"></script>
 </body>
 </html>
