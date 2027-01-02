@@ -1,6 +1,9 @@
 {
  "hinweis": "Musterprojekt, frei erfunden",
- "filme": [],
+ "filme": [
+  "rein-eg-wohnen",
+  "rein-eg-wohnen-hoch", "rein-eg-wohnen-r"
+ ],
  "etagen": {
   "ph": {
    "name": "Penthouse",

@@ -25,12 +25,19 @@ const abend = () => { $('lAbend').style.opacity = ETAGEN.includes(ort) ? Math.po
 // ---- Fahrten. Erstes und letztes Filmbild sind die Standbilder, deshalb fällt der Wechsel nicht auf.
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 FILM.muted = true;
+// Handy: Der Film beginnt genau auf dem Grundriss über der Bedienung und wächst dann auf den ganzen Bildschirm (Endbild = 60 Grad hoch, wie im Raum).
+let wachsen = null;
+function groesser() {
+  wachsen?.cancel(); wachsen = null; if (!schmal()) return; const b = passe(), W = innerWidth, H = $('buehne').clientHeight, s = Math.max(H / b.h, W / b.w), dx = W / 2 - b.x - b.w / 2, dy = H / 2 - b.y - b.h / 2;
+  wachsen = FILM.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: 1050, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' });
+}
 async function fahre(name, nachher) {
   if (ruhig || !D.filme?.includes(name)) return nachher();
+  const steil = schmal() && innerWidth / innerHeight < .88 && D.filme.includes(name + '-hoch'); if (steil) name += '-hoch'; FILM.classList.toggle('steil', steil); wachsen?.cancel(); wachsen = null;
   // play() noch im Klick selbst aufrufen: Safari erlaubt es sonst nicht
   const mein = dran; K.add('fahrt'); FILM.classList.add('sofort'); FILM.src = `${IMG}/film/${name}.mp4`;
   const ok = await Promise.race([FILM.play().then(() => true, () => false), warte(4000)]); if (mein !== dran) return; if (!ok) { K.remove('fahrt'); return nachher(); }
-  await new Promise(r => 'requestVideoFrameCallback' in FILM ? (FILM.requestVideoFrameCallback(r), setTimeout(r, 250)) : setTimeout(r, 60)); if (mein !== dran) return; FILM.classList.add('an');
+  await new Promise(r => 'requestVideoFrameCallback' in FILM ? (FILM.requestVideoFrameCallback(r), setTimeout(r, 250)) : setTimeout(r, 60)); if (mein !== dran) return; FILM.classList.add('an'); if (K.contains('ganz')) groesser();
   const fertig = new Promise(r => { FILM.onended = r; setTimeout(r, (FILM.duration || 3) * 1000 + 700); }); await nachher(true); await fertig; if (mein !== dran) return;
   FILM.classList.remove('an'); K.remove('fahrt');
 }
@@ -88,7 +95,7 @@ $('regler').addEventListener('input', e => { tag = e.target.value / 100; regler(
 // ---- Raum rundum
 const rundRaeume = e => D.etagen[e].raeume.filter(r => r.rund);
 async function raumAuf(e, i, vonWo) {
-  const r = D.etagen[e].raeume[i]; if (!r?.rund) return; const rein = ort === e && $('raum').hidden && !schmal() ? `rein-${e}-${r.id}` : '', gross = rein && D.filme?.includes(rein) && !ruhig; document.body.classList.toggle('ganz', !!gross);
+  const r = D.etagen[e].raeume[i]; if (!r?.rund) return; const rein = ort === e && $('raum').hidden ? `rein-${e}-${r.id}` : '', gross = rein && D.filme?.includes(rein) && !ruhig; document.body.classList.toggle('ganz', !!gross);
   if (gross) return fahre(rein, async film => { if (film) { karteZu(); await warte(Math.max(300, (FILM.duration - .6) * 1000)); } raumZeigen(e, i, r, vonWo); });
   raumZeigen(e, i, r, vonWo);
 }

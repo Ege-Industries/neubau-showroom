@@ -12,7 +12,7 @@ h1, h2 { font: 400 1em/1.08 Marcellus, Georgia, serif; text-wrap: balance; }
 .buehne { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 .bild { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .lage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s linear; pointer-events: none; user-select: none; }
-.lage.an { opacity: 1; } .lage.sofort { transition: none; }
+.lage.an { opacity: 1; } .lage.sofort { transition: none; } .lage.steil { object-fit: contain; z-index: 1; }
 .dunst { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(15, 26, 32, .78), rgba(15, 26, 32, 0) 19%, rgba(15, 26, 32, 0) 62%, rgba(15, 26, 32, .72)); }
 [data-ort=etage] .dunst { background: linear-gradient(180deg, rgba(15, 26, 32, .6), rgba(15, 26, 32, 0) 15%, rgba(15, 26, 32, 0) 82%, rgba(15, 26, 32, .6)); }
 .flaechen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; visibility: hidden; }
@@ -111,3 +111,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
   .muster { left: 0; right: 0; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+
+/* Flug in den Raum: Schilder erst zeigen, wenn das Rundbild steht; am Handy bleibt der weiche Rand, bis der Film den Bildschirm füllt */
+.raum-bild:not(.da) .r360-punkt { visibility: hidden; } .raum-bild:not(.da) ~ .kompass { opacity: 0; } .kompass { transition: opacity .25s; }
+@media (max-width: 760px) { .ganz .dunst { transition: opacity .55s ease-in .35s; } }
