@@ -25,7 +25,7 @@ vec3 nbHimmel(vec3 d, float w){
   c = mix(c, uWarm, g * 0.86);
   return mix(mix(uGrund, c, 0.25 * exp(-abs(y) * 9.0)), c, smoothstep(-0.02 - w, 0.02 + w, y));
 }`;
-const VERT_KOPF = 'attribute vec2 nb;\nvarying vec2 vUvA; varying vec2 vNb; varying vec3 vN; varying vec3 vW; varying vec3 vMitte;\n#include <common>';
+const VERT_KOPF = 'attribute vec2 nb;\ncentroid varying vec2 vUvA; varying vec2 vNb; varying vec3 vN; varying vec3 vW; varying vec3 vMitte;\n#include <common>';
 const VERT_KOPF_LATTE = 'attribute float lauf; varying float vLauf; uniform float uFern;\n';
 const VERT_ENDE = '#include <project_vertex>\nvUvA = uv; vNb = nb; vN = mat3(modelMatrix) * normal; vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vMitte = modelMatrix[3].xyz;';
 
@@ -161,7 +161,7 @@ export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false,
           c0 += vec3(1.0, 0.45, 0.06) * so * uTag * uSpiegel * vNb.x * 0.30 * pow(max(dot(reflect(d, n), uSonne), 0.0), 24.0); }` : ''}
         ${art === 'innen' ? `float oben = step(0.9, normalize(vN).y), ci = clamp(normalize(cameraPosition - vW).y, 0.0, 1.0); c0 += licht * uDurch * vec3(0.62, 0.56, 0.48) * oben * 0.55 * (0.03 + 0.97 * pow(1.0 - ci, 5.0));      // Parkett und Tische spiegeln flach gesehen die hellen Wände` : ''}
         diffuseColor.rgb = c0; ${art === 'voile' ? 'diffuseColor.a = 0.82;' : ''}`;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vUvA; varying vec2 vNb; varying vec3 vN; varying vec3 vW; varying vec3 vMitte;\n${latten ? 'varying float vLauf;' : ''}\nuniform vec3 uSonne; uniform float uDurch; uniform float uT; uniform float uTag; uniform float uSpiegel; uniform float uSchnitt; uniform vec3 uSchnittFarbe;\n${glas ? 'float nbA, nbHell; vec3 nbMitte;' : 'uniform sampler2D tF; uniform sampler2D tH; uniform sampler2D tL; uniform vec2 kH; uniform vec2 kL;'}\n${GLSL_TON}\n${GLSL_UMG}`)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\ncentroid varying vec2 vUvA; varying vec2 vNb; varying vec3 vN; varying vec3 vW; varying vec3 vMitte;\n${latten ? 'varying float vLauf;' : ''}\nuniform vec3 uSonne; uniform float uDurch; uniform float uT; uniform float uTag; uniform float uSpiegel; uniform float uSchnitt; uniform vec3 uSchnittFarbe;\n${glas ? 'float nbA, nbHell; vec3 nbMitte;' : 'uniform sampler2D tF; uniform sampler2D tH; uniform sampler2D tL; uniform vec2 kH; uniform vec2 kL;'}\n${GLSL_TON}\n${GLSL_UMG}`)
         .replace('#include <map_fragment>', `#ifdef NB_SCHNITT\nif (vW.y > uSchnitt) discard;\n#endif\n${koerper}`)
         .replace('#include <tonemapping_fragment>', `gl_FragColor.rgb = nbAgx(gl_FragColor.rgb);\n#ifdef NB_SCHNITT\n${glas ? '' : `if (!gl_FrontFacing) { if (${aussen ? 'vNb.x > 0.002 && vNb.x < 0.006' : 'vNb.y > 0.002'}) discard; gl_FragColor.rgb = uSchnittFarbe; }`}\n#endif`);
       if (glas) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', /* glsl */`float weg = 0.0;
@@ -193,8 +193,8 @@ export async function ladeHausEcht({ basis = './feldkante-echt/', klein = false,
     const m = new THREE.MeshBasicMaterial({ toneMapped: false, depthWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, dithering: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U, { tB: { value: T.boden }, kL: V('boden_lampen') });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', 'varying vec2 vUvA;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>\nvUvA = uv;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vUvA; uniform sampler2D tB; uniform vec2 kL; uniform float uT; uniform float uSchein; uniform vec3 uBodenfarbe;`)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', 'centroid varying vec2 vUvA;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>\nvUvA = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\ncentroid varying vec2 vUvA; uniform sampler2D tB; uniform vec2 kL; uniform float uT; uniform float uSchein; uniform vec3 uBodenfarbe;`)
         .replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', /* glsl */`
           vec3 v = texture2D(tB, vec2(vUvA.x, clamp(vUvA.y, 0.002, 0.998) * 0.5)).rgb; vec3 l = pow(texture2D(tB, vec2(vUvA.x, 0.5 + clamp(vUvA.y, 0.002, 0.998) * 0.5)).rgb, vec3(kL.y)) * kL.x;
           float s = dot(v, vec3(0.3, 0.5, 0.2)); s = pow(s, 1.5);                     // Kontaktschatten etwas kräftiger, sonst geht er auf dunklem Navy unter
