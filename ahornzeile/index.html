@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#EEEDE9">
 <link rel="icon" href="img/favicon.svg?v=98a30bd0" type="image/svg+xml">
 <link rel="preload" as="image" href="img/hero-quer-1920.webp?v=c92dbc86" imagesrcset="img/hero-quer-1280.webp?v=512a930a 1280w, img/hero-quer-1920.webp?v=c92dbc86 1920w" imagesizes="100vw">
-<link rel="stylesheet" href="css/ahornzeile.css?v=5a9f671d">
+<link rel="stylesheet" href="css/ahornzeile.css?v=219946fd">
 </head>
 <body>
 <!-- Neubaublick-Leiste (02.01.2027): Musterprojekt-Hinweis und Weg zurück zur Neubaublick-Seite -->
@@ -410,7 +410,28 @@
   </div>
 </footer>
 
-<script src="js/daten.js?v=25c06dd4"></script>
-<script src="js/seite.js?v=63845172"></script>
+<!-- Haus von innen: Grundriss in 3D je Ebene (Vollbild). Raumbilder folgen später. -->
+<div class="ansicht" id="ansicht" role="dialog" aria-modal="true" aria-labelledby="anTitel" hidden>
+  <div class="an-kopf">
+    <button class="an-zurueck" id="anZurueck" type="button"><span aria-hidden="true">←</span> <span class="an-zurueck-text">Zur Liste</span></button>
+    <p class="an-titel" id="anTitel"></p>
+    <div class="an-ebenen" id="anEbenen" role="group" aria-label="Ebene wählen"></div>
+    <button class="an-zu" id="anZu" type="button" aria-label="Schließen">×</button>
+  </div>
+  <div class="an-hinweise" id="anHinweise"></div>
+  <div class="an-plan" id="anPlan">
+    <div class="an-planbox" id="anPlanbox">
+      <div class="an-planrahmen" id="anPlanRahmen"><img id="anPlanBild" alt="" decoding="async"></div>
+      <svg class="an-linien" id="anLinien" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="an-punkte" id="anPunkte"></div>
+    </div>
+  </div>
+  <aside class="an-info" id="anInfo"></aside>
+  <div class="an-schwarz" id="anSchwarz"></div>
+</div>
+<div class="schwarz" id="schwarz" aria-hidden="true"></div>
+
+<script src="js/daten.js?v=785c0ead"></script>
+<script src="js/seite.js?v=1bb02d94"></script>
 </body>
 </html>
