@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Importmap vor allen modulepreload-Zeilen (sonst beim Neuladen aus dem Cache: „Failed to resolve module specifier three“) -->
-<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <title>3D-Wohnungsfinder & Projektwebsite für Bauträger | Neubaublick</title>
 <meta name="description" content="Ihre Käufer wählen ihre Wohnung am Haus, gehen durch die Räume und fragen an. Kostenlose Vorschau in 48 Stunden, live in 4 Werktagen.">
 <link rel="canonical" href="https://neubaublick.de/">
@@ -21,20 +20,6 @@
 <meta name="theme-color" content="#0d172d">
 <link rel="icon" href="start3d/favicon.svg?v=02bdea25" type="image/svg+xml">
 <link rel="preload" href="start3d/fonts/geist.woff2?v=f4634c3b" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="/vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="gemeinsam3d/feldkante3d.js">
-<!-- Texturen des Hauses gleich mitladen (sonst erst nach Three.js): erstes 3D-Bild kommt früher -->
-<link rel="preload" href="gemeinsam3d/tex/klinker.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/klinker_n.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/laerche.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/putz.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/platten.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/pflaster.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/rasen.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/hecke.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/laub.webp" as="image" crossorigin>
-<link rel="preload" href="gemeinsam3d/tex/rinde.webp" as="image" crossorigin>
-<link rel="modulepreload" href="start3d/hero.js?v=dae7d785">
 
 <!-- ===== Grundlage: Schrift, Farben, Hülle, Knopf (von allen Blöcken genutzt) ===== -->
 <style>
@@ -63,11 +48,16 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 <style>
 [data-block="start"]{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1200px;overflow:hidden;background:linear-gradient(#0d172d,#17264a 55%,#1a2b50);color:#f3f5f9}
 [data-block="start"] .buehne{position:absolute;inset:0}
-[data-block="start"] .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.002;transition:opacity .45s ease}
-[data-block="start"] .buehne canvas.an{opacity:1}
-[data-block="start"] .buehne canvas:active{cursor:grabbing}
 [data-block="start"] .standbild{position:absolute;inset:0}
-[data-block="start"] .standbild img{width:100%;height:100%;object-fit:cover}
+[data-block="start"] .standbild img{width:100%;height:100%;object-fit:cover;object-position:100% 62%}
+@media (max-aspect-ratio:9/10){[data-block="start"] .standbild img{object-position:85% 50%}}
+[data-block="start"] .standbild::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,24,54,.55),rgba(14,24,54,0) 46%),linear-gradient(0deg,rgba(14,24,54,.55),rgba(14,24,54,0) 20%)}
+@media (max-aspect-ratio:9/10){[data-block="start"] .standbild::after{background:linear-gradient(180deg,rgba(14,24,54,.5),rgba(14,24,54,0) 34%),linear-gradient(0deg,rgba(14,24,54,.92) 20%,rgba(14,24,54,0) 38%)}}
+/* Aufbau (aufbau.js): solange html.aufbau gesetzt ist, liegt das leere Grundstück und darüber die Leinwand im Bild, danach nur noch das normale Foto */
+[data-block="start"] .standbild .leer,[data-block="start"] .standbild canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 62%}
+@media (max-aspect-ratio:9/10){[data-block="start"] .standbild .leer,[data-block="start"] .standbild canvas{object-position:85% 50%}}
+html.aufbau [data-block="start"] .standbild img:not(.leer){visibility:hidden}
+html:not(.aufbau) [data-block="start"] .standbild .leer{display:none}
 [data-block="start"] .standbild-ende{display:none}
 html.ohne3d [data-block="start"] .standbild-start{display:none}
 html.ohne3d [data-block="start"] .standbild-ende{display:block}
@@ -479,10 +469,15 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
 
 <section data-block="start" aria-label="Neubaublick: 3D-Projektseiten für Bauträger">
   <div class="buehne" id="buehne">
-    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="start3d/img/ende-hoch.jpg?v=5d503edf"><source media="(prefers-reduced-motion: reduce)" srcset="start3d/img/ende-quer.jpg?v=63db94e2"><source media="(max-width:760px)" srcset="start3d/img/start-hoch.jpg?v=b6363491"><img src="start3d/img/start-quer.jpg?v=d7870995" alt="" fetchpriority="high"></picture>
-    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="start3d/img/ende-hoch.jpg?v=5d503edf"><img src="start3d/img/ende-quer.jpg?v=63db94e2" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
+    <picture class="standbild"><source media="(max-aspect-ratio: 9/10)" srcset="start3d/img/haus-hoch.webp?v=fd1ce9af"><img src="start3d/img/haus-quer.webp?v=fd1ce9af" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen am Abend, davor Parkplatz und Straße" fetchpriority="high"></picture>
+    <script>
+    // Aufbau nur, wenn Bewegung erwünscht ist und WebGL 2 da ist. Sonst (und bei ?ende) steht sofort das fertige Haus.
+    (() => { const h = document.documentElement; if (/[?&]ende\b/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches || !window.WebGL2RenderingContext) return;
+      const b = new Image(); b.className = 'leer'; b.alt = ''; b.fetchPriority = 'high'; b.src = 'start3d/img/leer-' + (matchMedia('(max-aspect-ratio: 9/10)').matches ? 'hoch' : 'quer') + '.webp?v=fd1ce9af';
+      h.classList.add('aufbau'); document.querySelector('.standbild').append(b); setTimeout(() => { if (!document.querySelector('.standbild canvas')) h.classList.remove('aufbau'); }, 9000); })();
+    </script>
+    <script type="module" src="start3d/aufbau.js?v=87c0a99a" onerror="document.documentElement.classList.remove('aufbau')"></script>
   </div>
-  <div class="pins" id="pins" aria-hidden="true"></div>
   <header class="kopf">
     <a class="logo" href="/"><i></i>Neubaublick</a>
     <nav aria-label="Seite"><a href="#kaeufer">Live-Beispiele</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a></nav>
@@ -491,8 +486,7 @@ html.anim [data-block="ablauf"] .schritte:not(.da) li::before,html.anim [data-bl
     <h1>Zeigen Sie Ihr Haus, bevor es steht.</h1>
     <div class="knoepfe"><a class="knopf" href="#anfrage">Kostenlose Vorschau anfragen</a><a class="knopf hell" href="/abendstern/">Live-Beispiel ansehen</a></div>
   </div>
-  <p class="hinweis" id="hinweis"><i></i>frei <span>· Musterprojekt FELDKANTE, frei erfunden</span></p>
-  <noscript><style>[data-block="start"] .standbild-start{display:none}[data-block="start"] .standbild-ende{display:block}[data-block="start"] .hinweis{opacity:1}</style></noscript>
+  <p class="hinweis an" id="hinweis"><span>Musterprojekt FELDKANTE, frei erfunden</span></p>
 </section>
 
 <section data-block="kaeufer" id="kaeufer"><div class="huelle">
@@ -807,6 +801,5 @@ f.addEventListener('submit', async e => {
 f.addEventListener('input', e => { e.target.style.borderColor = ''; });
 document.getElementById('kopie').addEventListener('click', async e => { try { await navigator.clipboard.writeText(`An: ${MAIL}\n\n${text}`); e.target.textContent = 'Kopiert'; } catch (x) { e.target.textContent = 'Bitte markieren und kopieren'; } });
 </script>
-<script type="module" src="start3d/hero.js?v=dae7d785"></script>
 </body>
 </html>
