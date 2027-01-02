@@ -516,10 +516,28 @@
   bezugSetzen();
   schmal.addEventListener('change', () => { filterAnwenden(); if (!schmal.matches) setzeAnsicht(S.gewaehlt ? 'karte' : 'liste'); });
 
-  // Direktlinks: #wohnung-B.07, #wohnung-B.07/grundriss, #haus-B
-  const m = location.hash.match(/^#wohnung-([A-C]\.?\d{2})(\/grundriss)?$/i), mh = location.hash.match(/^#haus-([A-C])$/i);
-  if (m && wohnung(m[1])) { waehle(m[1]); setTimeout(() => (m[2] ? oeffne(m[1]) : finder.scrollIntoView()), m[2] ? 300 : 50); }
-  else if (mh) { setzeHaus(mh[1].toUpperCase()); setTimeout(() => finder.scrollIntoView(), 50); }
+  // Direktlinks: #wohnung-B.07, #wohnung-B.07/grundriss, #haus-B – beim Laden UND wenn sich die Adresse ändert
+  // (Zurück-Taste, angeklickter Direktlink bei offener Ansicht; 02.01.2027). replaceState löst kein hashchange aus.
+  async function nachHash(erst) {
+    if (A.busy) { setTimeout(() => nachHash(erst), 120); return; }
+    const zielHash = location.hash;
+    const zu = async () => { await schliesse(); history.replaceState(null, '', zielHash || location.pathname + location.search); };   // Schließen schreibt sonst die alte Adresse zurück
+    const m = location.hash.match(/^#wohnung-([A-C]\.?\d{2})(\/grundriss)?$/i), mh = location.hash.match(/^#haus-([A-C])$/i);
+    const w = m ? wohnung(m[1]) : null;
+    if (w && m[2]) {
+      if (A.offen && A.w && A.w.nr === w.nr) return;
+      if (A.offen) await zu();
+      waehle(w.nr); setTimeout(() => oeffne(w.nr), erst ? 300 : 0);
+    } else if (w) {
+      if (A.offen) await zu();
+      waehle(w.nr); setTimeout(() => finder.scrollIntoView(), 50);
+    } else if (mh) {
+      if (A.offen) await zu();
+      setzeHaus(mh[1].toUpperCase()); setTimeout(() => finder.scrollIntoView(), 50);
+    } else if (!erst && A.offen) await zu();
+  }
+  nachHash(true);
+  addEventListener('hashchange', () => nachHash(false));
 
   window.PW = {
     daten: D, zustand: S,

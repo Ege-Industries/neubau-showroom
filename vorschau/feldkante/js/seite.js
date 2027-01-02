@@ -725,14 +725,30 @@
   let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fassadeZeichnen(); if (A.offen) { planBauen(); flaechenMessen(); if (A.modus === 'raum') { fotoSetzen(A.raum); wischHinweis(); } } }); });
   gestapelt.addEventListener('change', () => { if (S.gewaehlt) karteZeigen(wohnung(S.gewaehlt)); else karteLeer(); });
 
-  // Direktlinks: #we-08, #we-08/grundriss, #we-08/wohnen
-  const m = location.hash.match(/^#we-(\d{2})(?:\/(\w+))?$/);
-  if (m && wohnung(m[1])) {
-    const w = wohnung(m[1]);
-    waehle(w.nr);
-    if (m[2] && hatPlan(w)) setTimeout(() => oeffne(w.nr, m[2] === 'grundriss' ? 'plan' : m[2]), 300);
-    else setTimeout(() => finder.scrollIntoView(), 50);
+  // Direktlinks: #we-08, #we-08/grundriss, #we-08/wohnen – beim Laden UND wenn sich die Adresse ändert
+  // (Zurück-Taste, angeklickter Direktlink bei offener Ansicht; 02.01.2027). replaceState löst kein hashchange aus.
+  async function nachHash(erst) {
+    if (A.busy) { setTimeout(() => nachHash(erst), 120); return; }
+    const zielHash = location.hash;
+    const zu = async () => { await schliesse(); history.replaceState(null, '', zielHash || location.pathname + location.search); };   // Schließen schreibt sonst die alte Adresse zurück
+    const m = location.hash.match(/^#we-(\d{2})(?:\/(\w+))?$/);
+    const w = m ? wohnung(m[1]) : null;
+    if (w && m[2] && hatPlan(w)) {
+      const ziel = m[2] === 'grundriss' ? 'plan' : m[2];
+      if (A.offen && A.w && A.w.nr === w.nr) {
+        if (ziel === 'plan') { if (A.modus !== 'plan') zuPlan(); }
+        else if (A.modus !== 'raum' || A.raum !== ziel) zuRaum(ziel);
+        return;
+      }
+      if (A.offen) await zu();
+      waehle(w.nr); setTimeout(() => oeffne(w.nr, ziel), erst ? 300 : 0);
+    } else if (w) {
+      if (A.offen) await zu();
+      waehle(w.nr); setTimeout(() => finder.scrollIntoView(), 50);
+    } else if (!erst && A.offen) await zu();
   }
+  nachHash(true);
+  addEventListener('hashchange', () => nachHash(false));
 
   window.FK = {
     daten: D, zustand: S, vollbild: A,
