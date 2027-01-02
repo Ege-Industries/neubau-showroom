@@ -41,8 +41,9 @@
    "gier": 148,
    "nick": -6,
    "mitte": 148,
-   "bild": null,
-   "maske": null,
+   "bild": "360/kueche.webp",
+   "klein": "360/kueche-klein.webp",
+   "maske": "360/kueche-maske.webp",
    "wege": [
     {
      "raum": "wohnen",
