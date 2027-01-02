@@ -60,12 +60,12 @@ window.FELDKANTE = {
       start: 'wohnen',   // „Räume ansehen“ beginnt hier
       // Puppenhaus von WE 08; Raumpunkte aus raeume3d/renders/grundriss_typ_b_punkte.json
       grundriss: {
-        quer: { bild: 'img/grundriss-b-quer.webp?v=006dea5f', b: 1600, h: 1000,
+        quer: { bild: 'img/grundriss-b-quer.webp?v=fe820fad', b: 1600, h: 1000,
           punkte: { wohnen: [0.3022, 0.3821], diele: [0.596, 0.342], schlafen: [0.5905, 0.5031], zimmer2: [0.72, 0.1681], bad: [0.8114, 0.4624], abstell: [0.8049, 0.3055] }, lage: {} },
-        hoch: { bild: 'img/grundriss-b-hoch.webp?v=7b64c2c7', b: 1080, h: 1350,
+        hoch: { bild: 'img/grundriss-b-hoch.webp?v=0ece15f8', b: 1080, h: 1350,
           punkte: { wohnen: [0.4283, 0.5325], diele: [0.5908, 0.2967], schlafen: [0.7252, 0.3532], zimmer2: [0.5159, 0.1568], bad: [0.8073, 0.2015], abstell: [0.6811, 0.1537] },
           lage: { zimmer2: 'l', diele: 'u', abstell: [-0.09, -0.117], bad: 'o', schlafen: 'r' } },
-        klein: 'img/grundriss-b-klein.webp?v=7ffa94d7',
+        klein: 'img/grundriss-b-klein.webp?v=e62877f3',
         vorlage: 'WE 08',
       },
     },
@@ -78,9 +78,9 @@ window.FELDKANTE = {
         { name: 'Balkon bzw. Terrasse (¼)', qm: 3.4 },
       ],
       grundriss: {
-        quer: { bild: 'img/grundriss-c-quer.webp?v=14add0d6', b: 1600, h: 1000, punkte: { wohnen: [0.2835, 0.4517], eltern: [0.4788, 0.3099], diele: [0.6072, 0.4444], wc: [0.4764, 0.6508], abstell: [0.5568, 0.6357], kind1: [0.7118, 0.2106], kind2: [0.7504, 0.4027], bad: [0.7879, 0.5892] }, lage: { abstell: [0.02, 0.1] } },
-        hoch: { bild: 'img/grundriss-c-hoch.webp?v=3712a94b', b: 1080, h: 1350, punkte: { wohnen: [0.5064, 0.5839], eltern: [0.5076, 0.4254], diele: [0.6714, 0.3899], wc: [0.7493, 0.5147], abstell: [0.7751, 0.4661], kind1: [0.5597, 0.2691], kind2: [0.7099, 0.3046], bad: [0.8422, 0.3358] }, lage: { abstell: [0.125, -0.03] } },
-        klein: 'img/grundriss-c-klein.webp?v=81814c26',
+        quer: { bild: 'img/grundriss-c-quer.webp?v=45946b3b', b: 1600, h: 1000, punkte: { wohnen: [0.2835, 0.4517], eltern: [0.4788, 0.3099], diele: [0.6072, 0.4444], wc: [0.4764, 0.6508], abstell: [0.5568, 0.6357], kind1: [0.7118, 0.2106], kind2: [0.7504, 0.4027], bad: [0.7879, 0.5892] }, lage: { abstell: [0.02, 0.1] } },
+        hoch: { bild: 'img/grundriss-c-hoch.webp?v=96a8e733', b: 1080, h: 1350, punkte: { wohnen: [0.5064, 0.5839], eltern: [0.5076, 0.4254], diele: [0.6714, 0.3899], wc: [0.7493, 0.5147], abstell: [0.7751, 0.4661], kind1: [0.5597, 0.2691], kind2: [0.7099, 0.3046], bad: [0.8422, 0.3358] }, lage: { abstell: [0.125, -0.03] } },
+        klein: 'img/grundriss-c-klein.webp?v=c18ec6d4',
         vorlage: 'WE 05',
       },
     },
@@ -96,13 +96,13 @@ window.FELDKANTE = {
       extra: 'Technikraum 4,7 m² (keine Wohnfläche)',
       grundriss: {
         // Quer seit 01.01.2027 neu (lange Seite waagerecht). Die Hoch-Aufnahme zeigt die Wohnung klein, das Handy nimmt den Ausschnitt.
-        quer: { bild: 'img/grundriss-p-quer.webp?v=819cb102', b: 1600, h: 1000,
+        quer: { bild: 'img/grundriss-p-quer.webp?v=e3ef327f', b: 1600, h: 1000,
           punkte: { wohnen: [0.4443, 0.4533], schlafen: [0.7532, 0.4797], bad: [0.7603, 0.2675], flur: [0.6623, 0.2767], entree: [0.4158, 0.235], arbeiten: [0.3278, 0.1931], gaestebad: [0.3068, 0.2995] },
           lage: {} },
-        hoch: { bild: 'img/grundriss-p-hoch.webp?v=4ba3c9a0', b: 1080, h: 1350, ausschnitt: [0.025, 0.225, 0.975, 0.755],
+        hoch: { bild: 'img/grundriss-p-hoch.webp?v=b03da590', b: 1080, h: 1350, ausschnitt: [0.025, 0.225, 0.975, 0.755],
           punkte: { wohnen: [0.4457, 0.4513], schlafen: [0.7422, 0.5142], bad: [0.7958, 0.4076], flur: [0.6942, 0.3968], entree: [0.4587, 0.3374], arbeiten: [0.3814, 0.3029], gaestebad: [0.3426, 0.3537] },
           lage: { arbeiten: 'o', gaestebad: [-0.2, -0.06], flur: [0.1, -0.11] } },
-        klein: 'img/grundriss-p-klein.webp?v=0491b335',
+        klein: 'img/grundriss-p-klein.webp?v=bdad1d9d',
         vorlage: 'WE 13',
       },
     },
