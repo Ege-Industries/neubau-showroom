@@ -33,7 +33,8 @@ buehne.appendChild(leinwand);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(27, 1, 0.5, 1600);
 // Himmel ohne Tone-Mapping: Nebel wird in three.js nach dem Tone-Mapping gemischt, so passen Horizont und Boden genau zusammen
-const HIMMEL = { oben: new THREE.Color('#8fb4dd'), mitte: new THREE.Color('#c3d7ea'), horizont: new THREE.Color('#e9eeee') };
+// 02.01.2027 (Eges Wunsch): Umgebung weg, Boden navy. Himmel als ruhiger Navy-Verlauf, oben dunkler, zum Horizont heller.
+const HIMMEL = { oben: new THREE.Color('#0d172d'), mitte: new THREE.Color('#17264a'), horizont: new THREE.Color('#25385f') };
 const himmel = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.ShaderMaterial({
   uniforms: { uOben: { value: HIMMEL.oben }, uMitte: { value: HIMMEL.mitte }, uHorizont: { value: HIMMEL.horizont } },
   vertexShader: 'varying vec3 vDir;\nvoid main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -49,7 +50,7 @@ const himmel = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.S
   side: THREE.BackSide, depthWrite: false, fog: false, dithering: true, toneMapped: false,
 }));
 himmel.renderOrder = -10; himmel.frustumCulled = false; scene.add(himmel);
-scene.fog = new THREE.Fog(HIMMEL.horizont.clone(), 110, 680);
+scene.fog = new THREE.Fog(HIMMEL.horizont.clone(), 70, 560);
 
 // ------------------------------------------------------------------ Haus + Grundstück
 const haus = erstelleHaus({ stil: 'echt' });
@@ -62,6 +63,7 @@ scene.add(grund.gruppe, haus.gruppe);
 const teil = (r) => grund.gruppe.children.find((m) => m.userData.rolle === r);
 // EIN Material für alle Flächen mit Farbe je Ecke (Boden, Gärten, Straße, Nachbarhäuser) = ein Shader
 const BODEN_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+const BODEN_NAH = new THREE.Color('#22376a'), BODEN_FERN = new THREE.Color('#1b2d5a');   // Navy (wird beleuchtet, daher dunkler als der Himmel)
 function bodenBauen(nah, fern) {
   // Ein Mesh, ohne Textur: Ringe (Ellipse längs zum Haus), Farbe je Ecke von „nah“ (Gärten) zu „fern“ (helles Feld)
   const RAD = [0, 6, 12, 18, 24, 30, 38, 48, 62, 85, 130, 220, 420, 900], N = 96, pos = [], col = [], idx = [];
@@ -75,9 +77,8 @@ function bodenBauen(nah, fern) {
   const m = new THREE.Mesh(g, BODEN_MAT); m.name = 'boden'; return m;
 }
 { const aus = (r) => { const m = teil(r); if (m) m.visible = false; };      // robust, falls das Modul Teile umbenennt
-  aus('rasen'); aus('feld'); aus('krone'); aus('stamm'); aus('laub'); aus('strasse'); aus('nachbarn');   // Bäume des Moduls stünden hier hinter dem Satz bzw. vor dem Haus
-  grund.gruppe.add(bodenBauen(new THREE.Color('#9db27c'), new THREE.Color('#cdcba8')));
-  const h = teil('hecke'); if (h && !h.material.map && h.material.color.r < 0.06) h.material.color.set('#4f7a3c'); }   // nur die alten, sehr dunklen Hecken aufhellen
+  aus('rasen'); aus('feld'); aus('krone'); aus('stamm'); aus('laub'); aus('strasse'); aus('nachbarn'); aus('hecke'); aus('ferne'); aus('weg');   // keine Bäume, Hecken, Nachbarn: nur Haus, Straße, Navy-Boden
+  grund.gruppe.add(bodenBauen(BODEN_NAH, BODEN_FERN)); }
 
 // ------------------------------------------------------------------ Bäume im Stil des Moduls (unregelmäßige Krone aus verformten Teilkronen,
 // Blatttextur und Rinde des Moduls). Alles in EIN Kronen- und EIN Stamm-Mesh, mit den Materialien des Moduls → keine zusätzlichen Shader.
@@ -139,6 +140,7 @@ let BAUM_DATEN = [], baumSchluessel = '';
 const bv = new THREE.Vector3();
 // Bäume, die (im Querformat) hinter dem Satz/Knopf landen würden, weglassen – der Text steht immer auf ruhigem Grund
 function textFreiHalten() {
+  if (!BAUM_DATEN.length) return;
   const kasten = R.L === LAYOUT.quer ? block.querySelector('.text').getBoundingClientRect() : null, r0 = block.getBoundingClientRect();
   const sichtbar = BAUM_DATEN.map((e) => { if (!kasten) return true; bv.copy(e.spitze).project(camera); const x = (bv.x + 1) / 2 * R.w, y1 = (1 - bv.y) / 2 * R.h;
     bv.copy(e.fuss).project(camera); const y2 = (1 - bv.y) / 2 * R.h; return !(x < kasten.right - r0.left + 60 && y2 > kasten.top - r0.top - 30 && y1 < kasten.bottom - r0.top + 30); });
@@ -150,40 +152,27 @@ function textFreiHalten() {
 function umgebungBauen() {
   const g = new THREE.Group(); g.name = 'umgebung';
   // flache Flächen + Nachbarhäuser in EINEM Mesh (Farbe je Ecke). Die Straße läuft nach Westen (hinter dem Satz) weich ins Feld aus.
-  const pos = [], nor = [], col = [], idx = [], c = new THREE.Color(), c2 = new THREE.Color(), feldC = new THREE.Color('#cdcba8');
+  const pos = [], nor = [], col = [], idx = [], c = new THREE.Color(), c2 = new THREE.Color(), feldC = BODEN_FERN.clone();
   const viereck = (P, n, f0, f1 = f0) => { const i = pos.length / 3; for (let k = 0; k < 4; k++) { pos.push(...P[k]); nor.push(...n); const f = k === 0 || k === 3 ? f0 : f1; col.push(f.r, f.g, f.b); } idx.push(i, i + 2, i + 1, i, i + 3, i + 2); };
   const flaeche = (x0, z0, x1, z1, y, farbe, aus0 = 0, aus1 = 0) => viereck([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], c.set(farbe).lerp(feldC, aus0).clone(), c2.set(farbe).lerp(feldC, aus1).clone());
   const ausblenden = (x) => THREE.MathUtils.smoothstep(-x, 25, 115);
-  flaeche(-20.3, 0.2, 20.3, 15.4, 0.012, '#86aa62');                               // Gärten (innerhalb der Hecken)
   for (let x = -160; x < 420; x += 20) { const a0 = ausblenden(x), a1 = ausblenden(x + 20);
-    flaeche(x, -29.0, x + 20, -26.6, 0.05, '#dcd6ca', a0, a1);                     // Gehweg (Hausseite)
-    flaeche(x, -36.2, x + 20, -29.0, 0.03, '#a6a6a1', a0, a1);                     // Straße
-    flaeche(x, -38.6, x + 20, -36.2, 0.05, '#dcd6ca', a0, a1); }                   // Gehweg gegenüber
-  for (let x = -30; x < 420; x += 9) flaeche(x, -32.7, x + 4.5, -32.5, 0.06, '#f4f2ec');   // Mittellinie
-  // helle Nachbarhäuser wie Klötze eines Architekturmodells: [x, z, Breite, Tiefe, Traufhöhe, Dachhöhe]
-  const wand = new THREE.Color('#f2eee7'), dach = new THREE.Color('#d9d2c7');
-  for (const [x, z, w, d, h, dh] of [[-30, -57, 13, 10, 6, 3.4], [-3, -59, 16, 11, 8.5, 0], [24, -56, 12, 10, 6, 3.2], [50, -58, 14, 10, 6.5, 3.4], [78, -56, 12, 10, 6, 3.2], [106, -59, 16, 11, 8.5, 0],
-    [12, -81, 14, 10, 6.5, 3.4], [42, -79, 12, 10, 6, 3.2], [72, -81, 15, 11, 8, 0]]) {
-    const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
-    viereck([[x0, 0, z1], [x1, 0, z1], [x1, h, z1], [x0, h, z1]], [0, 0, 1], wand); viereck([[x1, 0, z0], [x0, 0, z0], [x0, h, z0], [x1, h, z0]], [0, 0, -1], wand);
-    viereck([[x0, 0, z0], [x0, 0, z1], [x0, h, z1], [x0, h, z0]], [-1, 0, 0], wand); viereck([[x1, 0, z1], [x1, 0, z0], [x1, h, z0], [x1, h, z1]], [1, 0, 0], wand);
-    if (dh > 0) { const L = Math.hypot(d / 2, dh), ue = 0.3;
-      viereck([[x0 - ue, h, z1 + ue], [x1 + ue, h, z1 + ue], [x1 + ue, h + dh, z], [x0 - ue, h + dh, z]], [0, d / 2 / L, dh / L], dach);
-      viereck([[x1 + ue, h, z0 - ue], [x0 - ue, h, z0 - ue], [x0 - ue, h + dh, z], [x1 + ue, h + dh, z]], [0, d / 2 / L, -dh / L], dach);
-      viereck([[x0, h, z0], [x0, h, z1], [x0, h + dh, z], [x0, h + dh, z]], [-1, 0, 0], wand); viereck([[x1, h, z1], [x1, h, z0], [x1, h + dh, z], [x1, h + dh, z]], [1, 0, 0], wand);
-    } else viereck([[x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0]], [0, 1, 0], dach);
-  }
+    flaeche(x, -29.0, x + 20, -26.6, 0.05, '#aab3c2', a0, a1);                     // Gehweg (Hausseite)
+    flaeche(x, -36.2, x + 20, -29.0, 0.03, '#6c7586', a0, a1);                     // Straße
+    flaeche(x, -38.6, x + 20, -36.2, 0.05, '#aab3c2', a0, a1); }                   // Gehweg gegenüber
+  for (let x = -30; x < 420; x += 9) flaeche(x, -32.7, x + 4.5, -32.5, 0.06, '#e9edf3');   // Mittellinie
+  // (Nachbarhäuser entfernt, 02.01.2027)
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
   // eigenes Material nur wegen polygonOffset (kein Define) → derselbe Shader wie der Boden
   g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
   // Bäume: Straßenbäume (größer, 6 Teilkronen) + Baumreihen in der Ferne (Luftperspektive), unregelmäßig wie die Bäume des Moduls
-  const liste = [];
-  for (let x = 44; x <= 140; x += 16) liste.push([x + (zufall() - 0.5) * 2, -25.2, 2.0 + zufall() * 0.5, 6.2 + zufall() * 0.9, 0.1, 6, 11, 7]);
-  for (let i = 0; i < 72; i++) { const x = -420 + zufall() * 500, z = -95 - zufall() * 210, r = 3.4 + zufall() * 2.6, d = Math.hypot(x, z); liste.push([x, z, r, r * 2.35, 0.5 * THREE.MathUtils.smoothstep(d, 60, 260), 4, 9, 6]); }
-  for (let i = 0; i < 20; i++) { const x = -380 + zufall() * 230, z = -90 + zufall() * 160, r = 3.4 + zufall() * 2.4, d = Math.hypot(x, z); liste.push([x, z, r, r * 2.35, 0.5 * THREE.MathUtils.smoothstep(d, 60, 260), 4, 9, 6]); }
+  const liste = [];   // keine Bäume mehr (02.01.2027); alte Listen unten bleiben zum Zurückschalten auskommentiert
+  if (false) for (let x = 44; x <= 140; x += 16) liste.push([x + (zufall() - 0.5) * 2, -25.2, 2.0 + zufall() * 0.5, 6.2 + zufall() * 0.9, 0.1, 6, 11, 7]);
+  if (false) for (let i = 0; i < 72; i++) { const x = -420 + zufall() * 500, z = -95 - zufall() * 210, r = 3.4 + zufall() * 2.6, d = Math.hypot(x, z); liste.push([x, z, r, r * 2.35, 0.5 * THREE.MathUtils.smoothstep(d, 60, 260), 4, 9, 6]); }
+  if (false) for (let i = 0; i < 20; i++) { const x = -380 + zufall() * 230, z = -90 + zufall() * 160, r = 3.4 + zufall() * 2.4, d = Math.hypot(x, z); liste.push([x, z, r, r * 2.35, 0.5 * THREE.MathUtils.smoothstep(d, 60, 260), 4, 9, 6]); }
   BAUM_DATEN = baeumeRechnen(liste, 11);
-  g.add(baumKronen, baumStaemme);
+  if (BAUM_DATEN.length) g.add(baumKronen, baumStaemme);
   return g;
 }
 scene.add(umgebungBauen());
@@ -225,7 +214,7 @@ const absteckung = (() => {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const cx = cv.getContext('2d');
   cx.fillStyle = '#000'; cx.fillRect(0, 0, 128, 64); cx.filter = 'blur(5px)'; cx.fillStyle = '#fff'; cx.fillRect(10, 10, 108, 44);
   const alpha = new THREE.CanvasTexture(cv);
-  const erdeMat = new THREE.MeshBasicMaterial({ color: '#c3aa82', alphaMap: alpha, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const erdeMat = new THREE.MeshBasicMaterial({ color: '#2c4374', alphaMap: alpha, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const erde = new THREE.Mesh(new THREE.PlaneGeometry(36, 20), erdeMat); erde.rotation.x = -Math.PI / 2; erde.position.set(0, 0.01, 0.6); erde.renderOrder = -2; g.add(erde);
   g.userData.setze = (a) => { mat.opacity = 0.92 * a; erdeMat.opacity = a; g.visible = a > 0.003; };
   return g;

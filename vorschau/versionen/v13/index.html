@@ -50,7 +50,7 @@ h2{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:650;letter-spac
 
 <!-- ===== Block: start (erster Bildschirm mit 3D-Haus, das Geschoss für Geschoss entsteht) ===== -->
 <style>
-[data-block="start"]{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1200px;overflow:hidden;background:#e6ecef;color:var(--tinte)}
+[data-block="start"]{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1200px;overflow:hidden;background:linear-gradient(#0d172d,#17264a 55%,#1a2b50);color:#f3f5f9}
 [data-block="start"] .buehne{position:absolute;inset:0}
 [data-block="start"] .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.002;transition:opacity .45s ease}
 [data-block="start"] .buehne canvas.an{opacity:1}
@@ -73,15 +73,17 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 [data-block="start"] .logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;letter-spacing:-.02em;text-decoration:none}
 [data-block="start"] .logo i{width:12px;height:12px;border-radius:3px;background:var(--akzent)}
 [data-block="start"] .kopf nav{display:flex;gap:30px}
-[data-block="start"] .kopf nav a{font-size:15px;font-weight:500;color:#3f4a45;text-decoration:none}
-[data-block="start"] .kopf nav a:hover{color:var(--tinte)}
+[data-block="start"] .logo{color:#fff}
+[data-block="start"] .logo i{background:#2fb36b}
+[data-block="start"] .kopf nav a{font-size:15px;font-weight:500;color:#c9d2e3;text-decoration:none}
+[data-block="start"] .kopf nav a:hover{color:#fff}
 [data-block="start"] .text{position:absolute;z-index:2;left:var(--rand);top:50%;transform:translateY(-58%);width:min(36vw,600px);pointer-events:none}
-[data-block="start"] h1{font-size:clamp(44px,4.6vw,84px);line-height:1.0;font-weight:650;letter-spacing:-.045em;margin-bottom:34px;text-wrap:balance}
+[data-block="start"] h1{color:#fff;font-size:clamp(44px,4.6vw,84px);line-height:1.0;font-weight:650;letter-spacing:-.045em;margin-bottom:34px;text-wrap:balance}
 [data-block="start"] .text .knopf{pointer-events:auto;font-size:clamp(16px,1.12vw,21px);padding:1em 1.65em}
-[data-block="start"] .hinweis{position:absolute;z-index:2;right:var(--rand);bottom:22px;display:flex;align-items:center;gap:8px;font-size:13px;color:#46514c;opacity:0;transition:opacity 1s ease}
+[data-block="start"] .hinweis{position:absolute;z-index:2;right:var(--rand);bottom:22px;display:flex;align-items:center;gap:8px;font-size:13px;color:#dfe5ef;opacity:0;transition:opacity 1s ease}
 [data-block="start"] .hinweis.an{opacity:1}
 [data-block="start"] .hinweis i{width:9px;height:9px;border-radius:50%;background:var(--frei);box-shadow:0 0 0 3px rgba(47,179,107,.22)}
-[data-block="start"] .hinweis span{color:#5f6a65}
+[data-block="start"] .hinweis span{color:#aab5c8}
 @media (prefers-reduced-motion:no-preference){
   [data-block="start"] .text{animation:start-hoch .9s cubic-bezier(.2,.7,.2,1) both .1s}
   @keyframes start-hoch{from{opacity:0;transform:translateY(-52%)}to{opacity:1;transform:translateY(-58%)}}
@@ -204,8 +206,8 @@ html.ohne3d [data-block="start"] .standbild-ende{display:block}
 
 <section data-block="start" aria-label="Neubaublick: 3D-Projektseiten für Bauträger">
   <div class="buehne" id="buehne">
-    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg?v=0472884b"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg?v=de6c65c9"><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=31c52e18"><img src="img/start-quer.jpg?v=fb4c0f75" alt="" fetchpriority="high"></picture>
-    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg?v=0472884b"><img src="img/ende-quer.jpg?v=de6c65c9" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
+    <picture class="standbild standbild-start"><source media="(prefers-reduced-motion: reduce) and (max-width:760px)" srcset="img/ende-hoch.jpg?v=d41a6f04"><source media="(prefers-reduced-motion: reduce)" srcset="img/ende-quer.jpg?v=049a14ac"><source media="(max-width:760px)" srcset="img/start-hoch.jpg?v=bea5537a"><img src="img/start-quer.jpg?v=4af18a7b" alt="" fetchpriority="high"></picture>
+    <picture class="standbild standbild-ende"><source media="(max-width:760px)" srcset="img/ende-hoch.jpg?v=d41a6f04"><img src="img/ende-quer.jpg?v=049a14ac" alt="Musterprojekt FELDKANTE: Haus mit 13 Wohnungen, die freien sind grün markiert" loading="lazy"></picture>
   </div>
   <div class="pins" id="pins" aria-hidden="true"></div>
   <header class="kopf">
